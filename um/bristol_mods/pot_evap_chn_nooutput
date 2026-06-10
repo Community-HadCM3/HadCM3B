@@ -1,0 +1,122 @@
+*IDENT EPOT
+*DECLARE BL_IC7A
+*/ IN BL_IC7A: change comment on EPOT which was already declared
+*/             and add EPOT in calling list to BL_IC7A.
+*I BL_IC7A.497
+     & ,J                        ! LOCAL L-point index
+*D ANG1F405.48
+     & EPOT,EPOT_TILE,FSMC,
+*D ANG1F405.49
+     &,EPOT(P_FIELD)            ! Potential evaporation
+     &,EPOT_TILE(LAND_FIELD,NTYPE) ! Potential evaporation
+*D BL_IC7A.755
+     & CD,CH,ECAN,E_SEA,ESOIL_TILE,EPOT,EPOT_TILE,FQW,
+*DECLARE BDYLYR7A
+*/ IN BDYLYR7A : change argument list accordingly
+*/               adds EPOt in vriable declaration
+*I BDYLYR7A.798
+!     Initialise potential evaporation
+      DO N=1,NTYPE
+        DO L=LAND1,LAND1+LAND_PTS-1
+          EPOT_TILE(L,N) = 0
+        ENDDO
+      ENDDO
+*D BDYLYR7A.110
+     & CD,CH,ECAN,E_SEA,ESOIL_TILE,EPOT,EPOT_TILE,FQW,
+*I BDYLYR7A.352
+     &,EPOT(P_FIELD)         ! OUT Potential evaporation (kg/m2/s).
+     &,EPOT_TILE(LAND_FIELD,NTYPE)   ! Potential evaporation
+     &,RHOKPM_POT(LAND_FIELD,NTYPE)   ! Potential evaporation
+*D BDYLYR7A.815
+     & EPOT,EPOT_TILE,RHOKPM_POT,NRML
+*I BDYLYR7A.1002
+     &,EPOT_TILE,RHOKPM_POT
+*DECLARE SFEXCH7A
+*D SFEXCH7A.63
+     & EPOT,EPOT_TILE,RHOKPM_POT,NRML
+*I SFEXCH7A.259
+     &,EPOT(P_FIELD)            ! OUT Potential Evaporation
+     &,EPOT_TILE(LAND_FIELD,NTYPE)
+!                            ! Potential evaporation on tiles
+     &,RHOKPM_POT(LAND_FIELD,NTYPE)   ! Potential evaporation
+*D SFEXCH7A.714
+     &   ALPHA1(1,N),FQW_TILE(1,N),FTL_TILE(1,N),RHOKPM(1,N),
+     &   EPOT_TILE(1,N),RHOKPM_POT(1,N),LTIMER
+*D SFEXCH7A.726
+     &   ALPHA1(1,N),FQW_TILE(1,N),FTL_TILE(1,N),RHOKPM(1,N),
+     &   EPOT_TILE(1,N),RHOKPM_POT(1,N),LTIMER
+*DECLARE BDYLYR7A
+*/--------------------WAS I SFEXCH7A.841
+*I BDYLYR7A.1230
+!-----------------------------------------------------------------------
+! Calculate aggregated potential evaporation
+!-----------------------------------------------------------------------
+
+      DO I=P1,P1+P_POINTS-1
+        EPOT(I) = 0.
+      ENDDO
+
+
+      DO  N=1,NTYPE
+        DO J=1,TILE_PTS(N)
+          L = TILE_INDEX(J,N)
+          I = LAND_INDEX(L)
+          IF (TILE_FRAC(L,N).GT.0) THEN
+          EPOT(I) = EPOT(I) + TILE_FRAC(L,N)*EPOT_TILE(L,N)
+          ENDIF
+        ENDDO
+      ENDDO
+*/
+*DECLARE SFFLUX7A
+*D SFFLUX7A.39
+     & ALPHA1,FQW_1,FTL_1,RHOKPM,EPOT,RHOKPM_POT,LTIMER
+*I SFFLUX7A.65
+     &,EPOT(LAND_FIELD) !
+     &,RHOKPM_POT(LAND_FIELD) !
+*I SFFLUX7A.143
+       RHOKPM_POT(L) = RHOKH_1(L) / ( ASHTF(I)  +
+     &                         RHOKH_1(L)*(LH*ALPHA1(L) + CP) )
+*I SFFLUX7A.151
+        EPOT(L) = RHOKPM_POT(L)*( ALPHA1(L)*RAD_REDUC
+     &               + (CP*RHOKH_1(L) + ASHTF(I))*DQ1 )
+*DECLARE IMCLTQ7A
+*D IMCLTQ7A.55
+     &                      FTL,FTL_ICE,FTL_TILE,H_SEA,QW,TL,
+     &                      EPOT_TILE,RHOKPM_POT)
+*I IMCLTQ7A.112
+     &        ,EPOT_TILE(LAND_FIELD,NTYPE)  ! INOUT
+     &       ,RHOKPM_POT(LAND_FIELD,NTYPE)  ! IN
+*I IMCLTQ7A.410
+          EPOT_TILE(L,N) = EPOT_TILE(L,N) - RHOKPM_POT(L,N)*( CP*
+     &                      (GAMMA(1)*RESFT(L,N)*RHOKH_1(L,N)*
+     &                      (DQW(I,1) - ALPHA1(L,N)*DTL(I,1)))
+     &                      + GAMMA(1)*ASHTF(I)*DQW(I,1) ) !dml
+*/ ---------------------------------------------------------------------
+*DECLARE BL_CTL1
+*I ARE1F404.77
+     &       EPOT_TILE(TILE_FIELDDA,NTYPE),
+*D ANG1F405.1
+     & EPOT,EPOT_TILE,FSMC,
+*I ABX1F405.676
+CL ITEM 334: POTENTIAL EVAPORATION ON NON-ICE S-TILES
+
+      IF (SF(334,3)) THEN
+        CALL SET_PSEUDO_LIST(NTYPE-1,LEN_STLIST,
+     &       STLIST(1,STINDEX(1,334,3,im_index)),
+     &       PLLNIT,STASH_PSEUDO_LEVELS,NUM_STASH_PSEUDO,
+     &       ICODE,CMESSAGE)
+        IF (ICODE.GT.0) THEN
+          RETURN
+        END IF
+        PSLEVEL_OUT=0
+        DO PSLEVEL=1,NTYPE-1
+          IF (PLLNIT(PSLEVEL)) THEN
+            PSLEVEL_OUT=PSLEVEL_OUT+1
+            CALL FROM_LAND_POINTS (
+     &          STASHWORK(SI(334,3,im_index)+(PSLEVEL_OUT-1)
+     &           *P_FIELD),EPOT_TILE(1,PSLEVEL),
+     &           D1(JLAND),P_FIELD,LAND_FIELD)
+          END IF
+        END DO
+      END IF
+

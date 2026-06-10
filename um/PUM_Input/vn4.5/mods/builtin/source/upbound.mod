@@ -1,0 +1,10 @@
+*ID PXUPBND
+*/
+*/ Corrects IF test which might fall over if FLOOR_STEPSA=0
+*/
+*DECLARE UPBOUND1
+*D GDR5F305.170,GDR5F305.171
+        IF (BOUND_FIELDCODE(3).GT.0) THEN
+        IF (MOD(STEPim(a_im),FLOOR_STEPSA).EQ.0) THEN
+*I UPBOUND1.391
+        END IF

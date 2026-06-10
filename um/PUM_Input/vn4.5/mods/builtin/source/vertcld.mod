@@ -1,0 +1,7 @@
+*ID PXVERTCD
+*/
+*/ Remove comma after DO
+*/
+*DECLARE VERTCLD1
+*D VERTCLD1.100
+      DO J=1,LEVELS_IN

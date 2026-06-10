@@ -1,0 +1,1439 @@
+*/
+*/ Contents of file= abx0f406
+*/
+*ID ABX0F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Correct section number in call to STASH in section 19
+*/ In section 19, the call to STASH includes 3 as the
+*/ section number as a result of cut and pasting code from section 3.
+*/ This leads to diagnostics from both sections 3 and 19 being
+*/ corrupted when either phenology or TRIFFID are enabled.
+*/ This mod corrects the section number in the STASH call.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> pmcox@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED: A19
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:  None
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> VEG_CTL1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ -> None
+*////////////////////////////////////////////////////////////////////////
+*/---------------
+*DECLARE VEG_CTL1
+*/---------------
+*D ABX1F405.1302
+       CALL STASH(a_sm,a_im,19,STASHWORK,
+*/
+*/
+*/ Contents of file= abx1f406
+*/
+*ID ABX1F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Initialises STASH workspace in VEG_CTL1 to zero at all points.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadAM3C
+*/  TESTS RUN BY [PERSON]:-> Richard Betts
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/ Y Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED: Control
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below: None
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> VEG_CTL1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/---------------
+*DECLARE VEG_CTL1
+*/---------------
+*I VEG_CTL1.93
+     &,I                   ! Loop counter for STASHWORK
+*I VEG_CTL1.124
+! Initialise STASH workspace to zero to prevent STASH failure
+      DO I=1,INT3
+         STASHWORK(I)=0.0
+       ENDDO
+
+*/
+*/
+*/ Contents of file= abx2f406
+*/
+*ID ABX2F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Remove redundant code from SETMODL1 which disabled A19 diags
+*/->: Lines GSS3F401.1081 to GSS3F401.1083 in SETMODL1 serve no purpose
+*/    but cause a problem with the extraction of diagnostics from
+*/    This modset removes these lines.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> drobinson@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadAM3C
+*/  TESTS RUN BY [PERSON]:-> Richard Betts
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED: Control
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below: None
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> SETMODL1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/---------------
+*DECLARE SETMODL1
+*/---------------
+*I GAV0F405.6
+!   4.6     22/01/99   Remove lines which overwrite H_VERS to 0 for
+!                      section 19 for all internal models.
+!                      Richard Betts
+*D GSS3F401.1081,GSS3F401.1083
+*/
+*/
+*/ Contents of file= abx3f406
+*/
+*ID ABX3F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> use PHENOL_PERIOD and TRIFFID_PERIOD in atmos tsteps in PRELIM1
+*/ Creates copies of PHENOL_PERIOD and TRIFFID_PERIOD in atmosphere
+*/ timesteps for use in setting start time and frequency in STASH.
+*/ Requires the calculation of the number of seconds per atmosphere
+*/ timestep, which is already done elsewhere in the model but not
+*/ until after PRELIM has been called.  A neater solution may be to
+*/ pass A_PHENOL_STEP and A_TRIFFID_STEP directly in from the namelist
+*/ NLSTATM instead of PHENOL_PERIOD and TRIFFID_PERIOD, but this would
+*/ require changes throughout the code and UMUI changes as well.
+*/ This latter solution will be considered as an alternative at a later
+*/ date.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> pmselwood@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadAM3C
+*/  TESTS RUN BY [PERSON]:-> Richard Betts
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED: Control
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below: None
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> PRELIM1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/--------------
+*DECLARE PRELIM1
+*/--------------
+*I ABX1F405.2
+!   4.6    19/01/99    Use vegetation sampling frequencies in
+!                      atmosphere timesteps, and set start times to
+!                      first phenology or TRIFFID timestep.  Requires
+!                      call to CNTLGEN to provide information on
+!                      timestep length.  Richard Betts
+*I GSS3F401.804
+*CALL CNTLGEN
+*I PRELIM1.95
+! Local vectors:
+      INTEGER SECS_PER_ASTEP ! Number of seconds in atmos timestep
+      INTEGER A_PHENOL_STEP  ! Leaf phenology period in atmos timesteps
+      INTEGER A_TRIFFID_STEP ! TRIFFID period in atmos timesteps
+
+*I PRELIM1.102
+! 0.1  Convert PHENOL_PERIOD and TRIFFID_PERIOD to atmosphere timesteps.
+
+      SECS_PER_ASTEP = FLOAT(SECS_PER_PERIODim(atmos_sm))/
+     &                 FLOAT(STEPS_PER_PERIODim(atmos_sm))
+
+      A_PHENOL_STEP = PHENOL_PERIOD*(86400.0/SECS_PER_ASTEP)
+      A_TRIFFID_STEP = TRIFFID_PERIOD*(86400.0/SECS_PER_ASTEP)
+
+*D ABX1F405.5,ABX1F405.14
+          ELSE IF((ITIMA.EQ.14).AND.(A_PHENOL_STEP.NE.1)) THEN
+            IMD=MOD(LIST_S(st_start_time_code,NRECS),A_PHENOL_STEP)
+            LIST_S(st_start_time_code,NRECS)=
+     &      LIST_S(st_start_time_code,NRECS)+A_PHENOL_STEP-IMD
+            LOFFSET=.TRUE.
+          ELSE IF((ITIMA.EQ.15).AND.(A_TRIFFID_STEP.NE.1)) THEN
+            IMD=MOD(LIST_S(st_start_time_code,NRECS),A_TRIFFID_STEP)
+            LIST_S(st_start_time_code,NRECS)=
+     &      LIST_S(st_start_time_code,NRECS)+A_TRIFFID_STEP-IMD
+            LOFFSET=.TRUE.
+*D ABX1F405.19
+              LIST_S(st_freq_code,NRECS)=A_PHENOL_STEP
+*D ABX1F405.21
+     &      (MOD(LIST_S(st_freq_code,NRECS),A_PHENOL_STEP).NE.0) THEN
+*D ABX1F405.23
+     &       'PRELIM: INCORRECT SAMPLING FOR A_PHENOL_STEP . FREQ=',
+*D ABX1F405.32
+              LIST_S(st_freq_code,NRECS)=A_TRIFFID_STEP
+*D ABX1F405.34
+     &      (MOD(LIST_S(st_freq_code,NRECS),A_TRIFFID_STEP).NE.0) THEN
+*D ABX1F405.36
+     &       'PRELIM: INCORRECT SAMPLING FOR A_TRIFFID_STEP . FREQ=',
+*D ABX1F405.46
+              LIST_S(st_freq_code,NRECS)=A_PHENOL_STEP
+*D ABX1F405.48
+              LIST_S(st_freq_code,NRECS)=A_TRIFFID_STEP
+*/
+*/
+*/ Contents of file= abx4f406
+*/
+*ID ABX4F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Correct initialisation of accum. leaf turnover rate with TRIFFID
+*/ Due to an incorrect IF..THEN..ELSE arrangement in INITVEG,
+*/ the accumulation prognostic for leaf turnover rate is not
+*/ initialised.  This mod initialises the prognostic to zero.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> pmcox@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/ Y Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED: A19
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below: None
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> INITVEG1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ -> None
+*////////////////////////////////////////////////////////////////////////
+*/---------------
+*DECLARE INITVEG1
+*/---------------
+*I INITVEG1.47
+!   4.6   16/02/99   Correct initialisation of accumulated leaf turnover
+!                    rate when both TRIFFID and phenology in use.
+!                    Richard Betts
+*D INITVEG1.187,INITVEG1.188
+      ENDIF
+
+      IF (L_PHENOL) THEN
+*D ABX1F405.72,ABX1F405.75
+        DO L = 1,LAND_FIELD
+          D1(JG_LF_PFT_ACC+L-1) = 0.0
+        ENDDO
+*/
+*/
+*/ Contents of file= abx5f406
+*/
+*ID ABX5F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Move increment of A_INTHD(23) to start of atmosphere timestep
+*/
+*/ There is a bug in the way the carbon fluxes are corrected after
+*/ TRIFFID has been called.  The intention is to apply the correction
+*/ in the first call to boundary layer after TRIFFID, using the counter
+*/ A_INTHD(23).  The problem is that this counter is incremented
+*/ immediately before the call to the veg section  therefore, since
+*/ boundary layer is called before the veg section in the atmos timestep,
+*/ the BL section doesn't see A_INTHD(23).EQ.1 until TWO
+*/ timesteps after the call the TRIFFID.  This will contribute to the
+*/ carbon imbalance seen in the model.  To correct this, ABX5F406 moves
+*/ the update of A_INTHD(23) to the beginning of the physics timestep.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> pmcox@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/ Y Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> ATMPHY1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/--------------
+*DECLARE ATMPHY1
+*/--------------
+*I GRB0F405.16
+!LL   4.6  06/07/99  Move increment of A_INTHD(23) to beginning of
+!LL                  physics timestep.  R.A.Betts
+*I ATMPHY1.122
+*IF -DEF,A19_0A
+!-----------------------------------------------------------------------
+! Increment counter for number of atmosphere timesteps since last
+! call to TRIFFID vegetation model
+!-----------------------------------------------------------------------
+      A_INTHD(23) = A_INTHD(23) + 1
+
+*ENDIF
+*D ABX1F404.287,ABX1F404.292
+*/
+*/
+*/ Contents of file= abx6f406
+*/
+*ID ABX6F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Remove PSLEVEL from STASHing of disturbed fraction in VEG_CTL1
+*/ This variable should not be used when copying this field.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> cdjones@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadAM3LC
+*/  TESTS RUN BY [PERSON]:-> C D Jones
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/ Y  Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/  VEG_CTL1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE VEG_CTL1
+*I ABX1F405.978
+!   4.6   08/07/99   Remove PSLEVEL from call to FROM_LAND_POINTS for
+!                    copying disturbed fraction to STASH.  Richard Betts
+*D ABX1F405.1222,ABX1F405.1223
+     &       STASHWORK(SI(12,19,im_index)),D1(JDISTURB),
+*/
+*/
+*/ Contents of file= BL_IC7A_TRANS.mod
+*/
+*DECLARE BL_IC7A
+*/*I BL_IC7A.452
+*/     &,ETRAN(P_FIELD) ! OUT total evapotranspiration
+*/*D BL_IC7A.518
+*B BL_IC7A.780
+!-----------------------------------------------------------------------
+! Calculate TRANSPIRATION RATE
+!-----------------------------------------------------------------------
+      DO I=1,P_FIELD
+        ETRAN(I)=0.
+      ENDDO
+
+      DO L=1,LAND_FIELD
+        DO N=1,SM_LEVELS
+        ETRAN(LAND_INDEX(L))=ETRAN(LAND_INDEX(L)) + EXT(L,N)
+        ENDDO
+      ENDDO
+*/
+*/ Contents of file= change_dark_respiration_ver02
+*/
+*IDENT DARKRESP
+*DECLARE LEAF7A
+*D LEAF7A.174
+      RD(L) = FDC3 * VCM(L)
+*D LEAF7A.189
+      RD(L) = FDC3 * VCM(L)
+*D LEAF7A.465
+      RD(L) = FDC4 * VCM(L)
+*D LEAF7A.481
+      RD(L) = FDC4 * VCM(L)
+*/
+*/ Contents of file= disturb_grid_fix.mf77
+*/
+*IDENT dist_upd
+*//
+*//
+*// Chris Jones. 5 Mar 2025. Fix to stop double from/to land compression
+*//              of DISTURB. Eventually would want to do this for all
+*//              land-fields being updated
+*//
+*//
+*//-------------
+*DECLARE GENSCT1A
+*//-------------
+*I GENSCT1A.53
+     &, I ! add loop counter
+*I GENSCT1A.139
+! test for DISTURB, and skip the FROM land points call
+      IF ((ADDR_INFO(d1_imodl) .EQ. 1) .AND.
+     &    (ADDR_INFO(d1_section) .EQ. 0) .AND.
+     &    (ADDR_INFO(d1_item) .EQ. 219)) THEN  ! this is DISTURB
+         WRITE(6,*)'***CDJ*** dont expand DISTURB, just copy'
+         DO I=1,glsize(1)*glsize(2)
+            buf_expand(I) = GLOBAL_FIELD(I)
+         ENDDO
+      ELSE ! call from-land as before
+*I GENSCT1A.142
+      ENDIF ! DISTURB fix
+
+*I GENSCT1A.159
+! also skip compression back to land poitns for DISTURB
+      IF ((ADDR_INFO(d1_imodl) .EQ. 1) .AND.
+     &    (ADDR_INFO(d1_section) .EQ. 0) .AND.
+     &    (ADDR_INFO(d1_item) .EQ. 219)) THEN  ! this is DISTURB
+         WRITE(6,*)'***CDJ*** dont compress DISTURB, just copy'
+         DO I=1,lasize(1)*lasize(2)
+            LOCAL_FIELD(I) = buf_expand_local(I)
+         ENDDO
+      ELSE ! call from-land as before
+*I GENSCT1A.167
+      ENDIF ! DISTURB fix
+*/
+*/ Contents of file= fix_rad.txt
+*/
+*ID FIX_RAD
+*DECLARE RAD_CTL1
+*I ABX1F405.168
+          RAD_SNOW(I) = SURF_RADFLUX(I)
+*D ABX1F405.174
+          RAD_NO_SNOW(I) = RAD_NO_SNOW(I)
+*D ABX1F405.176
+          RAD_SNOW(I) = RAD_SNOW(I)
+*DECLARE RADMOSES
+*D RADMOSES.193,RADMOSES.203
+*/
+*/ Contents of file= leaf_co2
+*/
+*IDENT LEAF_CO2
+*DECLARE LEAF7A
+*I LEAF7A.184
+        TAU(L) = 2600.0 * (0.57 ** (0.1 * (TDEGC(L) - 25.0)))
+        CCP(L) = 0.5 * OA(L) / TAU(L)
+*I LEAF7A.211
+      DO J=1,CLOS_PTS
+        L = VEG_INDEX(CLOS_INDEX(J))
+
+        CI(L) = (CA(L) - CCP(L)) * F0(FT)
+     &        * (1 - DQ(L) / DQCRIT(FT)) + CCP(L)
+
+      ENDDO
+
+*D LEAF7A.295
+*D LEAF7A.310
+*I LEAF7A.474
+        CCP(L) = 0.0
+
+*I LEAF7A.503
+      DO J=1,CLOS_PTS
+        L = VEG_INDEX(CLOS_INDEX(J))
+
+        CI(L) = (CA(L) - CCP(L)) * F0(FT)
+     &        * (1 - DQ(L) / DQCRIT(FT)) + CCP(L)
+
+      ENDDO
+
+*D LEAF7A.581
+*D LEAF7A.596
+*DECLARE BL_IC7A
+*B BL_IC7A.86
+     & CI_FT,
+*B BL_IC7A.357
+     &,CI_FT(LAND_FIELD,NPFT) ! Leaf internal CO2
+*D ABX1F405.802
+     & RESP_P,RESP_P_FT,RESP_S,RESP_W_FT,SMC,WT_EXT,CI_FT
+*DECLARE PHYSIO7A
+*D ABX1F405.839
+     &,                   RESP_P,RESP_P_FT,RESP_S,RESP_W_FT,SMCT,WT_EXT
+     &,                   CI_FT)
+*I ABX1F405.840
+     &,CI_FT(LAND_FIELD,NPFT) ! Leaf internal CO2
+*I PHYSIO7A.171
+!     Initialise
+      DO N=1,NPFT
+        DO L=LAND1,LAND1+LAND_PTS-1
+          CI_FT(L,N) = 0
+        ENDDO
+      ENDDO
+*D PHYSIO7A.210
+     &,               RESP_W_FT(1,N),GS_TILE(1,N)
+     &,               CI_FT(1,N))
+*DECLARE SFSTOM7A
+*D SFSTOM7A.31
+     &,                    GPP,NPP,RESP_P,RESP_W,GC,CI)
+*DECLARE BL_CTL1
+*I ARE1F404.79
+     &       CI_FT(TILE_FIELDDA,NPFT),
+*B ANG1F405.2
+     & CI_FT,
+*I ABX1F405.677
+CL ITEM 344: Leaf internal CO2 partial pressure
+
+      IF (SF(344,3)) THEN
+        CALL SET_PSEUDO_LIST(NPFT,LEN_STLIST,
+     &       STLIST(1,STINDEX(1,344,3,im_index)),
+     &       PLLNIT,STASH_PSEUDO_LEVELS,NUM_STASH_PSEUDO,
+     &       ICODE,CMESSAGE)
+        IF (ICODE.GT.0) THEN
+          RETURN
+        END IF
+        PSLEVEL_OUT=0
+        DO PSLEVEL=1,NPFT
+          IF (PLLNIT(PSLEVEL)) THEN
+            PSLEVEL_OUT=PSLEVEL_OUT+1
+            CALL FROM_LAND_POINTS (
+     &          STASHWORK(SI(344,3,im_index)+(PSLEVEL_OUT-1)
+     &           *P_FIELD),CI_FT(1,PSLEVEL),
+     &           D1(JLAND),P_FIELD,LAND_FIELD)
+          END IF
+        END DO
+      END IF
+*/
+*/ Contents of file= mod0209
+*/
+*IDENT mod0209
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:16 BST 1999
+*//
+*//------------
+*DECLARE FTSA2B
+*//------------
+*I FTSA2B.119
+          ELSEIF(TSTAR(J) .GT. TM) THEN
+             DSA= MDSA(J) + KLAND * (SFA(J)-MDSA(J)) * (TM-TCLAND)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:17 BST 1999
+*//
+*//------------
+*DECLARE FTSA1A
+*//------------
+*I FTSA1A.86
+            ELSEIF (TSTAR_SNOW(J) .GT. TM) THEN
+              DSA = MDSA(J) + KLAND * (SFA(J) - MDSA(J)) *
+     &                                          (TM - TCLAND)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:18 BST 1999
+*//
+*//--------------
+*DECLARE BDYLYR7A
+*//--------------
+*I BDYLYR7A.474
+*CALL C_0_DG_C
+*D ABX1F405.871
+      DO N=1,NTYPE-1
+*I ABX1F405.874
+      ENDDO
+
+!-----------------------------------------------------------------------
+! Initialise snow and ice surface temperature to be below melting point
+!-----------------------------------------------------------------------
+      N=NTYPE
+      DO L=LAND1,LAND1+LAND_PTS-1
+        TSTAR_TILE(L,N) = MIN(T_SOIL(L,1),TM)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:19 BST 1999
+*//
+*//--------------
+*DECLARE SFSNOW7A
+*//--------------
+*D SFSNOW7A.125
+          TSNOW(I) = MIN(TSOIL_1(I),TM)
+*/
+*/ Contents of file= mod1702_cdj_2024_namelist.mf77
+*/
+*IDENT mod1702_cdj
+*//
+*// takes mod1702 by Peter C which changes the land-use scheme to be
+*// FRAC_AGRIC based instead of disturbance-rate-based
+*//   but also includes the subsequent chanegs in COMPETE
+*//
+*// mod1702 only calculates a disturbance rate based on the FRAC_AGRIC,
+*// so if trees exist in agric areas they decline gradually
+*//  whereas we need them to just disappear (as per being cut down...)
+*//
+*// later code (um6.6) has this - so not clear when it got implemented.
+*// Just need to pass FRAC_AGRIC into COMPETE and remove tree directly
+*// from there. seems to be hard wired that tree/shrub get removed
+*// and grasses dont
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:14 GMT 1999
+*//
+*//-------------
+*DECLARE BL_CTL1
+*//-------------
+*I ARE1F404.93
+     & A_INTHD(23),
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:15 GMT 1999
+*//
+*//-------------
+*DECLARE BL_IC7A
+*//-------------
+*I BL_IC7A.107
+     & ASTEPS_SINCE_TRIFFID,
+*I BL_IC7A.186
+     &,ASTEPS_SINCE_TRIFFID      ! IN Number of atmospheric
+!                                !    timesteps since last call
+!                                !    to TRIFFID.
+*I BL_IC7A.668
+
+!----------------------------------------------------------------------
+! If TRIFFID is being used apply any correction to the land-atmosphere
+! fluxes on the first timestep after the last TRIFFID call. Such a
+! correction will typically be associated with a total depletion of
+! carbon or with maintanence of the seed fraction. The corrections
+! are stored in the accumulation variables after the call to TRIFFID.
+! The correction is added to the instantaneous land-atmosphere fluxes
+! (so that the atmospheric carbon budget is corrected) but is not
+! included in the accumulation variables which drive TRIFFID, since
+! this has already been dealt with during the last TRIFFID call.
+!----------------------------------------------------------------------
+      IF (L_TRIFFID.AND.(ASTEPS_SINCE_TRIFFID.EQ.1)) THEN
+        DO N=1,NPFT
+          DO L=LAND1,LAND1+LAND_PTS-1
+            NPP_FT(L,N)=NPP_FT(L,N)+NPP_FT_ACC(L,N)/TIMESTEP
+            RESP_P_FT(L,N)=RESP_P_FT(L,N)-NPP_FT_ACC(L,N)/TIMESTEP
+            NPP_FT_ACC(L,N)=-NPP_FT_ACC(L,N)
+          ENDDO
+        ENDDO
+        DO L=LAND1,LAND1+LAND_PTS-1
+          RESP_S(L)=RESP_S(L)+RESP_S_ACC(L)/TIMESTEP
+          RESP_S_ACC(L)=-RESP_S_ACC(L)
+        ENDDO
+      ENDIF
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:17 GMT 1999
+*//
+*//-------------
+*DECLARE COMPT2A
+*//-------------
+*D COMPT2A.33
+     &,                   FRAC,DFRAC,FRAC_AGRIC)
+*I COMPT2A.57
+     &,FRAC_AGRIC(LAND_FIELD)
+! 				  ! IN Fraction of Agriculture
+*I COMPT2A.74
+*CALL TRIF
+*D COMPT2A.62,COMPT2A.66
+     &,FRACN,FRACM                ! WORK Fractions used in the spreading
+C                                 !      calculation.
+*D COMPT2A.96,COMPT2A.97
+
+        FRACN=FRAC(L,N)
+        FRACN=MAX(FRACN,FRAC_SEED)
+
+        FRACM=FRAC(L,M)
+        FRACM=MAX(FRACM,FRAC_SEED)
+
+        P1 = GAMMA/FRACN-FORW*DB_DFRAC(L,N,N)
+        P2 = GAMMA/FRACM-FORW*DB_DFRAC(L,M,M)
+*D COMPT2A.109
+*D COMPT2A.117,COMPT2A.119
+        ELSEIF (FRAC(L,N) .GT.
+     & (SPACE(L)-(1.0-CROP(N))*FRAC_AGRIC(L))) THEN
+          DFRAC(L,N) = DFRAC(L,N)+((SPACE(L)
+     & -(1.0-CROP(N))*FRAC_AGRIC(L))-FRAC(L,N))
+          FRAC(L,N) = SPACE(L)-(1.0-CROP(N))*FRAC_AGRIC(L)
+*D COMPT2A.126
+*D COMPT2A.148,COMPT2A.149
+
+        FRACN=FRAC(L,N)
+        FRACN=MAX(FRACN,FRAC_SEED)
+
+        DENOM = GAMMA/FRACN-FORW*DB_DFRAC(L,N,N)
+*D COMPT2A.163,COMPT2A.165
+        ELSEIF (FRAC(L,N) .GT.
+     & (SPACE(L)-(1.0-CROP(N))*FRAC_AGRIC(L))) THEN
+          DFRAC(L,N) = DFRAC(L,N)+((SPACE(L)
+     & -(1.0-CROP(N))*FRAC_AGRIC(L))-FRAC(L,N))
+          FRAC(L,N) = SPACE(L)-(1.0-CROP(N))*FRAC_AGRIC(L)
+*D COMPT2A.178,COMPT2A.179
+
+        FRACN=FRAC(L,N)
+        FRACN=MAX(FRACN,FRAC_SEED)
+
+        FRACM=FRAC(L,M)
+        FRACM=MAX(FRACM,FRAC_SEED)
+
+        P1 = GAMMA/FRACN-FORW*DB_DFRAC(L,N,N)
+        P2 = GAMMA/FRACM-FORW*DB_DFRAC(L,M,M)
+*D COMPT2A.191
+*D COMPT2A.199,COMPT2A.201
+        ELSEIF (FRAC(L,N) .GT.
+     & (SPACE(L)-(1.0-CROP(N))*FRAC_AGRIC(L))) THEN
+          DFRAC(L,N) = DFRAC(L,N)+(SPACE(L)
+     & -(1.0-CROP(N))*FRAC_AGRIC(L))-FRAC(L,N)
+          FRAC(L,N) = SPACE(L)
+*D COMPT2A.208
+*D COMPT2A.216,COMPT2A.218
+        ELSEIF (FRAC(L,M) .GT.
+     & (SPACE(L)-(1.0-CROP(N))*FRAC_AGRIC(L))) THEN
+          DFRAC(L,M) = DFRAC(L,M)+(SPACE(L)
+     & -(1.0-CROP(M))*FRAC_AGRIC(L))-FRAC(L,M)
+          FRAC(L,M) = SPACE(L)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:18 GMT 1999
+*//
+*//-----------
+*DECLARE CSMIN
+*//-----------
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:19 GMT 1999
+*//
+*//-------------
+*DECLARE GROWT2A
+*//-------------
+*D ABX1F405.1629
+*D GROWT2A.58,GROWT2A.62
+*D GROWT2A.92
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:21 GMT 1999
+*//
+*//-------------
+*DECLARE LOTKA2A
+*//-------------
+*D ABX1F405.1644
+     &,                 C_VEG,FORW,FRAC_VS,FRAC_AGRIC,GAMMA,LAI,PC_S
+*I ABX1F405.1655
+     &,FRAC_AGRIC(LAND_FIELD)     ! IN Fraction of agriculture.
+*D LOTKA2A.53,ABX1F405.1651
+*I LOTKA2A.153
+C----------------------------------------------------------------------
+C Exclude non-crop types from agricultural regions
+C----------------------------------------------------------------------
+*D LOTKA2A.157
+          SPACE(L,N)=1.0-NOSOIL(L)-FRAC_AGRIC(L)*(1-CROP(N))
+     &                            -FRAC_MIN*(NPFT-K)
+*D LOTKA2A.176,LOTKA2A.177
+          B(L,N) = PC_S(L,N)*SPACE(L,N)/C_VEG(L,N)-G_AREA(N)
+*D LOTKA2A.191
+     &,             FRAC,DFRAC,FRAC_AGRIC)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:22 GMT 1999
+*//
+*//----------
+*DECLARE SEED
+*//----------
+*D SEED.4,SEED.5
+     + FRAC_MIN                   ! Minimum areal fraction for PFTs.
+     +,FRAC_SEED                  ! "Seed" fraction for PFTs.
+      PARAMETER(FRAC_MIN = 1.0E-6, FRAC_SEED = 0.01)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:23 GMT 1999
+*//
+*//----------
+*DECLARE TRIF
+*//----------
+*I TRIF.7
+     +,CROP(NPFT)                 ! 1 for crop type, 0 for non-crop.
+*I TRIF.67
+      DATA CROP    /      0,     0,     1,     1,     0 /
+*D ABX1F405.1732,TRIF.73
+      DATA DGL_DM  /    0.0,   0.0,   0.0,   0.0,   0.0 /
+      DATA DGL_DT  /    9.0,   9.0,   0.0,   0.0,   9.0 /
+*D ABX1F405.1733
+      DATA FSMC_OF /   0.00,  0.00,  0.00,  0.00,  0.00 /
+*D ABX1F405.1734,TRIF.82
+      DATA G_LEAF_0/   0.25,  0.25,  0.25,  0.25,  0.25 /
+      DATA G_ROOT  /   0.25,  0.25,  0.25,  0.25,  0.25 /
+*D TRIF.85
+      DATA LAI_MAX /   9.00,  9.00,  4.00,  4.00,  4.00 /
+*D TRIF.92,ABX1F405.1737
+      DATA SIGL    / 0.0375,0.1000,0.0250,0.0500,0.0500 /
+      DATA TLEAF_OF/ 273.15,243.15,258.15,258.15,243.15 /
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:24 GMT 1999
+*//
+*//-------------
+*DECLARE TRIFD2A
+*//-------------
+*D ABX1F405.1591
+     &,                   FRAC_VS,FRAC_AGRIC,G_LEAF,NPP,RESP_S,RESP_W
+*D TRIFD2A.61,ABX1F405.1600
+     &,FRAC_AGRIC(LAND_FIELD)     ! IN Fraction of agriculture.
+*I TRIFD2A.89
+     &,FRAC_FLUX                  ! WORK PFT fraction to be used
+C                                 !      in the calculation of
+C                                 !      the gridbox mean fluxes.
+*D ABX1F405.1618
+     &,           C_VEG,FORW,FRAC_VS,FRAC_AGRIC,GAMMA,LAI_BAL,PC_S
+*D TRIFD2A.165
+C type
+*D TRIFD2A.172,TRIFD2A.174
+          FRAC_FLUX=FRAC(L,N)-(1.0-FORW)*DFRAC(L,N)
+          LIT_C(L,N) = NPP(L,N)-GAMMA/FRAC_FLUX*(C_VEG(L,N)*FRAC(L,N)
+     &               -(C_VEG(L,N)-DCVEG(L,N))*(FRAC(L,N)-DFRAC(L,N)))
+          LIT_C_T(L) = LIT_C_T(L)+FRAC_FLUX*LIT_C(L,N)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:26 GMT 1999
+*//
+*//-----------
+*DECLARE VEG2A
+*//-----------
+*D VEG2A.29
+     &,              ALB_SOIL,ATIMESTEP,FRACA
+*D VEG2A.96,VEG2A.97
+     &,FRACA(LAND_FIELD)            ! IN Fraction of agriculture.
+*D VEG2A.150,ABX1F405.1445
+     &,RATIO                        ! WORK Ratio of fractional
+!                                   !      coverage before to that
+!                                   !      after TRIFFID.
+     &,DCS(LAND_FIELD)              ! WORK Change in soil carbon
+!                                   !      (kg C/m2).
+     &,FRAC_AGRIC(LAND_FIELD)       ! WORK Fraction of agriculture as
+!                                   !      seen by TRIFFID.
+     &,FRAC_OLD(LAND_FIELD,NTYPE)   ! WORK Fractions of surface types
+!                                   !      before the call to TRIFFID.
+     &,FRAC_VS(LAND_FIELD)          ! WORK Total fraction of gridbox
+!                                   !      covered by veg or soil.
+*D ABX1F405.1454,ABX1F405.1455
+*D VEG2A.170,VEG2A.173
+*I VEG2A.174
+      LOGICAL
+     & AGRIC                        ! .T. for TRIFFID to see agriculture
+!                                   ! .F. for natural vegetation.
+      PARAMETER (AGRIC=.TRUE.)
+
+*D VEG2A.205
+*I ABX1F405.1462
+        FRAC_AGRIC(L) = 0.0
+*D ABX3F405.113
+      CALL SWAPB_LAND(FRACA,LAND_FIELD,P_FIELD,
+*D VEG2A.313
+C Define the agricultural regions.
+*I VEG2A.314
+        IF (AGRIC) THEN
+	    WRITE(6,*) "***CDJ*** AGRIC=TRUE"
+*D VEG2A.316
+            FRAC_AGRIC(L)=FRACA(L)
+!	    write(6,*) L, FRAC_AGRIC(L)
+*I VEG2A.317
+        ENDIF
+*D ABX1F405.1490,ABX1F405.1492
+C-----------------------------------------------------------------------
+C Take copies of TRIFFID input variables for output as diagnostics.
+C-----------------------------------------------------------------------
+*I ABX1F405.1497
+            FRAC_OLD(L,N)=FRAC(L,N)
+*I ABX1F405.1501
+          DCS(L)=CS(L)
+*D VEG2A.327
+          FORW=0.0
+*D ABX1F405.1511
+     &,                 FRAC_VS,FRAC_AGRIC,G_LEAF_DR,NPP_DR,RESP_S_DR
+*I ABX1F405.1522
+
+*D VEG2A.337
+C Reset the accumulation fluxes to zero in equilibrium mode.
+*I VEG2A.338
+        IF (L_TRIF_EQ) THEN
+
+*D VEG2A.346
+              RESP_W_AC(L,N)=0.0
+*I VEG2A.349
+C-----------------------------------------------------------------------
+C Reset the accumulation fluxes to the TRIFFID-diagnosed corrections
+C in dynamic mode. Such corrections will be typically associated with
+C the total depletion of a carbon reservoir or with the maintenance
+C of the plant seed fraction.
+C-----------------------------------------------------------------------
+        ELSE
+
+          DO L=LAND1,LAND1+LAND_PTS-1
+            DCS(L)=CS(L)-DCS(L)
+            RESP_S_DR(L)=LIT_C_MN(L)-GAMMA*DCS(L)
+            RESP_S_AC(L)=(RESP_S_DR(L)-RESP_S_DR_OUT(L))/GAM_TRIF
+          ENDDO
+
+          DO N=1,NPFT
+            DO J=1,TILE_PTS(N)
+              L=TILE_INDEX(J,N)
+              RATIO=FRAC_OLD(L,N)/FRAC(L,N)
+              NPP_AC(L,N)=RATIO*(NPP_DR(L,N)-NPP_DR_OUT(L,N))/GAM_TRIF
+              RESP_W_AC(L,N)=RATIO*(RESP_W_DR(L,N)-RESP_W_DR_OUT(L,N))
+     &                             /GAM_TRIF
+            ENDDO
+          ENDDO
+
+        ENDIF
+
+C-----------------------------------------------------------------------
+C Reset the accumulated leaf turnover rates to zero.
+C-----------------------------------------------------------------------
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:27 GMT 1999
+*//
+*//-------------
+*DECLARE DESCENT
+*//-------------
+*D DESCENT.4
+     + DENOM_MIN                  ! Minimum value for the denominator
+C                                 ! of the update equation. Ensures
+C                                 ! that gradient descent does not
+C                                 ! lead to an unstable solution.
+     +,GAMMA_EQ                   ! Inverse timestep for gradient
+*D ABX1F405.1722
+      PARAMETER(DENOM_MIN=1.0E-6, GAMMA_EQ = 1.0E-1, ITER_EQ = 10)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:28 GMT 1999
+*//
+*//-------------
+*DECLARE DECAY2A
+*//-------------
+*D DECAY2A.52,DECAY2A.56
+*D DECAY2A.69
+*/
+*/ Contents of file= moses2_ice_4.7_ver02
+*/
+*ID MOSESICE
+*/ U.M. 4.5 UNIX / SOURCE CODE CHANGE FORM / HEADER  version  23/02/98
+*/
+*/ Mod written by Richard Essery to "keep the ice parameters correct while
+*/ maintaining the moisture budget by allowing negative snow masses over
+*/ ice points; the absolute value of modelled snow mass is meaningless for
+*/ ice anyway."
+*/
+*/ Written because a HadSM3 run with TRIFFID at vn4.5 run for LGM failed
+*/ due to a divide by zero. The reason was because the snow depth over a
+*/ permanent ice point rapidly disappeared (within 24 years) from the
+*/ initially prescribed 50m. The point is at 45S, 75W.
+*/
+*/ C D Hewitt 29/02/2000
+*/
+*//-------------
+*DECLARE ATMPHY1
+*//-------------
+*I ARE1F404.49
+! Land-ice points
+        IF ( D1(JVOL_SMC_SAT+L-1).LE.0.05 ) SNOW_FRAC(L) = 1.
+*//
+*//
+*//--------------
+*DECLARE RAD_CTL1
+*//--------------
+*I ARE2F404.92
+     &     ,SMVCST(P_FIELDDA)
+*I ARE2F404.117
+            SMVCST(I) = 0.
+*I ABX1F405.134
+            SMVCST(LAND_LIST(L)) = D1(JVOL_SMC_SAT+L-1)
+*D ARE2F404.133
+     &      D1(JRGRAIN+JS), D1(JSNSOOT+JS), SMVCST(FIRST_POINT),
+*//
+*//
+*//------------
+*DECLARE FTSA1A
+*//------------
+*D ARE2F404.308
+     &     S, RGRAIN, SOOT, SMVCST,
+*I ARE2F404.318
+     &     SMVCST(L1),                    ! Soil moisture at saturation
+!                                         ! (0 for land ice).
+*I ARE2F404.402
+            IF (SMVCST(J).EQ.0.) SALI(J) = DSA
+*//
+*//
+*//--------------
+*DECLARE BDYLYR7A
+*//--------------
+*D BDYLYR7A.1070
+     & RESFT,RHOKH_TILE,TILE_FRAC,SMC,SMVCST,WT_EXT,TIMESTEP,
+*D BDYLYR7A.1084
+     & LYING_SNOW,RHOKH_TILE(1,N),RHOKH_SICE,
+     & SMVCST,TILE_FRAC(1,N),TIMESTEP,
+*//
+*//
+*//--------------
+*DECLARE SFEVAP7A
+*//--------------
+*D SFEVAP7A.53
+     & RESFT,RHOKH_1,TILE_FRAC,SMC,SMVCST,WT_EXT,TIMESTEP,
+*I SFEVAP7A.102
+     &,SMVCST(LAND_FIELD)    ! IN Volumetric saturation point
+!                            !    - zero at land-ice points.
+*D SFEVAP7A.190
+        IF ( EDT.GT.LYING_SNOW(I) .AND. SMVCST(L).NE.0. ) THEN
+*//
+*//
+*//--------------
+*DECLARE SFMELT7A
+*//--------------
+*D SFMELT7A.31
+     &,LYING_SNOW,RHOKH_1,RHOKH_1_SICE,SMVCST,SNOW_FRAC,TIMESTEP
+*I SFMELT7A.71
+     &,SMVCST(LAND_FIELD)   ! IN Volumetric saturation point
+!                           !    - zero at land-ice points.
+*I SFMELT7A.141
+        IF ( SMVCST(L).EQ.0. ) SNOW_MAX = 5E4
+*DECLARE HYDR_CT1
+*D GDR6F405.99
+        IF (D1(JVOL_SMC_SAT+I-1).GT. 0.05) THEN     ! Soil points
+*D GDR6F405.100
+       ELSEIF (D1(JVOL_SMC_SAT+I-1).LE. 0.05) THEN  ! Land-ice points
+*/
+*/ Contents of file= pot_evap_chn_nooutput
+*/
+*IDENT EPOT
+*DECLARE BL_IC7A
+*/ IN BL_IC7A: change comment on EPOT which was already declared
+*/             and add EPOT in calling list to BL_IC7A.
+*I BL_IC7A.497
+     & ,J                        ! LOCAL L-point index
+*D ANG1F405.48
+     & EPOT,EPOT_TILE,FSMC,
+*D ANG1F405.49
+     &,EPOT(P_FIELD)            ! Potential evaporation
+     &,EPOT_TILE(LAND_FIELD,NTYPE) ! Potential evaporation
+*D BL_IC7A.755
+     & CD,CH,ECAN,E_SEA,ESOIL_TILE,EPOT,EPOT_TILE,FQW,
+*DECLARE BDYLYR7A
+*/ IN BDYLYR7A : change argument list accordingly
+*/               adds EPOt in vriable declaration
+*I BDYLYR7A.798
+!     Initialise potential evaporation
+      DO N=1,NTYPE
+        DO L=LAND1,LAND1+LAND_PTS-1
+          EPOT_TILE(L,N) = 0
+        ENDDO
+      ENDDO
+*D BDYLYR7A.110
+     & CD,CH,ECAN,E_SEA,ESOIL_TILE,EPOT,EPOT_TILE,FQW,
+*I BDYLYR7A.352
+     &,EPOT(P_FIELD)         ! OUT Potential evaporation (kg/m2/s).
+     &,EPOT_TILE(LAND_FIELD,NTYPE)   ! Potential evaporation
+     &,RHOKPM_POT(LAND_FIELD,NTYPE)   ! Potential evaporation
+*D BDYLYR7A.815
+     & EPOT,EPOT_TILE,RHOKPM_POT,NRML
+*I BDYLYR7A.1002
+     &,EPOT_TILE,RHOKPM_POT
+*DECLARE SFEXCH7A
+*D SFEXCH7A.63
+     & EPOT,EPOT_TILE,RHOKPM_POT,NRML
+*I SFEXCH7A.259
+     &,EPOT(P_FIELD)            ! OUT Potential Evaporation
+     &,EPOT_TILE(LAND_FIELD,NTYPE)
+!                            ! Potential evaporation on tiles
+     &,RHOKPM_POT(LAND_FIELD,NTYPE)   ! Potential evaporation
+*D SFEXCH7A.714
+     &   ALPHA1(1,N),FQW_TILE(1,N),FTL_TILE(1,N),RHOKPM(1,N),
+     &   EPOT_TILE(1,N),RHOKPM_POT(1,N),LTIMER
+*D SFEXCH7A.726
+     &   ALPHA1(1,N),FQW_TILE(1,N),FTL_TILE(1,N),RHOKPM(1,N),
+     &   EPOT_TILE(1,N),RHOKPM_POT(1,N),LTIMER
+*DECLARE BDYLYR7A
+*/--------------------WAS I SFEXCH7A.841
+*I BDYLYR7A.1230
+!-----------------------------------------------------------------------
+! Calculate aggregated potential evaporation
+!-----------------------------------------------------------------------
+
+      DO I=P1,P1+P_POINTS-1
+        EPOT(I) = 0.
+      ENDDO
+
+
+      DO  N=1,NTYPE
+        DO J=1,TILE_PTS(N)
+          L = TILE_INDEX(J,N)
+          I = LAND_INDEX(L)
+          IF (TILE_FRAC(L,N).GT.0) THEN
+          EPOT(I) = EPOT(I) + TILE_FRAC(L,N)*EPOT_TILE(L,N)
+          ENDIF
+        ENDDO
+      ENDDO
+*/
+*DECLARE SFFLUX7A
+*D SFFLUX7A.39
+     & ALPHA1,FQW_1,FTL_1,RHOKPM,EPOT,RHOKPM_POT,LTIMER
+*I SFFLUX7A.65
+     &,EPOT(LAND_FIELD) !
+     &,RHOKPM_POT(LAND_FIELD) !
+*I SFFLUX7A.143
+       RHOKPM_POT(L) = RHOKH_1(L) / ( ASHTF(I)  +
+     &                         RHOKH_1(L)*(LH*ALPHA1(L) + CP) )
+*I SFFLUX7A.151
+        EPOT(L) = RHOKPM_POT(L)*( ALPHA1(L)*RAD_REDUC
+     &               + (CP*RHOKH_1(L) + ASHTF(I))*DQ1 )
+*DECLARE IMCLTQ7A
+*D IMCLTQ7A.55
+     &                      FTL,FTL_ICE,FTL_TILE,H_SEA,QW,TL,
+     &                      EPOT_TILE,RHOKPM_POT)
+*I IMCLTQ7A.112
+     &        ,EPOT_TILE(LAND_FIELD,NTYPE)  ! INOUT
+     &       ,RHOKPM_POT(LAND_FIELD,NTYPE)  ! IN
+*I IMCLTQ7A.410
+          EPOT_TILE(L,N) = EPOT_TILE(L,N) - RHOKPM_POT(L,N)*( CP*
+     &                      (GAMMA(1)*RESFT(L,N)*RHOKH_1(L,N)*
+     &                      (DQW(I,1) - ALPHA1(L,N)*DTL(I,1)))
+     &                      + GAMMA(1)*ASHTF(I)*DQW(I,1) ) !dml
+*/ ---------------------------------------------------------------------
+*DECLARE BL_CTL1
+*I ARE1F404.77
+     &       EPOT_TILE(TILE_FIELDDA,NTYPE),
+*D ANG1F405.1
+     & EPOT,EPOT_TILE,FSMC,
+*I ABX1F405.676
+CL ITEM 334: POTENTIAL EVAPORATION ON NON-ICE S-TILES
+
+      IF (SF(334,3)) THEN
+        CALL SET_PSEUDO_LIST(NTYPE-1,LEN_STLIST,
+     &       STLIST(1,STINDEX(1,334,3,im_index)),
+     &       PLLNIT,STASH_PSEUDO_LEVELS,NUM_STASH_PSEUDO,
+     &       ICODE,CMESSAGE)
+        IF (ICODE.GT.0) THEN
+          RETURN
+        END IF
+        PSLEVEL_OUT=0
+        DO PSLEVEL=1,NTYPE-1
+          IF (PLLNIT(PSLEVEL)) THEN
+            PSLEVEL_OUT=PSLEVEL_OUT+1
+            CALL FROM_LAND_POINTS (
+     &          STASHWORK(SI(334,3,im_index)+(PSLEVEL_OUT-1)
+     &           *P_FIELD),EPOT_TILE(1,PSLEVEL),
+     &           D1(JLAND),P_FIELD,LAND_FIELD)
+          END IF
+        END DO
+      END IF
+

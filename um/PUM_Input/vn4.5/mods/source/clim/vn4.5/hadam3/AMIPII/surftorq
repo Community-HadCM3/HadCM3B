@@ -1,0 +1,27 @@
+*ID ARS2F404
+*/   New diagnostic from section 3. R A Stratton
+*/
+*//
+*//Built by  R Stratton (hadas) on Tue Dec 16 14:34:01 GMT 1997
+*//  version for use with 4.5 22/1/99
+*//
+*//-------------
+*DECLARE BL_CTL1
+*//-------------
+*I ARN1F404.149
+!LL  4.5+ 22/1/99  Add new diagnostic - surface torque, R A Stratton
+!LL
+*I APC3F304.4
+*CALL C_A
+*D ASJ1F304.213
+!L Also call if surface torque required.
+      IF (SF(219,3).OR.SF(220,3).OR.SF(330,3)) THEN
+*I TJ181193.16
+
+!L ITEM 330 - surface torque per unit area = a * cos(lat) * u-stress
+      IF (SF(330,3)) THEN
+        DO I=FIRST_VALID_PT,LAST_U_VALID_PT
+          STASHWORK(SI(330,3,im_index)+I-1) =
+     &     a*COS_U_LATITUDE(I)*STASHWORK(SI(219,3,im_index)+I-1)
+        ENDDO
+      ENDIF

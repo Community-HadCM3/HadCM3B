@@ -1,0 +1,22 @@
+*IF DEF,A19_0A                                                             DUMMYVEG.2     
+! Dummy version of routine INIT_VEG                                        DUMMYVEG.20    
+      SUBROUTINE INIT_VEG(A_STEP,                                          DUMMYVEG.21    
+*CALL ARGSIZE                                                              DUMMYVEG.22    
+*CALL ARGD1                                                                DUMMYVEG.23    
+*CALL ARGDUMA                                                              DUMMYVEG.24    
+*CALL ARGPTRA                                                              DUMMYVEG.25    
+*CALL ARGCONA                                                              DUMMYVEG.26    
+     &              ICODE,CMESSAGE)                                        DUMMYVEG.27    
+                                                                           DUMMYVEG.28    
+      INTEGER                                                              DUMMYVEG.29    
+     & A_STEP             ! IN Current timestep in atmosphere model        DUMMYVEG.30    
+                                                                           DUMMYVEG.31    
+      WRITE (6,*) '**ERROR**: INIT_VEG has been called but is'             DUMMYVEG.32    
+      WRITE (6,*) 'unavailable.  Either set L_VEG_FRACS to .FALSE. or'     DUMMYVEG.33    
+      WRITE (6,*) 'select section A19_1A or A19_2A.'                       DUMMYVEG.34    
+                                                                           DUMMYVEG.35    
+      CALL ABORT('Run aborted in INIT_VEG')                                DUMMYVEG.36    
+                                                                           DUMMYVEG.37    
+      RETURN                                                               DUMMYVEG.38    
+      END                                                                  DUMMYVEG.39    
+*ENDIF                                                                     DUMMYVEG.40    

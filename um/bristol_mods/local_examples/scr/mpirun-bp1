@@ -1,0 +1,99 @@
+*ID MPIRUN
+*/
+*/ GGDAGW -- mods to work with SLURM (BC4)
+*/
+*/ NB: this mod makes use of the the modified "env" which
+*/     reads environment from a file
+*/
+*/ Alan Iwi
+*/
+*DECLARE qsmain
+*I GLW1U401.1010
+  if [ ! -d $HOME/.infin ]
+  then
+     \mkdir $HOME/.infin
+  fi
+  envfile=$HOME/.infin/environ.$RUNID.$SLURM_JOB_ID
+  nnodes=$UM_NPES
+  #
+  # Intel MPI process manager
+  #  pernode=$(echo "$SLURM_TASKS_PER_NODE"|sed -e 's/^\([0-9][0-9]*\).*$/\1/')
+  #  mpiopts="-np $nnodes -perhost=$pernode"
+  #  mpirun="mpiexec.hydra"
+  #  Default - think OpenMPI - process manager
+  #
+  echo "Time requested for NRUN = $NRUN_TIME_LIMIT"
+  echo "Time requested for CRUN = $CRUN_TIME_LIMIT"
+  echo "Number of cores NS= $UM_ATM_NPROCY"
+  echo "Number of cores WE= $UM_ATM_NPROCX"
+  echo "Number of cores TOTAL= $UM_NPES"
+  echo "List of nodes = $SLURM_JOB_NODELIST"
+  echo "Number nodes = $SLURM_CPUS_ON_NODE"
+  echo "SLURM Memory = $SLURM_MEM_PER_NODE"
+  echo "Slurm_nnodes = $SLURM_NNODES Slurm_ntasks = $SLURM_NTASKS"
+  echo "Partition = $SLURM_JOB_PARTITION"
+  echo "PAREXE file= $PAREXE"
+  #
+  if [ $nnodes -gt $SLURM_CPUS_ON_NODE ] ; then
+     nnodes=$SLURM_CPUS_ON_NODE
+  fi
+  #
+  #  mpiopts="${mpiopts} --nodes=$SLURM_NNODES"
+  #  mpiopts="${mpiopts} --nodelist $SLURM_JOB_NODELIST"
+  #
+  mpirun="srun"
+  mpiopts="--mpi=pmi2 --ntasks-per-node=$nnodes"
+  #
+  # find out current "nice" level, so that all jobs run with the same
+  # nice level
+  #
+  nice=`awk '{print $19}' /proc/$$/stat`
+#
+#  THIS SECTION IS ONLY USED WHEN AUTOMATIC RESUBMISSION
+#  WHICH IS NOT AVAILABLE ON Bristol MACHINES
+#
+*D GPB0U304.11,GPB0U304.16
+  PAREXE=$LOADMODULE.$RUNID.parexe.$$
+  export PAREXE
+#
+  echo "#!/bin/sh" > $PAREXE
+  echo "ulimit -c unlimited" >> $PAREXE
+  echo "ulimit -s unlimited" >> $PAREXE
+  echo "renice $nice \$\$" >> $PAREXE
+  #
+  #  echo "$UMDIR/bin/env -f $envfile $LOADMODULE" '"$@"' >> $PAREXE
+  #  echo ". $HOME/setvars" >> $PAREXE
+  #  echo ". $UMDIR/bin/UM_env_mimic $envfile" >> $PAREXE
+  #
+  echo "$LOADMODULE" '"$@"' >> $PAREXE
+*D GPB0U305.7
+  env > $envfile
+  echo "time $mpirun $mpiopts $PAREXE"
+  eval time $mpirun $mpiopts $PAREXE
+  CC=$?
+  rm -f $envfile $machfile
+*D qsmain.665
+#
+#  The following is the key component, as it is standard submissions
+#
+*D GPB0U304.28,GPB0U304.33
+  PAREXE=$LOADMODULE.$RUNID.parexe.$$
+  export PAREXE
+
+  echo "#!/bin/sh"            > $PAREXE
+  echo "ulimit -c unlimited" >> $PAREXE
+  echo "ulimit -s unlimited" >> $PAREXE
+  echo "renice $nice \$\$"   >> $PAREXE
+  #
+  #  echo "$UMDIR/bin/env -f $envfile $LOADMODULE" '"$@"' >> $PAREXE
+  #  echo ". $HOME/setvars" >> $PAREXE
+  #  echo ". $UMDIR/bin/UM_env_mimic $envfile" >> $PAREXE
+  #
+  echo "$LOADMODULE" '"$@"' >> $PAREXE
+*D GLW1U404.249
+  env > $envfile
+  echo "time $mpirun $mpiopts $PAREXE"
+  eval time $mpirun $mpiopts $PAREXE
+  CC=$?
+  rm -f $envfile $machfile
+*D qsmain.677

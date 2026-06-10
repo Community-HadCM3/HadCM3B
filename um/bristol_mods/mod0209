@@ -1,0 +1,51 @@
+*IDENT mod0209
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:16 BST 1999
+*//
+*//------------
+*DECLARE FTSA2B
+*//------------
+*I FTSA2B.119
+          ELSEIF(TSTAR(J) .GT. TM) THEN
+             DSA= MDSA(J) + KLAND * (SFA(J)-MDSA(J)) * (TM-TCLAND)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:17 BST 1999
+*//
+*//------------
+*DECLARE FTSA1A
+*//------------
+*I FTSA1A.86
+            ELSEIF (TSTAR_SNOW(J) .GT. TM) THEN
+              DSA = MDSA(J) + KLAND * (SFA(J) - MDSA(J)) *
+     &                                          (TM - TCLAND)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:18 BST 1999
+*//
+*//--------------
+*DECLARE BDYLYR7A
+*//--------------
+*I BDYLYR7A.474
+*CALL C_0_DG_C
+*D ABX1F405.871
+      DO N=1,NTYPE-1
+*I ABX1F405.874
+      ENDDO
+
+!-----------------------------------------------------------------------
+! Initialise snow and ice surface temperature to be below melting point
+!-----------------------------------------------------------------------
+      N=NTYPE
+      DO L=LAND1,LAND1+LAND_PTS-1
+        TSTAR_TILE(L,N) = MIN(T_SOIL(L,1),TM)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Thu Sep  2 11:12:19 BST 1999
+*//
+*//--------------
+*DECLARE SFSNOW7A
+*//--------------
+*D SFSNOW7A.125
+          TSNOW(I) = MIN(TSOIL_1(I),TM)

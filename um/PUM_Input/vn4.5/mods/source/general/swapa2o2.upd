@@ -1,0 +1,4 @@
+*DECLARE SWAPA2O2
+*D CCN1F405.160
+C WMC - we don't have interactive CO2
+C      O_ATMCO2(I) = RMDI                                                   CCN1F405.160

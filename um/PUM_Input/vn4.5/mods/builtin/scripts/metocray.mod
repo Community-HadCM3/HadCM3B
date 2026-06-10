@@ -1,0 +1,27 @@
+*ID PXMETOCR
+*/
+*/ Removes DEF METOCRAY from around code which is appicable
+*/ to external users too
+*/
+*DECLARE exec_xref_base
+*D GAV1U405.170
+*IF DEF,METOCRAY,OR,DEF,CRAYMPP,OR,DEF,CRAYPVP
+*/
+*/
+*DECLARE qsmaster
+*D GLW1U404.5
+*D GLW1U404.17
+*/
+*/
+*DECLARE qsmain
+*D GLW1U404.136
+*D GLW1U404.191
+*D GLW1U404.192
+*D GLW1U404.246
+*/
+*/
+*DECLARE qsprelim
+*D GLW1U404.19
+*D GLW1U404.75
+*D GLW1U404.76
+*D GLW1U404.133

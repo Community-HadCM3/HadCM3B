@@ -1,0 +1,9 @@
+*ID AICE_FIX
+*/ Check for zero elements in aice array
+*DECLARE ICEUPDT
+*D ICEUPDT.281,ICEUPDT.283
+        IF ( dela(i,j) .GT. 0.0 .AND.
+     &    aice(i,j) .ne. 0.0 ) THEN
+            hsnow(i,j) = (hsnow(i,j)*(aice(i,j)-dela(i,j)))/aice(i,j)
+        ENDIF
+

@@ -1,0 +1,77 @@
+*ID WILBBSIV
+*/
+*/  Modset to vary the solar "constant" from 1748 to 1994 according to
+*/    the reconstruction of Lean, Beer & Bradley (1995, GRL, 22,
+*/    3195-3198).  Based on existing modsets that vary it in line with
+*/    the Hoyt & Schatten reconstruction.  Intended for HadCM2, & not
+*/    doing the more complex things that were done for HadCM3.
+*/
+*/  There is already an SCS (Solar Constant Scaling factor) returned by
+*/       SOLPOS & used by SWRAD (& RAD_CTL & CLD _CTL to diagnose
+*/       incoming SW), so all we need do is put into this a factor
+*/       dependent on the year number as well as the seasonal (orbital)
+*/       one.  (The year number is already available, as when using
+*/       the real-world calendar the code needs to spot leap years.)
+*/                                                        WJI 15/5/98
+*/
+*DECLARE SOLPOS1A
+*/
+*B SOLPOS1A.21
+C     Modified to use the estimated solar "constant" variations from
+C       1748 to 1994 of Lean, Beer & Bradley (1995, GRL, 22, 3195-3198),
+C       extended to 1997 (Lean, pers. comm., 1998).
+C       (Note that though their timeseries starts in 1610, there are
+C       various years without data, the last being 1747.  I have
+C       normalized by the mean of the whole lot, thus including all
+C       the very low values of the Maunder Minimum & adding about half
+C       a W/m2 to all the years we are using - which is surely right:
+C       the system should see the sun as hotter in the 20th century
+C       compared with where it started from because of the MM.  But
+C       the last 3 years didn't go into the normalization as I didn't
+C       yet have them.)
+*I SOLPOS1A.51
+      REAL LBBSIV (1748:1997)
+*CALL SWSC
+*I GSS1F304.687
+C     Below is `head -n 2386 ~/Haigh/Lean/Mail | tail -n 250 |
+C     awk '{print $4-1364. ","}' | paste -s -d'       \n' - |
+C     awk '{print "     & " $0}'`  with spaces added for neatness.
+      DATA LBBSIV /
+     & 2.5131, 2.2513, 2.2868, 2.0362, 1.9468, 1.8269, 1.679, 1.5999,
+     & 1.573,  1.6547, 1.7453, 1.8192, 1.7565, 1.857,  1.7772, 1.7036,
+     & 1.6824, 1.5719, 1.5847, 1.8602, 2.1301, 2.3445, 2.3838, 2.3062,
+     & 2.2242, 2.0195, 1.976,  1.8232, 1.8978, 2.0672, 2.4796, 2.4437,
+     & 2.2016, 2.331,  2.0422, 1.957,  1.8415, 1.9636, 2.4103, 2.6607,
+     & 2.6225, 2.5939, 2.4756, 2.2624, 2.2194, 2.0312, 1.9765, 1.783,
+     & 1.6801, 1.5353, 1.4136, 1.3227, 1.3017, 1.5357, 1.3426, 1.068,
+     & 1.026,  0.9907, 0.8004, 0.709,  0.6664, 0.623,  0.595,  0.5864,
+     & 0.6153, 0.6402, 0.6487, 0.6964, 0.8557, 0.8572, 0.8376, 0.8506,
+     & 0.8128, 0.8119, 0.8462, 0.8818, 0.9686, 1.1047, 1.2742, 1.4579,
+     & 1.631,  1.7284, 1.8503, 1.761,  1.7187, 1.6883, 1.8063, 2.1567,
+     & 2.624,  2.7331, 2.549,  2.4847, 2.3706, 2.1989, 2.1174, 2.0053,
+     & 1.9915, 2.0787, 2.1284, 2.2352, 2.4086, 2.383,  2.1222, 2.1305,
+     & 2.0579, 1.9297, 1.7667, 1.665,  1.661,  1.794,  2.0168, 2.3193,
+     & 2.3914, 2.2743, 2.1073, 2.0474, 2.0001, 1.8863, 1.8231, 1.7582,
+     & 1.9292, 2.1888, 2.476,  2.3867, 2.316,  2.0624, 1.884,  1.6433,
+     & 1.599,  1.5752, 1.4549, 1.4544, 1.5734, 1.746,  1.6472, 1.5213,
+     & 1.6045, 1.5679, 1.4443, 1.4098, 1.3943, 1.436,  1.4713, 1.6953,
+     & 1.9115, 1.9316, 1.9647, 1.9514, 1.8818, 1.646,  1.6906, 1.6201,
+     & 1.5619, 1.4493, 1.4087, 1.5463, 1.6971, 1.5142, 1.6523, 1.5702,
+     & 1.6274, 1.5968, 1.5139, 1.4962, 1.5497, 1.6208, 1.7056, 2.0476,
+     & 2.2342, 2.4705, 2.4392, 2.2164, 2.1059, 2.0237, 1.9178, 1.9088,
+     & 1.9033, 1.9759, 2.0011, 2.1698, 2.074,  1.9751, 2.0317, 1.9969,
+     & 1.9665, 1.9631, 2.0975, 2.3026, 2.7184, 2.7072, 2.7317, 2.7241,
+     & 2.7949, 2.7592, 2.6771, 2.5566, 2.6024, 2.8141, 2.8834, 3.2546,
+     & 3.4923, 3.359,  3.1998, 3.0516, 2.9825, 2.8958, 2.8778, 3.1282,
+     & 3.6656, 3.9917, 3.8818, 3.5702, 3.6231, 3.334,  3.1234, 3.0128,
+     & 2.834,  2.7924, 2.9315, 3.0203, 3.0933, 3.0899, 2.9377, 2.7375,
+     & 2.8318, 2.6555, 2.6838, 2.5701, 2.5808, 2.8432, 3.4533, 4.0713,
+     & 4.1172, 3.9037, 3.579,  3.4649, 3.1799, 3.0409, 3.001,  3.2029,
+     & 3.8157, 4.2017, 4.1651, 3.9996, 3.7051, 3.4,    3.1455, 3.1006,
+     & 3.0186, 3.1216 /
+
+      IF ( YEAR .LT. 1748 .OR. YEAR .GT. 1994 ) WRITE (6, *)
+     &                 ' SOLPOS: Only years 1748-1994 covered'
+*I SOLPOS1A.78
+     &              * ( LBBSIV(YEAR) + 1363.3718 ) / SC
+C     !  1363.3718 = SC - mean(LBBSIV-if-all-original-values-included)

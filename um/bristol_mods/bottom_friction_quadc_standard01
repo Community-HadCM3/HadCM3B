@@ -1,0 +1,36 @@
+*ID BTM_FRICTION
+*/
+*/   This update adds bottom friction to the ocean model.
+*/   However, it adds friction to the baroclinic component only.
+*/   There are two tunable parameters:
+*/   (1) strength of the friction, described by the time scale
+*/   for damping in years.
+*/
+*DECLARE CLINIC
+*D CLINIC.664
+     &  ( J,IMT,IMTM1,KM,KMP1,KMM1,NT,KMU,DZ2R,
+*D ORH1F305.3152
+     &  ( J,IMT,IMTM1,KM,KMP1,KMM1,NT,KMU,DZ2R,
+*DECLARE VDIFCALC
+*D VDIFCALC.44
+     &  ( J,IMT,IMTM1,KM,KMP1,KMM1,NT,KMU,DZ2R,
+*I VDIFCALC.55
+      INTEGER KMU(IMT),KML
+      REAL DZ2R(KM)
+C
+*I VDIFCALC.78
+      REAL CD_BOT,uvmag,fbot,eb
+*I VDIFCALC.193
+c
+      CD_BOT=1.0e-5
+      eb=1.0
+c
+      do i=1,imt
+         kml=kmu(i)
+         if (kml.gt.10) then
+            uvmag=sqrt(ub(i,kml)*ub(i,kml)+vb(i,kml)*vb(i,kml)+eb)
+            fbot=cd_bot*c2dtuv*dz2r(kml)*uvmag
+            ua(i,kml)=ua(i,kml) - fbot*ub(i,kml)
+            va(i,kml)=va(i,kml) - fbot*vb(i,kml)
+         end if
+      end do

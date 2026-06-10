@@ -1,0 +1,35 @@
+*IF DEF,CONTROL,AND,DEF,OCEAN                                              OD12SLAB.2     
+CLL SUBROUTINE OD12SLAB                                                    OD12SLAB.20    
+CLL                                                                        OD12SLAB.21    
+CLL Purpose: To extract a slab of ocean data from D1                       OD12SLAB.22    
+CLL Author: S.Ineson  Version: 4.1                                         OD12SLAB.23    
+CLL                                                                        OD12SLAB.24    
+      SUBROUTINE OD12SLAB(I1,I2,J1,J2,K1,K2,IOUT,JOUT,KOUT,                OD12SLAB.25    
+     &             MAX_COL,MAX_ROW,MAX_LEV,T,T_SLAB)                       OD12SLAB.26    
+                                                                           OD12SLAB.27    
+      IMPLICIT NONE                                                        OD12SLAB.28    
+                                                                           OD12SLAB.29    
+      INTEGER                                                              OD12SLAB.33    
+     & I1,I2                                                               OD12SLAB.34    
+     &,J1,J2                                                               OD12SLAB.35    
+     &,K1,K2                                                               OD12SLAB.36    
+     &,IOUT,JOUT,KOUT                                                      OD12SLAB.37    
+     &,MAX_COL,MAX_ROW,MAX_LEV                                             OD12SLAB.38    
+      REAL                                                                 PXORDER.31    
+     & T(MAX_COL,MAX_ROW,MAX_LEV)                                          PXORDER.32    
+     &,T_SLAB(IOUT,JOUT,KOUT)                                              PXORDER.33    
+                                                                           OD12SLAB.39    
+      INTEGER                                                              OD12SLAB.40    
+     & I,J,K                                                               OD12SLAB.41    
+                                                                           OD12SLAB.42    
+      DO K = K1,K2                                                         OD12SLAB.43    
+        DO J = J1,J2                                                       OD12SLAB.44    
+           DO I = I1,I2                                                    OD12SLAB.45    
+             T_SLAB(I-I1+1,J-J1+1,K-K1+1) = T(I,J,K)                       OD12SLAB.46    
+           ENDDO                                                           OD12SLAB.47    
+        ENDDO                                                              OD12SLAB.48    
+      ENDDO                                                                OD12SLAB.49    
+                                                                           OD12SLAB.50    
+      RETURN                                                               OD12SLAB.51    
+      END                                                                  OD12SLAB.52    
+*ENDIF                                                                     OD12SLAB.53    

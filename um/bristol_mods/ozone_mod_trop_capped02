@@ -1,0 +1,22 @@
+*/
+*/ Ozone_mod originally from FAMOUS, then modified for HadCM3
+*/ Then tuned to get best surface climate
+*/ Now modified just to supress stratospheric ozone in troposphere
+*/
+*ID CONSTANT O3
+*DECLARE TROPIN1A
+*D TROPIN1A.132
+      DTI=MAX_TROP_LEVEL
+*DECLARE RAD_CTL1
+*I ADB2F404.937
+      DO ROW=1,P_ROWS
+        DO I=1,ROW_LENGTH
+          POINT=I+(ROW-1)*ROW_LENGTH
+          DO LEVEL=1,OZONE_LEVELS
+            IF (LEVEL.LT.TRINDX(POINT).AND.
+     &	        OZONE_1(POINT,LEVEL).GT.2.0E-7) THEN
+                OZONE_1(POINT,LEVEL)=2.0E-7
+            END IF
+          ENDDO
+        ENDDO
+      ENDDO

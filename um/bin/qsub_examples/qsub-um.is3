@@ -1,0 +1,335 @@
+#!/usr/bin/perl -w
+#
+# wrapper to make SLURM sbatch look reasonably like Cray qsub.
+#
+# There is also a UM-specific option of using "at" instead of "qsub" 
+# for compile jobs; these are detected by having "STEP=0" or "STEP=2" lines, 
+# and no directives for number of processors.
+#
+#------------------
+use strict;
+use vars '@pats';
+use vars '@repls';
+my ($i,$qsub,@subs,$file,$slurmopts1,$slurmopts2,$slurmopts,$pattern,$repl);
+my ($opts,$line,$file2,$found,$tmpfile,$warning,@qsub_warnings);
+my ($use_at_for_compile_jobs,$use_at,$step,$at,$output);
+my ($num_nodes,$num_cores,$procs_per_node,$mem,$exclusive);
+my ($use_command_line_for_compile_jobs,$memory_max);
+#------------------
+
+# GW 13/10/21
+# BP1 contains a variety of processor types.  At date of writing:
+# X4112, 8 cores
+# X6126, 24 cores, 32 of these nodes
+# X6226, 24 cores, 135 of these nodes
+# X6226R, 32 cores, 47 of these nodes
+# NB see the use of e.g. :cputype=X6226R in the select statement below
+#
+# bc5 has 32 cores
+#
+# AF 25/02/2026
+# Archer2 standard queue uses: AMD EPYC 7742 64-core processor × 2, 256/512 GB memory
+# Archer2 Highmem queue uses: AMD EPYC 7742 64-core processor × 2, 512 GB memory
+#
+# Isambard 3 has 144 cores, and (I think) 89Gb
+#
+$procs_per_node=144;
+$memory_max="--mem=89Gb";
+$use_at_for_compile_jobs=1;
+$use_command_line_for_compile_jobs=1;
+
+$qsub='sbatch';
+$at='at';
+
+# print "QSUB wrapper ($0) called with: ",join(" ",@ARGV),"\n"; #DEBUG
+
+#
+# pairs of format: cray option, SLURM option
+# (in principle the cray option could have multiple ARG keywords; these would
+# come out as ARG1, ARG2 etc)
+#
+@subs=(
+# implemented options
+#
+# All those marked with a * still need to be translated to SLURM
+#
+       '-A ARG', '--account=ARG1',              # account string
+       '-e ARG', '--error=ARG1',                # error filename
+       '-l mpp_p=ARG', '--nodes=ARG1',          # node count
+       '-l mpp_t=ARG', '--time=ARG1',           # requested walltime
+       '-mb', '--mail-type=BEGIN',              # mail sent when job begins
+       '-me', '--mail-type=END',                # mail sent when job aborts/terminates
+       '-mu ARG', '--mail-user=ARG1',           # users to send mail to
+       '-o ARG', '-o ARG1',                     # stdout filename
+       '-p ARG', '--nice=ARG1',                 # job priority
+       '-q ARG', '--partition=ARG1',            # queue name
+       '-r ARG', '--job-name=ARG1',             # job name
+       '-u ARG', '--uid=ARG1',                  # user name used to run the job
+       '-lM ARG', '--mem=ARG1',                 # Memory
+    #
+    # The following are recognised but non-implemented options
+    #
+       '-a ARG', '',
+       '-C ARG', '',
+       '-eo', '',                     # combined error and output file (default on SLURM)
+       '-j ARG', '',
+       '-J ARG', '',
+       '-ke', '',                     # retain error stream on execution host*
+       '-ko', '',                     # retain output stream on execution host*
+       '-kj', '',
+       '-l ARG', '',
+       '-la ARG', '',
+       '-lc ARG', '',
+       '-ld ARG', '',
+       '-lf ARG', '',
+       '-lF ARG', '',
+       '-ln ARG', '',
+       '-lQ ARG', '',
+       '-ls ARG', '',
+       '-lt ARG', '', # Maximum amount of CPU time used by any single process in the job
+       '-lT ARG', '', # Maximum amount of CPU time used by all processes in the job
+       '-lUa ARG', '',
+       '-lUb ARG', '',
+       '-lUc ARG', '',
+       '-lUd ARG', '',
+       '-lUe ARG', '',
+       '-lUf ARG', '',
+       '-lUg ARG', '',
+       '-lUh ARG', '',
+       '-lw ARG', '',
+       '-L ARG', '',
+       '-mr', '',
+       '-mt', '',
+       '-nc', '',    # no checkpointing
+       '-nr', '',    # job is not re-runable (--no-requeue)
+       '-re', '',
+       '-Rf', '',
+       '-ro', '',
+       '-s ARG', '', # slurm uses same shell used to submit the job? 
+       '-x', '',
+       '-X ARG', '',
+       '-z', ''
+);
+
+#-----------------------------
+
+#
+# turn above list into arrays of patterns and replacements
+# (don't use a hash because we care about the order; we use the first match)
+#
+for ($i=0; $i<$#subs; $i+=2) {
+
+    ($pattern,$repl) = ($subs[$i],$subs[$i+1]);
+
+    $pattern=~ s/ARG/([^\\s]+)/g;
+    $pattern=~ s/\s+/\\s+/g;
+    
+    $repl=~s/ARG/\$/g;
+
+    push @pats,$pattern;
+    push @repls,$repl;
+}
+#-----------------------------
+#
+# some options are on the command line
+#
+($file,$slurmopts1,@qsub_warnings) = process(join(" ",@ARGV));
+
+if ($file =~ /\s/) {
+    mydie("Multiple submit files: $file");
+}
+
+#-----------------------------
+#
+# there may be more options in the submitted file
+#
+# we'll make a temporary copy of the submit file,
+# from which QSUB lines are stripped, but the QSUB lines will be
+# used to generate command-line options to qsub...
+
+$tmpfile=($ENV{'TMPDIR'} or '/tmp')."/qsub.$$";
+open OUT,">$tmpfile" or mydie("Cannot open $tmpfile: $!");
+
+if ($file eq '') {
+    # if no filename -- use stdin
+    open IN,"<&STDIN" or mydie("Cannot dup stdin: $!");
+} else {
+    # use specified file
+    open IN,$file or mydie("Cannot open $file: $!");
+}
+
+$opts='';
+DIRECTIVES: while (defined($line=<IN>)) {
+    last DIRECTIVES if ($line =~ /^\s*[^\#]/);    
+    if ($line =~ /^\s*\#\s*QSUB\s*(.*)$/) {
+	$opts .= $1.' ';
+    } else {
+	print OUT $line;
+    }
+}
+#-----------------------------
+# That's all the directives.  Now carry on copying the file.
+# (While doing this, scan for "STEP=" lines, it'll be useful later.)
+
+while (defined($line=<IN>)) {
+    print OUT $line;
+    if ($line =~ /^STEP=([0-9]+)/) {
+	$step=$1;
+    }
+}
+close OUT;
+close IN;
+
+#-----------------------------
+# process directives found in file
+#
+($file2,$slurmopts2) = process($opts);
+
+unless ($file2 eq '') {
+    push @qsub_warnings,"Spurious option \"$file2\" in $file ignored";
+}
+
+#-----------------------------
+#
+# options: start with the ones in the file, then the ones on the command line.
+# this way we'll have the latter overriding the former in event of conflict
+#
+$slurmopts=$slurmopts2.$slurmopts1;
+
+#
+# give job a name based on input file unless it has one
+# (otherwise name ends up being based on tmpfile)
+#
+#unless ($slurmopts =~ /(^|\s)--job-name\s/) {
+#    $slurmopts.="--job-name=$file ";
+#}
+
+#------------------------------------------
+# auto-detect compile jobs if $use_at_for_compile_jobs is true.
+#
+# Unless number of execution nodes has not been set (in which case we 
+# definitely use qsub), we test for "STEP=0" or "STEP=2"
+# There also needs to be an output file set...
+#
+$use_at=0;
+if ($use_at_for_compile_jobs
+    and $slurmopts !~ /-lnodes=/
+    and $slurmopts =~ /-o\s+([^\s]+)/
+    and (defined $step and $step==0 or $step==2)) {
+    
+    $output=$1;
+    $use_at=1;
+}
+
+#-----------------------------
+#
+# now run qsub (or "at")...
+#
+unless ($use_at) {
+
+    if ($slurmopts =~ /$memory_max/) {
+	$slurmopts.="--exclusive"
+    }
+
+	#    for( keys %ENV){print "$_=>$ENV{$_}\n"} #DEBUG
+#    print "QSUB wrapper ($0) doing $qsub $slurmopts $tmpfile\n"; #DEBUG
+
+    foreach $warning(@qsub_warnings) {
+	mywarn($warning);
+    }
+    print "$qsub $slurmopts $tmpfile\n";
+    system "$qsub $slurmopts $tmpfile";
+    exit;
+    unlink $tmpfile or mywarn("unlink: $tmpfile: $!");
+
+} else {
+
+    mywarn("Submitting compilation job with at rather than qsub ");
+
+    chmod (0755,$tmpfile) or mydie("chmod: $file: $!");
+    if ( $use_command_line_for_compile_jobs =~ 1) {
+       open AT,"| $tmpfile 2>&1 $output\n" or mydie("at: $!");
+    } else {
+       open AT,"| $at now" or mydie("at: $!");
+       print AT "$tmpfile > $output 2>&1\n";
+    }
+    print AT "rm -f $tmpfile\n";
+    close AT;
+}
+
+#=======================================================================
+
+#-----------------------------
+#
+# "process" takes a command line string, and returns options in
+#           replacement format, and any arguments and warnings
+#
+sub process {
+    my ($cmdline)=@_;
+
+    my $options='';
+    my $arguments='';
+    my $arg;
+    my @warnings;
+
+    $cmdline=~s/\s+/ /g;
+    $cmdline=~s/^\s+//;
+    $cmdline=~s/\s+$//;
+
+    while ($cmdline ne '') {
+	$found=0;
+      FINDMATCH: for ($i=0;$i<=$#pats;$i++) {
+	  if ($cmdline =~ s/$pats[$i]\s*//) {
+	      $repl=$repls[$i];
+	      if ($repl eq '') {
+              #ggpjv this is a fudge to remove the warnings
+#                  if ($i ne 50) {
+#		     push @warnings,"$& not implemented";
+#                  } 
+	      }
+              #ggdagw fix for num nodes and cores requested
+              if ($repl eq '--nodes=$1') {
+##############if ($repl eq '-l select=$1') {
+                  $num_cores = eval($1);
+		  $num_nodes = $num_cores;
+                  while (($num_nodes % $procs_per_node) > 0) {
+                      ++$num_nodes;
+                  }
+                  $num_nodes /= $procs_per_node;
+#### PJV                  $repl="--nodes $num_nodes --tasks $num_cores";
+                  $repl="--tasks $num_cores";
+##################$repl="-l select=$num_nodes:ncpus=$procs_per_node:mpiprocs=$procs_per_node:mem=30gb:cputype=X6226R";
+	      }
+
+	      eval "\$options .= \"$repl \"";
+	      $found=1;
+	      last FINDMATCH;
+	  }
+      }
+	if (!$found) {
+	    $cmdline =~ s/^([^\s]+)([\s]*)//;
+	    $arg = $1;
+	    if ($arg =~ /^-/) {
+		push @warnings,"$arg not recognised -- ignored";
+	    } else {
+		$arguments .= $arg.' ' ;
+	    }
+	}
+    }
+    $arguments=~s/\s+$//;
+    return ($arguments,$options,@warnings);
+}
+#-----------------------------
+sub mydie
+{
+    my $message=shift;
+    print STDERR "$0: Error: $message\n";
+    exit 1;
+}
+#-----------------------------
+sub mywarn
+{
+    my $message=shift;
+    print STDERR "$0: Warning: $message\n";
+}
+#-----------------------------

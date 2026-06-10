@@ -1,0 +1,41 @@
+*ID PSTAR_SM
+*DECLARE PTHADJ1A
+*I PTHADJ1A.237
+c
+      call SMOO1(PSTAR,LOCAL_ROW_LENGTH,tot_P_ROWS,
+     &           EW_Halo,NS_Halo,P_FIELD)
+c
+*I PTHADJ1A.271
+      subroutine smoo1(awork,nrow,ncol,nxhalo,nyhalo,ntotal)
+      implicit none
+c
+      integer nrow,ncol,nxhalo,nyhalo,ntotal
+      real awork(nrow,ncol)
+      real awork1(nrow,ncol)
+      real p4
+c
+      integer i,j
+c
+      if (nrow*ncol.ne.ntotal) then
+         write(6,'(a,6(1x,i8))')
+     &     ' Error in smoo1: ',nrow,ncol,nrow*ncol,nxhalo,nyhalo,ntotal
+         stop 1
+      end if
+c
+      p4=0.0001
+c
+      do j=1+nyhalo,ncol-nyhalo
+         do i=1+nxhalo,nrow-nxhalo
+            awork1(i,j)=awork(i,j) + p4 * 0.25 *
+     &      (awork(i-1,j)+awork(i+1,j)-2.0*awork(i,j))
+         end do
+      end do
+c
+      do j=1+nyhalo,ncol-nyhalo
+         do i=1+nxhalo,nrow-nxhalo
+            awork(i,j)=awork1(i,j)
+         end do
+      end do
+c
+      return
+      end

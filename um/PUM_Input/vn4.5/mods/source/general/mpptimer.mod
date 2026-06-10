@@ -1,0 +1,5 @@
+*ID TIMERMOD
+*/
+*DECLARE TIMER3A
+*D GPB8F405.15
+C   Skipping sync

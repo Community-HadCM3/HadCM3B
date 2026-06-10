@@ -1,0 +1,143 @@
+*ID EXPORT_PROD
+*DECLARE ROW_CTL
+*I OMB1F404.167
+     &,stashwork(SI(330,30,im_index)),sf(330,30)
+     &,stashwork(SI(331,30,im_index)),sf(331,30)
+     &,stashwork(SI(332,30,im_index)),sf(332,30)
+*I ONT1F304.69
+        IF (SF(330,30)) THEN
+          IPOINT=SI(330,30,im_index)
+          DO J=1,JMT
+             DO I=1,SWNCOL
+               IF (INT(FKMP(I,J)).LT.1) STASHWORK(IPOINT)=RMDI
+               IPOINT=IPOINT+1
+             ENDDO
+          ENDDO
+        ENDIF
+C
+        IF (SF(331,30)) THEN
+          IPOINT=SI(331,30,im_index)
+          DO J=1,JMT
+             DO I=1,SWNCOL
+               IF (INT(FKMP(I,J)).LT.1) STASHWORK(IPOINT)=RMDI
+               IPOINT=IPOINT+1
+             ENDDO
+          ENDDO
+        ENDIF
+C
+        IF (SF(332,30)) THEN
+          IPOINT=SI(332,30,im_index)
+          DO J=1,JMT
+             DO I=1,SWNCOL
+               IF (INT(FKMP(I,J)).LT.1) STASHWORK(IPOINT)=RMDI
+               IPOINT=IPOINT+1
+             ENDDO
+          ENDDO
+        ENDIF
+*DECLARE BLOKCALC
+*I OMB1F404.160
+     &, export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*I OMB1F404.161
+     &, export_prod(*), carbonate_prod(*), totresp(*)
+*I OMB1F404.162
+     &, sf_export,sf_carbonate,sf_totresp
+*I OMB1F404.163
+     &, export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*DECLARE BLOKCNTL
+*I OMB1F404.154
+     &, export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*I OMB1F404.155
+     &, export_prod(*), carbonate_prod(*), totresp(*)
+*I OMB1F404.156
+     &, sf_export,sf_carbonate,sf_totresp
+*I OMB1F404.157
+     &, export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*DECLARE OSWAPDIA
+*I OSWAPDIA.44
+     &, EXPORT_PROD,SF_EXPORT
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*I OSWAPDIA.132
+      REAL EXPORT_PROD (SWNCOL_BIO,JMT)! Export production
+                                                  ! gC/m2/day
+      REAL CARBONATE_PROD(SWNCOL_BIO,JMT_BIO)
+      REAL TOTRESP(SWNCOL_BIO,JMT_BIO)
+      LOGICAL sf_export,sf_carbonate,sf_totresp
+*I OSWAPDIA.407 next here
+      IF (SF_EXPORT) THEN
+         CALL SWAPBOUNDS(EXPORT_PROD,SWNCOL,JMT,O_EW_HALO,O_NS_HALO,1)
+      END IF
+      IF (SF_CARBONATE) THEN
+       CALL SWAPBOUNDS(CARBONATE_PROD,SWNCOL,JMT,O_EW_HALO,O_NS_HALO,1)
+      END IF
+      IF (SF_TOTRESP) THEN
+         CALL SWAPBOUNDS(TOTRESP,SWNCOL,JMT,O_EW_HALO,O_NS_HALO,1)
+      END IF
+*DECLARE ROWCALC
+*I OMB1F404.133
+     &, export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*I OMB1F404.134
+     &, export_prod(*), carbonate_prod(*), totresp(*)
+*I OMB1F404.135
+     &, sf_export,sf_carbonate,sf_totresp
+*I ORH3F405.60
+     &,export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*I ORH3F405.71
+     &, export_prod,sf_export
+     &, carbonate_prod,sf_carbonate
+     &, totresp,sf_totresp
+*DECLARE TRACER
+*I ONT1F304.160
+     + ,EXPORT_PROD,SF_EXPORT
+     + ,carbonate_prod,sf_carbonate
+     + ,totresp,sf_totresp
+*I ORH1F305.619
+      REAL EXPORT_PROD(SWNCOL_BIO,JMT_BIO) ! Export production
+                                                  ! gC/m2/day
+      REAL CARBONATE_PROD(SWNCOL_BIO,JMT_BIO)
+      REAL TOTRESP(SWNCOL_BIO,JMT_BIO)
+      LOGICAL sf_export,sf_carbonate,sf_totresp
+*I OJP0F404.856
+     &                  export_prod,sf_export,
+     &                  carbonate_prod,sf_carbonate,
+     &                  totresp,sf_totresp,
+*DECLARE BIOLOGY
+*I ONT1F304.461
+     &                   export_prod,sf_export,
+     &                   carbonate_prod,sf_carbonate,
+     &                   totresp,sf_totresp,
+*I OJP0F404.21
+      REAL EXPORT_PROD(SWNCOL_BIO,JMT_BIO) ! Export production
+                                                  ! gC/m2/day
+      REAL CARBONATE_PROD(SWNCOL_BIO,JMT_BIO)
+      REAL TOTRESP(SWNCOL_BIO,JMT_BIO)
+      LOGICAL sf_export,sf_carbonate,sf_totresp
+*I OJP0F404.36
+      REAL EEP(IMT),WTOTRESP(IMT),fxa2
+*I ONT1F304.531
+        WTOTRESP(I)=0.0
+*I ONT1F304.534
+      fxa2=0.001*c2n_d*12.0
+*I ONT1F304.539
+          WTOTRESP(I)=WTOTRESP(I)+DZ(K)*p_resp_p(I,K)*fxa
+*I ONT1F304.541
+      DO I=ISSW,IESW
+         EEP(I)=sink_rate_dt*TA(I,8,DETRITUS_TRACER)*fxa2
+      END DO
+*D OJP0F404.283,285
+          IF (SF_BIO(2)) ZOO_PROD(II,J)=WZOO_PROD(I)
+	  IF (SF_EXPORT) EXPORT_PROD(II,J)=EEP(I)
+          IF (SF_TOTRESP) TOTRESP(II,J)=WTOTRESP(I)
+          IF (SF_CARBONATE) carbonate_prod(II,J)=export_co3(I)

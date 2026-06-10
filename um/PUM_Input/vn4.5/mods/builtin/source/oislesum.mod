@@ -1,0 +1,11 @@
+*ID PXOISLE
+*/
+*/ Corrects variable names
+*/
+*DECLARE OISLESUM
+*I OISLESUM.62
+     &,       INFO
+*D OISLESUM.154,OISLESUM.155
+      CALL GCG_RVECSUMR(JMT,J_JMT-J_1+1,J_1,NISLE,FIELDIN,
+     &                  GID,ISTAT,SUM)
+

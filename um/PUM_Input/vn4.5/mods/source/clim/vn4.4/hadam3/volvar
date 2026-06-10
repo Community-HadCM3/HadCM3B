@@ -1,0 +1,123 @@
+*ID VOLVAR
+*/
+*/  Mod volvar for 4.4 to pass an array of volcanic aerosol (not defined
+*/     herein - use Satoetal for the Sato & al (1993) timeseries) into
+*/     HadCM3 radiation code (which would anyway be using a climatological
+*/     amount of such aerosol, but which takes it as a mass loading, not
+*/     optical depth).  Various changes from the 4.3 mod in line numbering,
+*/     none in FORTRAN apart from shifting the array definition to Satoetal.
+*/  http://www_hc/~hadeb/fcgmenu.html has some discussion & I wrote
+*/    a brief report on natural forcings of climate 12/97.             WJI
+*/
+*DECLARE RAD_CTL1
+*/
+*I RAD_CTL1.118
+     &      VOLCMASS(P_FIELDDA),      ! VOLCTS expanded to full fields,
+!     converted to mass loading & possibly multiplied by a fudge factor
+*I RAD_CTL1.159
+     &       MASCON,      ! Conversion factor from optical depth to mass
+!                         !     - can also incorporate fudge factor !
+*B ADB2F404.929
+      PARAMETER ( MASCON =
+     &    .0001 * 1.16898 / ( 6.09715E+03 + 4.60178E-04 ))
+!     .0001 converts the numbers in the DATA statement to optical depth.
+!     1.16898 converts .55 micron optical depth to the Slingo (1989)
+!     band-1 optical depth (from the HadCM2 mod) & then we divide by
+!     the total k (scattering+absorption) from spec3a_sw_3_tknlaero
+!     for bands 2 & 3.  (This may or may not be strictly correct - I
+!     think the 1.16898 is legitimately for the old band 1 but it may
+!     have been derived for the new bands 2 & 3.)
+!     A fudge factor of 1.5 or so could also be included here.
+*I RAD_CTL1.330
+
+CL  Expand aerosol optical depth time series to global field:
+
+        DO ROW=1, P_ROWS/4
+          DO I=1, ROW_LENGTH
+           VOLCMASS(I+(ROW-1)*ROW_LENGTH) =
+     &                                 MASCON * VOLCTS(1,I_MONTH,I_YEAR)
+          ENDDO
+        ENDDO
+        DO I=1, ROW_LENGTH
+          VOLCMASS(I+(P_ROWS/4)*ROW_LENGTH) = .5 * MASCON *
+     &           ( VOLCTS(1,I_MONTH,I_YEAR) + VOLCTS(2,I_MONTH,I_YEAR) )
+        ENDDO
+        DO ROW=P_ROWS/4+2, P_ROWS/2
+          DO I=1, ROW_LENGTH
+           VOLCMASS(I+(ROW-1)*ROW_LENGTH) =
+     &                                 MASCON * VOLCTS(2,I_MONTH,I_YEAR)
+          ENDDO
+        ENDDO
+        DO I=1, ROW_LENGTH
+          VOLCMASS(I+(P_ROWS/2)*ROW_LENGTH) = .5 * MASCON *
+     &           ( VOLCTS(2,I_MONTH,I_YEAR) + VOLCTS(3,I_MONTH,I_YEAR) )
+        ENDDO
+        DO ROW=P_ROWS/2+2, 3*P_ROWS/4
+          DO I=1, ROW_LENGTH
+           VOLCMASS(I+(ROW-1)*ROW_LENGTH) =
+     &                                 MASCON * VOLCTS(3,I_MONTH,I_YEAR)
+          ENDDO
+        ENDDO
+        DO I=1, ROW_LENGTH
+          VOLCMASS(I+(3*P_ROWS/4)*ROW_LENGTH) = .5 * MASCON *
+     &           ( VOLCTS(3,I_MONTH,I_YEAR) + VOLCTS(4,I_MONTH,I_YEAR) )
+        ENDDO
+        DO ROW=3*P_ROWS/4+2, P_ROWS
+          DO I=1, ROW_LENGTH
+           VOLCMASS(I+(ROW-1)*ROW_LENGTH) =
+     &                                 MASCON * VOLCTS(4,I_MONTH,I_YEAR)
+          ENDDO
+        ENDDO
+*/
+*I ADB2F404.994
+     &        VOLCMASS(FIRST_POINT),
+*I ADB2F404.1024
+     &        VOLCMASS(FP_LOCAL(I)),
+*/
+*DECLARE LWRAD3A
+*/
+*I ADB2F404.635
+     &   , VOLCMASS
+*I ADB1F401.516
+     &   , VOLCMASS(NPD_FIELD)
+!             Mass of stratospheric volcanic aerosol at each point
+*I ADB1F402.516
+     &      , VOLCMASS
+*/
+*DECLARE SWRAD3A
+*/
+*/
+*I ADB2F404.1507
+     &   , VOLCMASS
+*I ADB1F401.1044
+     &   , VOLCMASS(NPD_FIELD)
+!             Mass of stratospheric volcanic aerosol at each point
+*I ADB1F402.724
+     &      , VOLCMASS
+*/
+*DECLARE FILL3A
+*/
+*I ADB1F402.161
+     &   , VOLCMASS
+*I ADB1F402.200
+     &   , VOLCMASS(NPD_FIELD)
+!             Mass of stratospheric volcanic aerosol at each point
+!JME Pass the imposed volcanic aerosol down into the climatology
+*I ADB2F404.261
+     &      , VOLCMASS
+*I ADB2F404.366
+     &      , VOLCMASS
+*I ADB2F404.414
+     &   , VOLCMASS(NPD_FIELD)
+!             Mass of stratospheric volcanic aerosol at each point
+*D ADB2F404.461,462
+!JME Replace N_AEROSOL with the hard-wired 5 of this climatology
+!JME        IF ( I .LT. N_AEROSOL ) THEN
+            IF ( I .LT. 5 ) THEN
+!JME Add suffix _CLIM to aerosols.
+               AEROSOL_MIX_RATIO_CLIM(L,NLEVS+1-TRINDX(LG),I) = 0.
+             ELSE
+               AEROSOL_MIX_RATIO_CLIM(L,NLEVS+1-TRINDX(LG),I) =
+     &                                                VOLCMASS(LG) * G /
+*I ADB2F404.464
+            ENDIF

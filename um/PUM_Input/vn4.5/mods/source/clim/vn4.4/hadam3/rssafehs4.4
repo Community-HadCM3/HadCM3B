@@ -1,0 +1,87 @@
+*ID RSSAFEHS
+*/   Fix for safe restart dumps etc
+*/
+*//
+*//Built by  R Stratton (hadas) on Thu Dec 18 08:10:13 GMT 1997
+*//
+*//--------------
+*DECLARE DUMPCTL1
+*//--------------
+*I ADM2F404.100
+!LL  4.4+ 16/12/97 : real calendar safe restart dumps
+!                   Fix but only valid for daily dumps.
+*I GKR1F404.46
+            IF (LCLIMREALYR) THEN
+! only expected to work if no offset and daily dumping
+              IF(I_DAY.eq.2.and.i_hour.eq.0) THEN
+                END_DUMPim(A_IM)=SAFEDMPim(A_IM)
+              ENDIF
+            ELSE
+*I GKR1F404.63
+            endif
+*I GKR1F404.95
+              IF(LCLIMREALYR) THEN
+! only safe for daily dumping and no offset dump
+                IF (I_DAY.eq.1.and.i_hour.eq.0) THEN
+                  SAFEDMPim(A_IM)=NEWSAFEim(A_IM)
+                  NEWSAFEim(A_IM)=DUMPNAME
+                  LASTDMPim(A_IM)=END_DUMPim(A_IM)
+                ELSE
+                  END_DUMPim(A_IM)=DUMPNAME
+                ENDIF
+*I GKR1F404.96
+              ELSE
+
+*I GKR1F404.105
+             endif  ! lclimrealyr
+*//
+*//Built by  R Stratton (hadas) on Thu Dec 18 08:10:14 GMT 1997
+*//
+*//--------------
+*DECLARE INITTIM1
+*//--------------
+*I VSB2F404.31
+!LL  4.4+16/12/97 : Why problem with real year target end ?
+!LL
+*I INITTIM1.414
+!
+! Print statements
+       WRITE(6,*) '=======INITTIM============================'
+       WRITE(6,*) ' last date ',last_run_days,last_run_secs
+       WRITE(6,*) ' resubmit  ',increment_days,increment_secs
+       WRITE(6,*) ' final     ',final_days,final_secs
+       WRITE(6,*) ' elapsed   ',elapsed_days,elapsed_secs
+*I GRB1F305.288
+       WRITE(6,*) 'Target end before resub ',TARGET_END_STEPim(im)
+
+*I GGH1F401.3
+          IF (LCAL360) THEN
+*I GGH1F401.38
+!   don't adjust if real year
+         ELSE
+           WRITE(6,*) 'real year no adjustment to target'
+         ENDIF  ! lcal360
+       WRITE(6,*) 'Target after adjustment ',TARGET_END_STEPim(im)
+
+
+*//
+*//Built by  R Stratton (hadas) on Thu Dec 18 08:10:16 GMT 1997
+*//
+*//--------------
+*DECLARE SETTSCT1
+*//--------------
+*I GMG1F404.305
+!LL  4.4+ 16/12/97  Fix LHISTORY for real calendar and meaning
+*I GRB1F305.591
+         IF (LCAL360) THEN
+
+*I GRB1F305.593
+         ELSE
+! beinging of a new month
+          LHISTORY=(i_day.eq.1).and.(i_hour.eq.0).and.
+     &                  (i_minute .eq.0)
+
+          if (lhistory) then
+            WRITE(6,*) 'SETTSCT1: Safe history point '
+          endif
+         ENDIF

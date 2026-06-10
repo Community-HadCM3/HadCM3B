@@ -1,0 +1,281 @@
+*ID DESERT_02
+*/
+*/    This adds sin(lat) on p-grid to the coordinates arrays
+*/
+*DECLARE ARGCONA
+*D GJT1F304.28
+     &    SIN_U_LATITUDE,SIN_P_LATITUDE,
+*DECLARE TYPCONA
+*B TYPCONA.27
+       REAL SIN_P_LATITUDE(P_FIELD)    ! sin(lat) at p-points
+*DECLARE INITDUM1
+*D GJT1F304.24
+     &     SIN_P_LATITUDE,TAN_U_LATITUDE,
+*DECLARE SETCONA1
+*D GJT1F304.19
+     &       SIN_U_LATITUDE,SIN_P_LATITUDE,
+*D GJT1F304.20
+     &       SIN_U_LATITUDE(U_FIELD),SIN_P_LATITUDE(P_FIELD),
+*I SETCONA1.308
+        SIN_P_LATITUDE(I) = SIN(LATITUDE(I))
+*DECLARE SPINDEX
+*D GJT1F304.44
+      PARAMETER(A_IXCON_LEN = 25)
+*DECLARE UMINDEX1
+*B UMINDEX1.311
+      A_IXCON(25)=A_IXCON(24) + U_FIELD
+*D GJT1F304.39
+      A_SPCON_LEN =A_IXCON(25) + P_FIELD
+*DECLARE ARTCONA
+*I GJT1F304.36
+     &A_SPCON(A_IXCON(25)),
+*/
+*/   Most of the following code is to get latitude/longitude into the
+*/   SPARM although it is currently not used
+*/
+*DECLARE VEG_CTL1
+*I VEG_CTL1.94
+      REAL
+     &  TRUE_LATITUDE(P_FIELD)        ! IN   Latitude on P-grid
+*I VEG_CTL1.123
+      do i=1,p_field
+         true_latitude(i)=asin(sin_p_latitude(i))
+      end do
+*D VEG_CTL1.137
+     &      ,TRUE_LATITUDE,TRUE_LONGITUDE)
+*DECLARE VEG_IC2A
+*D ABX1F405.1372
+     &  ,TRUE_LATITUDE,TRUE_LONGITUDE)
+*I VEG_IC2A.124
+      REAL
+     &  TRUE_LATITUDE(P_FIELD)        ! IN   Latitude on P-grid
+     &, TRUE_LONGITUDE(P_FIELD)       ! IN   Longitude on P-grid
+*D ABX1F405.1397
+     &  ,TRUE_LATITUDE,TRUE_LONGITUDE)
+*DECLARE VEG2A
+*D ABX1F405.1401
+     &,   TRUE_LATITUDE,TRUE_LONGITUDE)
+*I VEG2A.92
+      REAL
+     &  TRUE_LATITUDE(P_FIELD)        ! IN   Latitude on P-grid
+     &, TRUE_LONGITUDE(P_FIELD)       ! IN   Longitude on P-grid
+     &, TRUE_LATITUDE_L(LAND_FIELD)   ! WORK Latitude on land-grid
+     &, TRUE_LONGITUDE_L(LAND_FIELD)  ! WORK Longitude on land-grid
+*I VEG2A.371
+      DO L=LAND1,LAND1+LAND_PTS-1
+        I=LAND_INDEX(L)
+        TRUE_LATITUDE_L(L)=TRUE_LATITUDE(I)
+        TRUE_LONGITUDE_L(L)=TRUE_LONGITUDE(I)
+      ENDDO
+*D VEG2A.374
+     &,           CS,ALBSNC,ALBSNF,CATCH_T,Z0,Z0_T
+     &,           TRUE_LATITUDE_L,TRUE_LONGITUDE_L)
+*DECLARE INITVEG1
+*I INITVEG1.93
+      REAL TRUE_LATITUDE_L(LAND_FIELD)    ! WORK Latitude on land-grid
+      REAL TRUE_LONGITUDE_L(LAND_FIELD)   ! WORK Longitude on land-grid
+*I INITVEG1.124
+      DO L = LAND1,LAND1+LAND_PTS-1
+        I = LAND_LIST(L)
+        TRUE_LATITUDE_L(L)=ASIN(SIN_P_LATITUDE(I))
+        TRUE_LONGITUDE_L(L)=TRUE_LONGITUDE(I)
+      ENDDO
+*D INITVEG1.127,128
+     &            D1(JLAI_PFT),D1(JSOIL_CARB),D1(JMDSA),
+     &            D1(JSFA),D1(JCATCH_NIT),
+     &            Z0_LAND,D1(JZ0_TYP),
+     &            TRUE_LATITUDE_L,TRUE_LONGITUDE_L)
+*DECLARE SPARM1A
+*D SPARM1A.28,29
+     &,                 ALBSOIL,FRAC,HT,LAI,CS
+     &,                 ALBSNC,ALBSNF,CATCH_T,Z0,Z0_T
+     &,                 TRUE_LATITUDE,TRUE_LONGITUDE)
+*I SPARM1A.34
+*CALL C_PI
+*I SPARM1A.49
+     &,CS(LAND_FIELD)                  ! IN Soil Carbon
+     &,TRUE_LATITUDE(LAND_FIELD)       ! IN LATITUDE (P-GRID)
+     &,TRUE_LONGITUDE(LAND_FIELD)      ! IN LONGITUDE (P-GRID)
+*I SPARM1A.64
+      REAL SOIL_PARAMS_CARBON
+*/
+*/   Most of the above was getting long/lat into model domains
+*/   BUT it is not used. However, the next bit changes the albedo
+*/   if soil carbon is low (i.e. in desert regions)
+*/
+*I SPARM1A.79
+      DO L=1,LAND_FIELD
+         IF (FRAC(L,9).LE.0.5) THEN
+            albsoil(l)=soil_params_carbon(10,cs(l))
+         END IF
+      END DO
+*/
+*/  Next bit changes other soil parameters to be that for desert
+*/  Method is to change the input parameters so nothing changes
+*/  outside of these subroutines.
+*/  Weakness of approach is that we do not output actual values.
+*/
+*/  First do boundary layer code
+*/
+*DECLARE BL_IC7A
+*I BL_IC7A.519
+      REAL SOIL_PARAMS_CARBON
+*I BL_IC7A.583
+!
+!     Now copy the input soil parameters into the actual
+!     arrays and make changes for desert (defined by soil carbon)
+!
+!     Note that HCAP and HCON are passed to subroutine but not used.
+!
+!
+      DO I=1,LAND_FIELD
+         IF (FRAC(I,9).LE.0.5) THEN
+            smvcwt(i)=soil_params_carbon(1,cs(i))
+            smvccl(i)=soil_params_carbon(2,cs(i))
+            smvcst(i)=soil_params_carbon(4,cs(i))
+            hcon(i)=soil_params_carbon(6,cs(i))
+            hcap(i)=soil_params_carbon(8,cs(i))
+         END IF
+      END DO
+*/
+*/    And now do hyrodology code.
+*/
+*DECLARE HYDR_CT1
+*D GDR6F405.114
+     &   D1(JVOL_SMC_WILT),D1(JSOIL_CARB),SECS_PER_STEPim(atmos_im),
+*I AJS1F401.901
+        IF (SF(240,8)) THEN
+          DO I=1,LAND_FIELD
+            STASHWORK(SI(240,8,im_index)+LAND_LIST(I)-1) =
+     &      D1(JSOIL_ALB+I-1)
+          ENDDO
+        ENDIF
+*DECLARE HYD_IC7A
+*D HYD_IC7A.61
+     &     VFRAC,VSAT,VWILT,CS,TIMESTEP,
+*I HYD_IC7A.137
+     &  CS(LAND),              ! IN Soil carbon (kg C/m2).
+*B HYD_IC7A.214
+      INTEGER I
+      REAL SOIL_PARAMS_CARBON
+*I HYD_IC7A.219
+!
+!     Now copy the input soil parameters into the actual
+!     arrays and make changes for desert (defined by soil carbon)
+!
+      DO I=1,LAND
+!
+         IF (FRAC(I,9).LE.0.5) THEN
+            vwilt(i)=soil_params_carbon(1,cs(i))
+            vsat(i)=soil_params_carbon(4,cs(i))
+            b_exp(i)=soil_params_carbon(5,cs(i))
+            hcon(i)=soil_params_carbon(6,cs(i))
+            satcon(i)=soil_params_carbon(7,cs(i))
+            hcap(i)=soil_params_carbon(8,cs(i))
+            sathh(i)=soil_params_carbon(9,cs(i))
+         END IF
+      END DO
+*I HYD_IC7A.252
+      real function soil_params_carbon(isoil,soilcarbon)
+      implicit none
+      !
+      real soilcarbon,field1
+      integer isoil
+      !
+      real amin_params(10),amax_params(10)
+      integer itype(10)
+      real scale,adiff,afac1,afac2
+      !
+      scale=15.0
+      !
+      ! Wilting Point
+      !
+      amin_params(1)=0.126
+      amax_params(1)=0.196
+      itype(1)=0
+      !
+      ! Critical Point
+      !
+      amin_params(2)=0.240
+      amax_params(2)=0.298
+      itype(2)=0
+      !
+      ! Field Point
+      !
+      amin_params(3)=0.240
+      amax_params(3)=0.298
+      itype(3)=0
+      !
+      ! Saturation Point
+      !
+      amin_params(4)=0.413
+      amax_params(4)=0.436
+      itype(4)=0
+      !
+      ! Clapp-Hornberg
+      !
+      amin_params(5)=6.2
+      amax_params(5)=7.5
+      itype(5)=0
+      !
+      ! Heat Conductivity
+      !
+      amin_params(6)=0.250
+      amax_params(6)=0.272
+      itype(6)=1
+      !
+      ! Saturated Conductivity
+      !
+      amin_params(7)=0.0048
+      amax_params(7)=0.0089
+      itype(7)=1
+      !
+      ! Heat Capacity
+      !
+      amin_params(8)=1235000.0
+      amax_params(8)=1280000.0
+      itype(8)=1
+      !
+      ! Suction
+      !
+      amin_params(9)=0.139
+      amax_params(9)=0.252
+      itype(9)=0
+      !
+      ! Albedo
+      !
+      amin_params(10)=0.080
+      amax_params(10)=0.362
+      itype(10)=1
+      !
+      if (itype(isoil).eq.0) then
+         afac2=(soilcarbon/scale)**0.5
+         field1=amin_params(isoil)*(1.0-afac2) +
+     :	        amax_params(isoil)*afac2
+         !
+         if (soilcarbon.gt.scale) then
+	    field1=amax_params(isoil)
+	 else if (field1.gt.amax_params(isoil)) then
+	    field1=amax_params(isoil)
+	 else if (field1.lt.amin_params(isoil)) then
+	    field1=amin_params(isoil)
+         end if
+         !
+      else
+         afac1=((soilcarbon-scale)/scale)**2
+         adiff=1.1*(amax_params(isoil)-amin_params(isoil))
+         field1=adiff*afac1+amin_params(isoil)
+         !
+         if (soilcarbon.gt.scale) then
+            field1=amin_params(isoil)
+         elseif (field1.gt.amax_params(isoil)) then
+            field1=amax_params(isoil)
+         elseif (field1.lt.amin_params(isoil)) then
+            field1=amin_params(isoil)
+         end if
+      end if
+      !
+      soil_params_carbon=field1
+      !
+      return
+      end

@@ -1,0 +1,61 @@
+*IDENT PJVRECONFIG
+*/
+*/ FIX BUGS IN RECONFIGURATION
+*/
+*/ These are to fix a seg-fault which occurs sometimes when reconfiguring.
+*/ The bug is apparent when the standard.atmos.hadcm3l restart file
+*/ is used, and the land-sea mask is changed.  This 'fix' gives slightly
+*/ different results if a kosher restart file is used, e.g.
+*/ standard.atmos.ver02
+*/
+*/ P J VALDES  04-08-2006
+*/ UPDATED     10-11-2007
+*/
+*/ ====================================================================
+*/ MODS TO DECK < CONTROL1 > FOLLOW ....
+*/
+*/ This fixes a bounds error problem. In some conditions, the array
+*/ D1_IN_TMP is allocated to be 4 levels (dimension of soil) but is
+*/ being used for MOSES2 tiling code which is 9 levels large.
+*/ Update dimensions the array always to 9 levels so never a bounds problem
+*/
+*DECLARE CONTROL1
+*I CONTROL1.1562
+      if (n_fields_in.ne.0) then
+*I CONTROL1.1570
+      endif
+*D UDG4F405.35
+      ALLOCATE (D1_IN_TMP(P_FIELD_IN*9),STAT=STATUS)
+*/
+*/ This is increased to allow for the fact that the soil moisture ancil
+*/ file also includes snow and snow fractions
+*/
+*D CONTROL1.340
+      PARAMETER(PP_LEN2_LEVDEPC=6)
+*/
+*/ REALLY NOT SURE ABOUT THE NEXT BIT. The problem with the code
+*/ is that it has trouble with some corrupt dump files in which
+*/ the level data is undefined. This causes a bounds problem.
+*/ The hack prevents the bounds error and seems to give the right
+*/ dump file seems to work and is robust. It only effects ocean
+*/ reconfiguration
+*/
+*DECLARE CONVLOO1
+*D UDG2F305.312
+            RLOOKUP_OUT(52,I)=LEVEL(
+     : MOD(I-ICT-1,LEN1_LEVDEPC_OUT)+1)
+*/
+*/ MODS TO DECK < INANCA1A > FOLLOW ...
+*/
+*/ In some circumstances an array bound problem occurs because
+*/ a loop is executed when fileancil(i).eq.0
+*/ Fix is to put if statement around the loop so it doesn't get
+*/ executed at all.
+*/
+*DECLARE INANCA1A
+*I ADR1F304.115
+      if (fileancil(i).ne.0) then
+*I INANCA1A.701
+      endif
+*/
+*/ --------------------------------------------------------------------

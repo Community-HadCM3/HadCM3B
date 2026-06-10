@@ -1,0 +1,1525 @@
+*/
+*/ Contents of file= gdr1f406
+*/
+*ID GDR1F406
+*/
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Extra swapbounds for (202,12) - Omega on pressure levels
+*/
+*/->: fuller description of mod.: purpose, relevant configurations,
+*/-> applicable previous releases, dependencies
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y|N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]: Dave Robinson E-mail:-> drobinson@meto.gov.uk
+*/ Reviewer[s]: Paul Burton E-mail:-> pmburton@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> Global (Stratosphere)
+*/  TESTS RUN BY [PERSON]:-> Dave Robinson
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ ATMDYN1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/
+*DECLARE ATMDYN1
+*B GRB0F405.36
+!LL  4.6  13/05/99  Extra swapbounds if processing Omega on
+!LL                 pressure levels (202,12). D Robinson.
+*I ATMDYN1.537
+*IF DEF,MPP
+        CALL SWAPBOUNDS (WORK3(1),ROW_LENGTH,P_ROWS,EW_Halo,
+     &                   NS_Halo,P_LEVELS)
+*ENDIF
+*I GSM1F405.564
+! Initialise bottom row(s) not used.
+         DO I=LAST_U_FLD_PT+1,U_FIELD
+           STASHWORK(SI(202,12,im_index)+(K-1)*U_FIELD+(i-1))=0.0
+         ENDDO
+*I ATMDYN1.594
+*IF DEF,MPP
+        CALL SWAPBOUNDS(STASHWORK(SI(202,12,im_index)),ROW_LENGTH,
+     &                  P_ROWS,EW_Halo,NS_Halo,OMEGA_P_LEVS)
+*ENDIF
+*/
+*/
+*/ Contents of file= model_fix.mod
+*/
+*ID MODELFIX
+*/
+*/ Delete barrier call in TIMER3A routine, can get deadlock otherwise.
+*/
+*DECLARE TIMER3A
+*D GPB8F405.15
+C   Skipping sync
+C        CALL GC_GSYNC(nproc,info)
+*/
+*/ Initialise O_ATMCO2 array correctly
+*/
+*DECLARE SWAPA2O2
+*D CCN1F405.160
+*I GRR0F403.229
+      DO I=1,CO2_DIMA
+      O_ATMCO2(I) = RMDI
+      ENDDO ! I
+*/
+*/ This code will work on any MPP machine, therefore change
+*/ *IF  DEF,MPP,AND,DEF,T3E to *IF  DEF,MPP.
+*/
+*DECLARE SWPLND1A
+*D SWPLND1A.3
+*IF  DEF,MPP
+*/
+*/ If running coupled model then J will be declared twice
+*/
+*DECLARE INTFCTL1
+*I GMB1F405.146
+      INTEGER J                   ! Ocean: For setting LBC_UNIT_NO_O
+*D UDG1F305.178
+*D GMB1F405.154
+*/
+*/ Contents of file= ofilter_mpp.mod
+*/
+*ID OFILTMPP
+*/
+*/ Replace shmem load balancing code for ocean filtering with
+*/ gcom version. Based on NEC benchmarking code.
+*/
+*/ Need to add code for free surface filtering.
+*/
+*DECLARE ARGOCFIL
+*D ORH1F405.54
+     &,SLAV_CNT_T,SLAV_CNT_F,MIN_K_U,MIN_K_T,MAX_K_U,MAX_K_T,MYSLAVE,
+*/
+*DECLARE TYPOCFIL
+*I ORH1F403.2
+       INTEGER MIN_K_U(JMT,0:O_NPROC-1)
+     &,        MIN_K_T(JMT,0:O_NPROC-1)
+     &,        MAX_K_U(JMT,0:O_NPROC-1)
+     &,        MAX_K_T(JMT,0:O_NPROC-1)
+       LOGICAL MYSLAVE(JMT,0:O_NPROC-1)
+*/
+*DECLARE TYPOCDPT
+*I ORH1F405.35
+     &, JP_MIKU,JP_MIKT,JP_MAKU,JP_MAKT,JP_MYSL
+*/
+*DECLARE COMOCDPT
+*I ORH1F405.37
+     &, JP_MIKU,JP_MIKT,JP_MAKU,JP_MAKT,JP_MYSL
+*/
+*DECLARE OCNARYPT
+*I ORH1F405.30
+      JP_MIKU=icount
+      icount=icount+JMT*O_NPROC
+      JP_MIKT=icount
+      icount=icount+JMT*O_NPROC
+      JP_MAKU=icount
+      icount=icount+JMT*O_NPROC
+      JP_MAKT=icount
+      icount=icount+JMT*O_NPROC
+      JP_MYSL=icount
+      icount=icount+JMT*O_NPROC
+*/
+*DECLARE ARGOCTOP
+*I ORH1F405.43
+     &,O_SPCON(JP_MIKU),O_SPCON(JP_MIKT),O_SPCON(JP_MAKU)
+     &,O_SPCON(JP_MAKT),O_SPCON(JP_MYSL)
+*/
+*DECLARE CALCFVN
+*I ORH6F402.86
+     &,O_NPROC
+*I PXORDER.7
+     &,O_NPROC           ! IN O_NPROC for ocean
+*/
+*DECLARE BLOKINIT
+*I ORH6F402.85
+     &,O_NPROC
+*/
+*DECLARE CTODUMP
+*I ORH6F402.83
+     & O_NPROC,
+*I ORH6F402.84
+     &,O_NPROC       ! IN O_NPROC for ocean
+*/
+*DECLARE OCNFRST1
+*I ORH6F402.82
+     & O_NPROC,
+*/
+*DECLARE OFILTR
+*I ORH6F401.21
+*CALL COCNINDX
+*D ORH1F403.147
+*/
+*DECLARE OSETCON
+*D ORH1F405.77
+*IF DEF,MPP
+*/
+*DECLARE DECMFLTR
+*I ORH1F405.97
+!     03.07.03     J.Cole      Rewrite load balancing to use two-sided
+!                              GCOM communications. Based on NEC
+!                              benchmarking code.
+*I DECMFLTR.37
+*CALL COCNINDX
+*D DECMFLTR.41
+*I ORH1F405.133
+
+      INTEGER KLAST
+      INTEGER IP0
+      INTEGER MASTERCOUNT, TOTALWORK
+      INTEGER NPROC_AV, ASSIGNEDCOUNT, IPX, ICOUNT
+
+      INTEGER NWORKLOAD(0:O_NPROC-1)
+      INTEGER SLAVELIST(0:O_NPROC-1,JMT_GLOBAL)   ! Master -> Slave1
+                                                  !        -> Slave2..
+      INTEGER MYMASTER(0:O_NPROC-1,JMT_GLOBAL)
+      INTEGER ISLAVECOUNT(0:O_NPROC-1)
+
+      LOGICAL MASTERLOAD(0:O_NPROC-1,JMT_GLOBAL)  ! TRUE: I am a master
+      LOGICAL ASSIGNED(0:O_NPROC-1)
+
+      REAL XMAX, WORKAVERAGE
+      REAL SLAVECOUNT(0:O_NPROC-1)
+*I ORH1F405.170
+
+
+      DO J=1,JMT_GLOBAL
+         DO PE=0,O_NPROC-1
+            MASTERLOAD(PE,J) = .FALSE.
+            SLAVELIST(PE,J) = -1
+            MYMASTER(PE,J) = -1
+         ENDDO
+      ENDDO
+      DO PE=0,O_NPROC-1
+         DO J=1,JMT
+            MIN_K_U(J,PE) = -1
+            MAX_K_U(J,PE) = -2
+            MIN_K_T(J,PE) = -1
+            MAX_K_T(J,PE) = -2
+            MYSLAVE(J,PE) = .FALSE.
+         ENDDO
+      ENDDO
+*I ORH1F405.183
+            NWORKLOAD(IPROC) = 0
+*I ORH1F405.219
+                           NWORKLOAD(IPROC) = NWORKLOAD(IPROC) + SEG_LEN
+*I ORH1F405.257
+                           NWORKLOAD(IPROC) = NWORKLOAD(IPROC) + SEG_LEN
+*D ORH1F405.277,ORH1F405.459
+         MASTERCOUNT=0
+         TOTALWORK=0
+         DO IPROC=0, O_NPROC - 1   ! For all PEs
+            MASTERLOAD(IPROC,JIND) = NWORKLOAD(IPROC) .GT. 0
+            ASSIGNED(IPROC)=.FALSE.
+            IF (NWORKLOAD(IPROC) .GT. 0)  THEN
+               WRITE(6,*)'JIND,IPROC,NWORKLOAD=',
+     &                    JIND,IPROC,NWORKLOAD(IPROC)
+               MASTERCOUNT=MASTERCOUNT+1
+               TOTALWORK=TOTALWORK+NWORKLOAD(IPROC)
+            ENDIF
+         ENDDO
+
+         IF (TOTALWORK .GT. 0) THEN
+            ASSIGNEDCOUNT=0
+            NPROC_AV=O_NPROC
+            WORKAVERAGE=TOTALWORK/REAL(O_NPROC)
+            WRITE(6,*) 'TOTALWORK,Workaverage=',TOTALWORK,Workaverage
+            DO IPROC=0, O_NPROC - 1
+               SLAVECOUNT(IPROC)=0.0
+               ISLAVECOUNT(IPROC)=0
+               IF (MASTERLOAD(IPROC,JIND)) THEN
+                  IF (NWORKLOAD(IPROC)/WORKAVERAGE .LT. 1.0) THEN
+                     SLAVECOUNT(IPROC)=1.0
+                     ISLAVECOUNT(IPROC)=1
+                     NPROC_AV = NPROC_AV - 1
+                     TOTALWORK=TOTALWORK-NWORKLOAD(IPROC)
+                     WORKAVERAGE=TOTALWORK/NPROC_AV
+                     WRITE(6,*) 'TOTALWORK,Workaverage=',
+     &                           TOTALWORK,Workaverage
+                     ASSIGNEDCOUNT=ASSIGNEDCOUNT+1
+                  ENDIF
+               ENDIF
+            ENDDO
+            DO IPROC=0, O_NPROC - 1
+               IF (MASTERLOAD(IPROC,JIND) .AND.
+     &             ISLAVECOUNT(IPROC) .EQ. 0) THEN
+                  SLAVECOUNT(IPROC)=NWORKLOAD(IPROC)/WORKAVERAGE
+                  ISLAVECOUNT(IPROC)=SLAVECOUNT(IPROC)
+                  ASSIGNEDCOUNT=ASSIGNEDCOUNT+ISLAVECOUNT(IPROC)
+               ENDIF
+            ENDDO
+
+            IF (ASSIGNEDCOUNT .GT. O_NPROC) STOP 'ASSIGNEDCOUNT'
+            DO ICOUNT=ASSIGNEDCOUNT,O_NPROC-1
+               XMAX=-1.
+               DO IPROC=0, O_NPROC - 1
+                  IF (SLAVECOUNT(IPROC) .GT. 0) THEN
+                     IF (SLAVECOUNT(IPROC)-ISLAVECOUNT(IPROC) .GT.
+     &                   XMAX) THEN
+                        XMAX=SLAVECOUNT(IPROC)-ISLAVECOUNT(IPROC)
+                        IPX=IPROC
+                     ENDIF
+                  ENDIF
+               ENDDO
+               IF (XMAX .LT. 0) STOP 'XMAX'
+               ISLAVECOUNT(IPX)=ISLAVECOUNT(IPX)+1
+               ASSIGNEDCOUNT=ASSIGNEDCOUNT+1
+               SLAVECOUNT(IPX)=0
+            ENDDO
+
+            IF (ASSIGNEDCOUNT .NE. O_NPROC) STOP 'ASSIGNEDCOUNT'
+
+            DO IPROC=0, O_NPROC - 1
+               IF (ISLAVECOUNT(IPROC) .NE. 0) THEN
+                  WRITE(6,*) 'IPROC,ISLAVECOUNT,NWORKLOAD/ISLAVECOUNT=',
+     &                        IPROC,ISLAVECOUNT(IPROC),
+     &                        NWORKLOAD(IPROC)/ISLAVECOUNT(IPROC)
+               ELSE
+                  WRITE(6,*) 'IPROC,ISLAVECOUNT=',
+     &                        IPROC,ISLAVECOUNT(IPROC)
+               ENDIF
+            ENDDO
+
+            ICOUNT=0
+            DO IPROC=0, O_NPROC - 1
+               IF (ISLAVECOUNT(IPROC) .GT. 0) THEN
+                  IPX = IPROC
+                  ICOUNT = ISLAVECOUNT(IPROC)-1
+                  DO IP0=0, O_NPROC - 1
+                     IF (ICOUNT .GT. 0) THEN
+                        IF ( .NOT. ( MASTERLOAD(IP0,JIND) .OR.
+     &                               ASSIGNED(IP0) )) THEN
+                           ASSIGNED(IP0)=.TRUE.
+                           SLAVELIST(IPX,JIND)=IP0
+                           MYMASTER(IP0,JIND)=IPROC
+                           IPX=IP0
+                           ICOUNT=ICOUNT-1
+                        ENDIF
+                     ENDIF
+                  ENDDO
+               ENDIF
+            ENDDO
+
+            DO IPROC=0, O_NPROC - 1
+               IF (MASTERLOAD(IPROC,JIND)) THEN
+                  WRITE(6,*) 'Master=',IPROC
+                  IPX=IPROC
+                  DO IP0=2,ISLAVECOUNT(IPROC)
+                     WRITE(6,*) 'Slave=',SLAVELIST(IPX,JIND)
+                     IPX=SLAVELIST(IPX,JIND)
+                     IF (IPROC .EQ. O_MYPE) MYSLAVE(JIND,IPX) = .TRUE.
+                  ENDDO
+               ENDIF
+            ENDDO
+
+!           We now have decided who works for whom.
+!           Now we go over all masterprocessors and assign adjacent
+!           work to the slaves which is about size of the average.
+
+            WRITE(6,*)'JIND,SEG_CNT_U = ',JIND,SEG_CNT_U
+            WRITE(6,*)'JIND,SEG_CNT_T = ',JIND,SEG_CNT_T
+
+            ! For each PE
+            DO PE = 0, O_NPROC-1
+
+               IF (MASTERLOAD(PE,JIND)) THEN
+
+                  MAX_WORK = 0
+                  TOT_WORK_LEFT = NWORKLOAD(PE)
+                  WORKAVERAGE = NWORKLOAD(PE)/ISLAVECOUNT(PE)
+                  WRITE(6,*)'JIND,PE,NWORKLOAD,WORKAVERAGE = ',
+     &                       JIND,PE,NWORKLOAD(PE),WORKAVERAGE
+                  IPX = SLAVELIST(PE,JIND)
+                  ICOUNT = ISLAVECOUNT(PE)
+                  IF (ICOUNT .EQ. 1) IPX=PE
+                  KLAST = -1
+
+                  ! For each U/V segment
+                  DO L = 1, SEG_CNT_U
+
+                     IF (WORK_PE_U(L) .EQ. PE) THEN
+                        ! If this is my segment
+
+                        IF ( WORK_K_U(L) .NE. KLAST ) THEN
+!                          Change slave only when K changes
+                           KLAST=WORK_K_U(L)
+                           IF ( MAX_WORK .GE. WORKAVERAGE ) THEN
+                              WRITE(6,*)'IPX,WORKAVERAGE,MAX_WORK = ',
+     &                                   IPX,WORKAVERAGE,MAX_WORK
+                              IPX = SLAVELIST(IPX,JIND)
+                              ICOUNT = ICOUNT-1
+                              IF ( ICOUNT .LE. 1) IPX=PE
+                              TOT_WORK_LEFT = TOT_WORK_LEFT - MAX_WORK
+                              WORKAVERAGE = TOT_WORK_LEFT /
+     &                                      MAX(1,ICOUNT)
+                              MAX_WORK=0
+                           ENDIF
+                        ENDIF
+
+                        MAX_WORK = MAX_WORK + WORK_SIZE_U(L)
+
+                        ! Assign to current slave
+                        IF (IPX .EQ. O_MYPE) THEN
+                           MAST_CNT_U(JIND) = MAST_CNT_U(JIND) + 1
+                           MAST_PE_U(MAST_CNT_U(JIND),JIND)  = PE
+                           MAST_K_U(MAST_CNT_U(JIND),JIND) = WORK_K_U(L)
+                           MAST_SEG_U(MAST_CNT_U(JIND),JIND) =
+     &                        WORK_SEG_U(L)
+                        ENDIF
+                        IF (MIN_K_U(JIND,IPX) .LT. 0)
+     &                     MIN_K_U(JIND,IPX)=WORK_K_U(L)
+                        MAX_K_U(JIND,IPX)=WORK_K_U(L)
+
+                        IF (PE .EQ. O_MYPE) THEN
+                           SLAV_CNT_U(JIND) = SLAV_CNT_U(JIND) + 1
+                        ENDIF
+
+                     ENDIF
+
+                  ENDDO  ! Over L
+
+                  KLAST=-1
+                  DO L = 1, SEG_CNT_T
+
+                     IF (WORK_PE_T(L) .EQ. PE) THEN
+                        ! If this is my segment
+
+                        IF ( WORK_K_T(L) .NE. KLAST ) THEN
+!                          Change slave only when K changes
+                           KLAST=WORK_K_T(L)
+                           IF ( MAX_WORK .GE. WORKAVERAGE ) THEN
+                              WRITE(6,*)'IPX,WORKAVERAGE,MAX_WORK = ',
+     &                                   IPX,WORKAVERAGE,MAX_WORK
+                              IPX = SLAVELIST(IPX,JIND)
+                              ICOUNT = ICOUNT -1
+                              IF ( ICOUNT .LE. 1) IPX=PE
+                              TOT_WORK_LEFT = TOT_WORK_LEFT - MAX_WORK
+                              WORKAVERAGE = TOT_WORK_LEFT /
+     &                                      MAX(1,ICOUNT)
+                              MAX_WORK=0
+                           ENDIF
+                        ENDIF
+
+                        ! Assign to current slave
+                        MAX_WORK = MAX_WORK + WORK_SIZE_T(L)
+
+                        IF (IPX .EQ. O_MYPE) THEN
+                           MAST_CNT_T(JIND) = MAST_CNT_T(JIND) + 1
+                           MAST_PE_T(MAST_CNT_T(JIND),JIND)  = PE
+                           MAST_K_T(MAST_CNT_T(JIND),JIND) = WORK_K_T(L)
+                           MAST_SEG_T(MAST_CNT_T(JIND),JIND) =
+     &                        WORK_SEG_T(L)
+                        ENDIF
+                        IF (MIN_K_T(JIND,IPX) .LT. 0)
+     &                     MIN_K_T(JIND,IPX)=WORK_K_T(L)
+                        MAX_K_T(JIND,IPX)=WORK_K_T(L)
+
+                        IF (PE .EQ. O_MYPE) THEN
+                           SLAV_CNT_T(JIND) = SLAV_CNT_T(JIND) + 1
+                        ENDIF
+
+                     ENDIF
+
+                  ENDDO  ! Over L
+                  WRITE(6,*)'IPX,WORKAVERAGE,MAX_WORK = ',
+     &                       IPX,WORKAVERAGE,MAX_WORK
+
+               ENDIF
+            ENDDO  ! Over PE
+
+            WRITE(6,*) 'JIND,SLAV_CNT_U,MAST_CNT_U=',
+     &                  JIND,SLAV_CNT_U(JIND),MAST_CNT_U(JIND)
+            WRITE(6,*) 'JIND,SLAV_CNT_T,MAST_CNT_T=',
+     &                  JIND,SLAV_CNT_T(JIND),MAST_CNT_T(JIND)
+            WRITE(6,*)
+         ENDIF
+*/
+*DECLARE OFLTCN2A
+*D OFLTCN2A.3
+*IF -DEF,MPP
+*/
+*DECLARE OFLTCNTL
+*D ORH1F405.522
+*IF DEF,MPP
+*I OFLTCNTL.45
+!     03.07.03   J.Cole      Rewrite load balancing to use two-sided
+!                            GCOM communications. Based on NEC
+!                            benchmarking code.
+*D ORH1F405.527
+*D OFLTCNTL.82,OFLTCNTL.85
+       REAL FTARR(IMTIMT_FLT)
+*I ORH1F405.535
+     &,        ISTAT
+*I ORH1F405.539
+     &,     FIELD_TEMP(IMT*2,KM*2)
+     &,     FIELD_FILT(IMT*2)
+*D OFLTCNTL.87,OFLTCNTL.106
+*IF DEF,DEBUG
+       WRITE(6,*)'MAST_CNT_U(',J,') = ',MAST_CNT_U(J)
+       WRITE(6,*)'SLAV_CNT_U(',J,') = ',SLAV_CNT_U(J)
+       WRITE(6,*)'MAST_CNT_T(',J,') = ',MAST_CNT_T(J)
+       WRITE(6,*)'SLAV_CNT_T(',J,') = ',SLAV_CNT_T(J)
+*ENDIF
+*D ORH1F405.562,ORH1F405.563
+            ! I must set up my UA and VA fields in a temporary array
+            ! ready to be send to the slaves
+*D ORH1F405.570,ORH1F405.571
+            ! Send U,V data to be filtered to the slave processors
+            DO IPROC=0,NPROC-1
+               IF (MYSLAVE(J,IPROC)) THEN
+                  K=MIN_K_U(J,IPROC)
+                  SIZEB=(MAX_K_U(J,IPROC)-K+1)*IMT*2
+                  IF (SIZEB .GT. 0) THEN
+*IF DEF,DEBUG
+                     WRITE(6,*)'SENDING U TO ',IPROC,SIZEB,
+     &                                         K,MAX_K_U(J,IPROC)
+*ENDIF
+                     CALL GC_RSEND(100,SIZEB,IPROC,ISTAT,
+     &                             FIELD_TEMP(1,K),FIELD_TEMP(1,K))
+                     CALL GC_RSEND(101,1,IPROC,ISTAT,CS_FILT,CS(J))
+                     CALL GC_RSEND(102,1,IPROC,ISTAT,PHI_FILT,PHI(J))
+                  ENDIF
+               ENDIF
+            ENDDO
+*I OFLTCNTL.190
+         ! If I'm a slave for any processor other than myself then
+         ! receive U,V data
+         IF (MAST_CNT_U(J).GT.0 .AND. SLAV_CNT_U(J).EQ.0) THEN
+            IPROC = MAST_PE_U(1,J)
+            K=MIN_K_U(J,MYPE)
+            SIZEB=(MAX_K_U(J,MYPE)-K+1)*IMT*2
+*IF DEF,DEBUG
+            WRITE(6,*)'RECEIVING U FROM ',IPROC,SIZEB,K,MAX_K_U(J,MYPE)
+*ENDIF
+            CALL GC_RRECV(100,SIZEB,IPROC,ISTAT,
+     &                    FIELD_TEMP(1,K),FIELD_TEMP(1,K))
+            CALL GC_RRECV(101,1,IPROC,ISTAT,CS_FILT,CS(J))
+            CALL GC_RRECV(102,1,IPROC,ISTAT,PHI_FILT,PHI(J))
+         ENDIF
+
+         ! If I'm a slave for myself then I already have U,V data
+         IF (MAST_CNT_U(J).GT.0 .AND. SLAV_CNT_U(J).GT.0) THEN
+            CS_FILT = CS(J)
+            PHI_FILT = PHI(J)
+         ENDIF
+*D ORH1F405.577
+            ! temporary array ready to be send to the slaves.
+*D ORH1F405.587,ORH1F405.588
+            ! Send T,S data to be filtered to the slave processors
+            DO IPROC=0,NPROC-1
+               IF (MYSLAVE(J,IPROC)) THEN
+                  K=MIN_K_T(J,IPROC)
+                  SIZEB=(MAX_K_T(J,IPROC)-K+1)*IMT*2
+                  IF (SIZEB .GT. 0) THEN
+*IF DEF,DEBUG
+                     WRITE(6,*)'SENDING T TO ',IPROC,SIZEB,
+     &                                         K,MAX_K_T(J,IPROC)
+*ENDIF
+                     CALL GC_RSEND(103,SIZEB,IPROC,ISTAT,
+     &                            FIELD_TEMP(1,K+KM),FIELD_TEMP(1,K+KM))
+                     CALL GC_RSEND(104,1,IPROC,ISTAT,CST_FILT,CST(J))
+                     CALL GC_ISEND(105,1,IPROC,ISTAT,KMT1_FILT,KMT(1))
+                  ENDIF
+               ENDIF
+            ENDDO
+*I OFLTCNTL.209
+         ! If I'm a slave for any processor other than myself then
+         ! receive T,S data
+         IF (MAST_CNT_T(J).GT.0 .AND. SLAV_CNT_T(J).EQ.0) THEN
+            IPROC = MAST_PE_T(1,J)
+            K=MIN_K_T(J,MYPE)
+            SIZEB=(MAX_K_T(J,MYPE)-K+1)*IMT*2
+*IF DEF,DEBUG
+            WRITE(6,*)'RECEIVING T FROM ',IPROC,SIZEB,K,MAX_K_T(J,MYPE)
+*ENDIF
+            CALL GC_RRECV(103,SIZEB,IPROC,ISTAT,
+     &                    FIELD_TEMP(1,K+KM),FIELD_TEMP(1,K+KM))
+            CALL GC_RRECV(104,1,IPROC,ISTAT,CST_FILT,CST(J))
+            CALL GC_IRECV(105,1,IPROC,ISTAT,KMT1_FILT,KMT(1))
+         ENDIF
+
+         ! If I'm a slave for myself then I already have T,S data
+         IF (MAST_CNT_T(J).GT.0 .AND. SLAV_CNT_T(J).GT.0) THEN
+            CST_FILT = CST(J)
+            KMT1_FILT = KMT(J)
+         ENDIF
+
+*D ORH1F405.590
+         CALL GC_GSYNC(O_NPROC,ISTAT)
+*D ORH1F405.609,ORH1F405.613
+*D ORH1F405.649,ORH1F405.653
+*D ORH1F405.656,ORH1F405.660
+*D ORH1F405.662,ORH1F405.676
+           DO I=IS,IEA
+               UDIF(I-ISM1,K)=-((FX*FIELD_TEMP(I,K))*SPSIN(I))-
+     &                           FIELD_TEMP(I+IMT,K)*SPCOS(I)
+               VDIF(I-ISM1,K)= ((FX*FIELD_TEMP(I,K))*SPCOS(I))-
+     &                           FIELD_TEMP(I+IMT,K)*SPSIN(I)
+           ENDDO
+
+           IF (IE.GE.IMU)THEN
+               DO I=2,IEB
+                 UDIF(I+II,K)=((-FX*FIELD_TEMP(I,K))*SPSIN(I))-
+     &                           FIELD_TEMP(I+IMT,K)*SPCOS(I)
+                 VDIF(I+II,K)=(( FX*FIELD_TEMP(I,K))*SPCOS(I))-
+     &                           FIELD_TEMP(I+IMT,K)*SPSIN(I)
+               ENDDO
+           ENDIF
+*D ORH1F405.681,ORH1F405.688
+           DO 720 I=IS,IEA
+                    FIELD_TEMP(I,K)=FX*(-UDIF(I-ISM1 ,K)*SPSIN(I)
+     &                  +VDIF(I-ISM1,K)*SPCOS(I))
+                    FIELD_TEMP(I+IMT,K)=-UDIF(I-ISM1 ,K)*SPCOS(I)
+     &                  -VDIF(I-ISM1,K)*SPSIN(I)
+  720      CONTINUE
+
+           IF(IE.GE.IMU) THEN
+                    DO 722 I=2,IEB
+                       FIELD_TEMP(I,K)=FX*(-UDIF(I+II,K)*SPSIN(I)
+     &                    +VDIF(I+II,K)*SPCOS(I))
+                       FIELD_TEMP(I+IMT,K)=-UDIF(I+II,K)*SPCOS(I)
+     &                    -VDIF(I+II,K)*SPSIN(I)
+  722               CONTINUE
+           ENDIF
+*D OFLTCNTL.324,ORH1F405.697
+*D ORH1F405.716,OFLTCNTL.379
+*I ORH1F405.734
+           ISM1=IS-1
+*D ORH1F405.742,ORH1F405.747
+*D ORH1F405.750
+*D ORH1F405.752,ORH1F405.753
+              DO I=IS,IEA
+                 FIELD_FILT(((MM-1-TLAST)*IMT)+I-ISM1) =
+     &           FIELD_TEMP(((MM-1-TLAST)*IMT)+I,K+KM)
+              ENDDO
+              IF (IE.GE.IMT) THEN
+                 DO I=2,IEB
+                    FIELD_FILT(((MM-1-TLAST)*IMT)+I+II) =
+     &              FIELD_TEMP(((MM-1-TLAST)*IMT)+I,K+KM)
+                 ENDDO
+              ENDIF
+*D ORH1F405.758
+     &           FTARR,FIELD_FILT(((MM-1-TLAST)*IMT)+1),IM,M,N,IDX)
+*D ORH1F405.760,ORH1F405.768
+              DO I=IS,IEA
+                 FIELD_TEMP(((MM-1-TLAST)*IMT)+I,K+KM) =
+     &           FIELD_FILT(((MM-1-TLAST)*IMT)+I-ISM1)
+              ENDDO
+              IF (IE.GE.IMT) THEN
+                 DO I=2,IEB
+                    FIELD_TEMP(((MM-1-TLAST)*IMT)+I,K+KM) =
+     &              FIELD_FILT(((MM-1-TLAST)*IMT)+I+II)
+                 ENDDO
+              ENDIF
+*D OFLTCNTL.541,OFLTCNTL.547
+        ! Send filtered data from slaves to master processor
+        IF (MAST_CNT_U(J) .GT. 0) THEN
+           IPROC = MAST_PE_U(1,J)
+           K=MAST_K_U(1,J)
+           SIZEB=(MAST_K_U(MAST_CNT_U(J),J)-K+1)*IMT*2
+           IF (IPROC .NE. MYPE) THEN
+*IF DEF,DEBUG
+              WRITE(6,*)'SENDING U TO ',IPROC,SIZEB,
+     &                   K,MAST_K_U(MAST_CNT_U(J),J)
+*ENDIF
+              CALL GC_RSEND(106,SIZEB,IPROC,ISTAT,
+     &                      FIELD_TEMP(1,K),FIELD_TEMP(1,K))
+           ENDIF
+        ENDIF
+        IF (MAST_CNT_T(J) .GT. 0) THEN
+           IPROC = MAST_PE_T(1,J)
+           K=MAST_K_T(1,J)
+           SIZEB=(MAST_K_T(MAST_CNT_T(J),J)-K+1)*IMT*2
+           IF ( IPROC .NE. MYPE) THEN
+*IF DEF,DEBUG
+              WRITE(6,*)'SENDING T TO ',IPROC,SIZEB,
+     &                   K,MAST_K_T(MAST_CNT_T(J),J)
+*ENDIF
+              CALL GC_RSEND(107,SIZEB,IPROC,ISTAT,
+     &                      FIELD_TEMP(1,K+KM),FIELD_TEMP(1,K+KM))
+           ENDIF
+        ENDIF
+
+        ! If master processor get filtered data from slaves
+        DO IPROC=0,NPROC-1
+           IF (MYSLAVE(J,IPROC) ) THEN
+              K=MIN_K_U(J,IPROC)
+              SIZEB=(MAX_K_U(J,IPROC)-K+1)*IMT*2
+              IF (SIZEB .GT. 0) THEN
+*IF DEF,DEBUG
+                 WRITE(6,*)'RECEIVING U FROM ',IPROC,SIZEB,
+     &                      K,MAX_K_U(J,IPROC)
+*ENDIF
+                 CALL GC_RRECV(106,SIZEB,IPROC,ISTAT,
+     &                         FIELD_TEMP(1,K),FIELD_TEMP(1,K))
+              ENDIF
+           ENDIF
+        ENDDO
+        DO IPROC=0,NPROC-1
+           IF ( MYSLAVE(J,IPROC) ) THEN
+              K=MIN_K_T(J,IPROC)
+              SIZEB=(MAX_K_T(J,IPROC)-K+1)*IMT*2
+              IF ( SIZEB .GT. 0) THEN
+*IF DEF,DEBUG
+                 WRITE(6,*)'RECEIVING T FROM ',IPROC,SIZEB,
+     &                      K,MAX_K_T(J,IPROC)
+*ENDIF
+                 CALL GC_RRECV(107,SIZEB,IPROC,ISTAT,
+     &                         FIELD_TEMP(1,K+KM),FIELD_TEMP(1,K+KM))
+              ENDIF
+           ENDIF
+        ENDDO
+
+        ! Synchronize before further processing.
+        CALL GC_GSYNC(O_NPROC,ISTAT)
+*D ORH1F405.790
+         CALL GC_GSYNC(O_NPROC,ISTAT)
+*/
+*/ Contents of file= port_conv_f.mod
+*/
+*ID PORTCONVF
+*/--------------------------------------------------------
+*/
+*/ Backport vn5.5 mod gqz3505 and vn6.0 mod gqz1600 to vn4.5
+*/ Original author frqz (Paul Dando)
+*/
+*/ Jeff Cole 14/11/03
+*/
+*/ Provides portable data conversion routines to replace
+*/ the Cray-specific routines on non-Cray platforms
+*/--------------------------------------------------------
+*/
+*/-----
+*DECLARE COEX1A
+*/-----
+*D UIE2F403.4
+*IF DEF,CRAY
+      INTEGER :: CRI2IBM
+      INTEGER :: IBM2CRI
+*ELSE
+      INTEGER :: IEEE2IBM
+      INTEGER :: IBM2IEEE
+*ENDIF
+*I UIE2F403.3
+!LL   5.5  28/02/03 Insert code for portable data conversion routines
+!LL                 to replace Cray-specific CRI2IBM etc.     P.Dando
+!     6.0  10/09/03 Conversion of portable data conversion routines
+!                   (IEEE2IBM etc) into functions with error return
+!                   codes matching those of CRAY routines.   P.Dando
+!LL
+*I COEX1A.67
+*IF DEF,CRAY
+*I UIE2F403.7
+*ELSE
+          IER=IEEE2IBM(2,1,ICOMP(1),32,ISC,1,64,32)
+          IER=IEEE2IBM(2,1,ICOMP(2),0,IX,1,64,16)
+          IER=IEEE2IBM(2,1,ICOMP(2),16,IY,1,64,16)
+*ENDIF
+*I COEX1A.100
+*IF DEF,CRAY
+*I UIE2F403.10
+*ELSE
+          IER=IBM2IEEE(2,1,ICOMP(1),32,ISC,1,64,32)
+          IER=IBM2IEEE(2,1,ICOMP(2),0,IX,1,64,16)
+          IER=IBM2IEEE(2,1,ICOMP(2),16,IY,1,64,16)
+*ENDIF
+*D UIE2F403.11
+*IF DEF,CRAY
+      INTEGER :: CRI2IBM
+      INTEGER :: IBM2CRI
+*ELSE
+      INTEGER :: IEEE2IBM
+      INTEGER :: IBM2IEEE
+*ENDIF
+*I COEX1A.199
+*IF DEF,CRAY
+*I UIE2F403.14
+*ELSE
+              IERR1(JJ)=IEEE2IBM(3,1, JCOMP(1,JJ),0, BASE(JJ),1,64,32)
+              IERR2(JJ)=IEEE2IBM(2,1,JCOMP(1,JJ),32,IBIT(JJ),1,64,16)
+              IERR3(JJ)=IEEE2IBM(2,1,JCOMP(1,JJ),48,NOP(JJ),1,64,16)
+*ENDIF
+*I COEX1A.246
+*IF DEF,CRAY
+*I COEX1A.247
+*ELSE
+              CALL MOVEBYTES(JCOMP(1,JJ),1,NOB,ICOMP(ICX),IST)
+*ENDIF
+*I COEX1A.252
+*IF DEF,CRAY
+*I UIE2F403.15
+*ELSE
+          IER2=IEEE2IBM(2,1,ICOMP(1),0,NUM,1,64,32)
+*ENDIF
+*I COEX1A.273
+*IF DEF,CRAY
+*I UIE2F403.18
+*ELSE
+                  IERR=IBM2IEEE(3,1,ICOMP(ICX),32,BASE(JJ),1,64,32)
+                  IERR=IBM2IEEE(2,1,ICOMP(ICX+1),0,IBIT(JJ),1,64,16)
+                  IERR=IBM2IEEE(2,1,ICOMP(ICX+1),16,NOP(JJ),1,64,16)
+*ENDIF
+*I COEX1A.280
+*IF DEF,CRAY
+*I UIE2F403.21
+*ELSE
+                  IERR=IBM2IEEE(3,1,ICOMP(ICX),0,BASE(JJ),1,64,32)
+                  IERR=IBM2IEEE(2,1,ICOMP(ICX),32,IBIT(JJ),1,64,16)
+                  IERR=IBM2IEEE(2,1,ICOMP(ICX),48,NOP(JJ),1,64,16)
+*ENDIF
+*I COEX1A.306
+*IF DEF,CRAY
+*I COEX1A.307
+*ELSE
+              CALL MOVEBYTES(ICOMP(ICX),IST,NOB,JCOMP(1,JJ),1)
+*ENDIF
+*I COEX1A.815
+*IF DEF,CRAY
+*I COEX1A.816
+*ELSE
+          CALL MOVEBITS(INUM,1,1,ICOMP(1),ISCOMP)
+*ENDIF
+*I COEX1A.824
+*IF DEF,CRAY
+*I COEX1A.825
+*ELSE
+      CALL MOVEBITS(INUM,ISNUM,NUM,ICOMP(1),ISCOMP)
+*ENDIF
+*I COEX1A.873
+*IF DEF,CRAY
+*I COEX1A.874
+*ELSE
+          CALL MOVEBITS(ICOMP,ISCOMP,NUM,INUM,ISNUM)
+*ENDIF
+*I COEX1A.880
+*IF DEF,CRAY
+*I COEX1A.881
+*ELSE
+          CALL MOVEBITS(ICOMP,ISCOMP,1,INUM,1)
+*ENDIF
+*I COEX1A.885
+*IF DEF,CRAY
+*I COEX1A.886
+*ELSE
+          CALL MOVEBITS(ICOMP,ISCOMP,NUM,INUM,ISNUM)
+*ENDIF
+*I COEX1A.901
+*IF DEF,CRAY
+*I COEX1A.902
+*ELSE
+          CALL MOVEBITS(ICOMP,ISCOMP,NUM,INUM,ISNUM)
+*ENDIF
+*I GBCQF405.111
+*IF DEF,CRAY
+*I GBCQF405.112
+*ELSE
+      INTEGER IEEE2IBM
+*ENDIF
+*I GBCQF405.123
+*IF DEF,CRAY
+*I GBCQF405.126
+*ELSE
+      IERR=IEEE2IBM(2,1,ICOMP(1,1),32,ISC,1,64,32)
+      IERR=IEEE2IBM(2,1,ICOMP(2,1),0,IX,1,64,16)
+      IERR=IEEE2IBM(2,1,ICOMP(2,1),16,IY,1,64,16)
+*ENDIF
+*I GBCQF405.281
+*IF DEF,CRAY
+*I GBCQF405.282
+*ELSE
+      INTEGER IEEE2IBM
+*ENDIF
+*I GBCQF405.362
+*IF DEF,CRAY
+*D GBCQF405.365
+            IERR=CRI2IBM(2,1,JCOMP_PROC(1,JJ),48,NOP_PROC(JJ),1,64,16)
+*ELSE
+            IERR=IEEE2IBM(3,1,JCOMP_PROC(1,JJ),0, BASE_PROC,1,64,32)
+            IERR=IEEE2IBM(2,1,JCOMP_PROC(1,JJ),32,IBIT_PROC,1,64,16)
+            IERR=IEEE2IBM(2,1,JCOMP_PROC(1,JJ),48,NOP_PROC(JJ),
+     &                       1,64,16)
+            IERR=0
+*ENDIF
+*I GBCQF405.437
+*IF DEF,CRAY
+*I GBCQF405.438
+*ELSE
+            CALL MOVEBYTES(JCOMP(1,JJ,K),1,NOB,ICOMP(ICX,K),IST)
+*ENDIF
+
+*I GBCQF405.444
+*IF DEF,CRAY
+*I GBCQF405.445
+*ELSE
+          IERR=IEEE2IBM(2,1,ICOMP(1,K),0,NUM,1,64,32)
+*ENDIF
+*/-----
+*DECLARE FIELDCOS
+*/-----
+*B FIELDCOS.21
+!LL  5.5  28/02/03  Insert code for portable data conversion routines
+!LL                 to replace Cray-specific CRI2IBM etc.     P.Dando
+!    6.0  10/09/03  Conversion of portable data conversion routines
+!                   (IEEE2IBM etc) into functions with error return
+!                   codes matching those of CRAY routines.    P.Dando
+*D UIE1F402.1,UIE1F402.2
+      EXTERNAL READFF,INT_FROM_REAL,TIME2SEC,SEC2TIME
+*IF DEF,CRAY
+      EXTERNAL CRI2IBM
+      INTEGER CRI2IBM
+*ELSE
+      INTEGER IEEE2IBM
+*ENDIF
+      INTEGER INT_FROM_REAL
+*I PS050793.211
+*IF DEF,CRAY
+*I UIE1F402.4
+*ELSE
+      IER = IEEE2IBM(2,LEN_ILABEL,IBM_LABEL(IBM_ADDR),BIT_OFF,
+     &               ILABEL,1,64,32)
+*ENDIF
+*I PS050793.216
+*IF DEF,CRAY
+*I UIE1F402.6
+*ELSE
+      IER = IEEE2IBM(3,LEN_RLABEL,IBM_LABEL(IBM_ADDR),BIT_OFF,
+     &               RLABEL,1,64,32)
+*ENDIF
+*I URR2F405.11
+*IF DEF,CRAY
+*I UIE1F402.10
+*ELSE
+            IER = IEEE2IBM(3,NUM_VALUES-IEXTRAW,IBM_FIELD,
+     &                  BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I PS050793.220
+*IF DEF,CRAY
+*I UIE1F402.12
+*ELSE
+          IER = IEEE2IBM(2,NUM_VALUES-IEXTRAW,IBM_FIELD,
+     &               BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I PS050793.221
+*IF DEF,CRAY
+*I UIE1F402.14
+*ELSE
+          IER = IEEE2IBM(5,NUM_VALUES-IEXTRAW,IBM_FIELD,
+     &               BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I FIELDCOS.560
+*IF DEF,CRAY
+*I UIE1F402.16
+*ELSE
+          IER=IEEE2IBM(2,1,IBM_FIELD(IBM_ADDR),BIT_OFF,
+     &             FIELD(ADDR),1,64,32)
+*ENDIF
+*I FIELDCOS.577
+*IF DEF,CRAY
+*I UIE1F402.18
+*ELSE
+          IER=IEEE2IBM(3,DATA_VALUES,IBM_FIELD(IBM_ADDR),
+     &      BIT_OFF,FIELD(ADDR),1,64,32)
+*ENDIF
+*I PS050793.229
+*IF DEF,CRAY
+*I UIE1F402.20
+*ELSE
+        IER = IEEE2IBM(2,LEN_ILABEL,IBM_LABEL(IBM_ADDR),
+     &               BIT_OFF,ILABEL,1,64,32)
+*ENDIF
+*I PS050793.239
+*IF DEF,CRAY
+*I UIE1F402.22
+*ELSE
+        IER = IEEE2IBM(3,LEN_RLABEL,IBM_LABEL(IBM_ADDR),
+     &               BIT_OFF,RLABEL,1,64,32)
+*ENDIF
+*D UIE1F402.39,UIE1F402.40
+      EXTERNAL READFF,INT_FROM_REAL,TIME2SEC,SEC2TIME
+*IF DEF,CRAY
+      EXTERNAL CRI2IEG
+      INTEGER CRI2IEG
+*ELSE
+      INTEGER IEEE2IEG
+*ENDIF
+      INTEGER INT_FROM_REAL
+*I PS050793.439
+*IF DEF,CRAY
+*I UIE1F402.42
+*ELSE
+      IER=IEEE2IEG(2,LEN_ILABEL,IEEE_LABEL(IEEE_ADDR),
+     &           BIT_OFF,ILABEL,1,64,32)
+*ENDIF
+*I PS050793.444
+*IF DEF,CRAY
+*I UIE1F402.44
+*ELSE
+      IER=IEEE2IEG(3,LEN_RLABEL,IEEE_LABEL(IEEE_ADDR),
+     &           BIT_OFF,RLABEL,1,64,32)
+*ENDIF
+*I GIE0F403.192
+*IF DEF,CRAY
+*I UIE1F402.46
+*ELSE
+          IER = IEEE2IEG(5,NUM_VALUES-IEXTRAW,IEEE_FIELD,
+     &             BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I APS2F304.33
+*IF DEF,CRAY
+*I UIE1F402.48
+*ELSE
+          IER = IEEE2IEG(3,NUM_VALUES-IEXTRAW,IEEE_FIELD
+     &             ,BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I FIELDCOS.1266
+*IF DEF,CRAY
+*I UIE1F402.50
+*ELSE
+          IER = IEEE2IEG(2,NUM_VALUES-IEXTRAW,IEEE_FIELD,
+     &             BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I FIELDCOS.1273
+*IF DEF,CRAY
+*I UIE1F402.52
+*ELSE
+          IER = IEEE2IEG(5,NUM_VALUES-IEXTRAW,IEEE_FIELD,
+     &             BIT_OFF,FIELD,1,64,32)
+*ENDIF
+*I FIELDCOS.1306
+*IF DEF,CRAY
+*I UIE1F402.54
+*ELSE
+          IER = IEEE2IEG(2,1,IEEE_FIELD(IEEE_ADDR),BIT_OFF,
+     &             FIELD(ADDR),1,64,32)
+*ENDIF
+*I FIELDCOS.1323
+*IF DEF,CRAY
+*I UIE1F402.56
+*ELSE
+          IER=IEEE2IEG(3,DATA_VALUES,IEEE_FIELD(IEEE_ADDR),
+     &     BIT_OFF,FIELD(ADDR),1,64,32)
+*ENDIF
+*I PS050793.454
+*IF DEF,CRAY
+*I UIE1F402.58
+*ELSE
+        IER=IEEE2IEG(2,LEN_ILABEL,IEEE_LABEL(IEEE_ADDR),
+     &           BIT_OFF,ILABEL,1,64,32)
+*ENDIF
+*I PS050793.462
+*IF DEF,CRAY
+*I UIE1F402.60
+*ELSE
+        IER=IEEE2IEG(3,LEN_RLABEL,IEEE_LABEL(IEEE_ADDR),
+     &           BIT_OFF,RLABEL,1,64,32)
+*ENDIF
+*/-----
+*DECLARE PPTOANC1
+*/-----
+*B PPTOANC1.143
+!   5.5   28/02/03 Insert code for portable data conversion routines
+!                  to replace Cray-specific CRI2IBM etc.     P.Dando
+!   6.0   10/09/03 Conversion of portable data conversion routines
+!                  (IEEE2IBM etc) into functions with error return
+!                  codes matching those of CRAY routines.    P.Dando
+*I PPTOANC1.2341
+*IF DEF,CRAY
+*I PPTOANC1.2343
+*ELSE
+      integer ibm2ieee
+*ENDIF
+*I PPTOANC1.2367
+*IF DEF,CRAY
+*I PPTOANC1.2368
+*ELSE
+        ierr=ibm2ieee(3,rows*columns,levels_in,0,levels_array,
+     &                   1,64,32)
+*ENDIF
+*I PPTOANC1.2606
+*IF DEF,CRAY
+*I PPTOANC1.2607
+*ELSE
+      integer ibm2ieee
+*ENDIF
+*I PPTOANC1.2644
+*IF DEF,CRAY
+*I PPTOANC1.2645
+*ELSE
+        ierr=ibm2ieee(3,rows*columns,levels_in,0,levels_array,
+     &                   1,64,32)
+*ENDIF
+*I PPTOANC1.2854
+*IF DEF,CRAY
+*I PPTOANC1.2855
+*ELSE
+      INTEGER IBM2IEEE
+*ENDIF
+*I PPTOANC1.2865
+*IF DEF,CRAY
+*I PPTOANC1.2866
+*ELSE
+        ierr=ibm2ieee(3,rows*columns,datain,0,data_field,1,64,32)
+*ENDIF
+*I PPTOANC1.3385
+*IF DEF,CRAY
+*I PPTOANC1.3386
+*ELSE
+      integer ibm2ieee
+*ENDIF
+*I PPTOANC1.3394
+*IF DEF,CRAY
+*I PPTOANC1.3399
+*ELSE
+C Convert Integer part of header (Words 1-45)
+        ier = ibm2ieee(2,45,pp_buffer,0,pp_int,1,64,32)
+
+C Convert Real part of header (Words 46-64)
+        ier = ibm2ieee(3,19,pp_buffer(23),32,pp_real,1,64,32)
+*ENDIF
+*/
+*/ Contents of file= port_end_f.mod
+*/
+*ID GQZ1F505
+*/--------------------------------------------------------
+*/
+*/ Backport vn5.5 mod gqz1505 and vn6.0 mods gqz3600, gel6600
+*/ to vn4.5. Original author frqz (Paul Dando)
+*/
+*/ Jeff Cole 18/11/03
+*/
+*/ Modset created by frqz on 26/02/03
+*/
+*/ Portable I/O changes.  Allows for input and output
+*/ of UM start dumps, LBCs, Fields Files, PP files etc
+*/ in big_endian format on LITTLE_ENDIAN platforms.
+*/--------------------------------------------------------
+*/
+*DECLARE RDMULT1A
+*B RDMULT1A.28
+!    5.5    05/02/03  Portability changes allowing for big_endian
+!                     I/O on little_endian platforms.        P.Dando
+*D GPB4F403.70,GPB4F403.71
+*D GBC5F404.225,GPB4F403.76
+! LBC data is packed using CRAY 32 bit method - note that we need to
+! read in ISIZE 32 bit words using BUFFIN32
+          CALL BUFFIN32_SINGLE(NFT,buf,ISIZE,LEN_IO,IOSTAT)
+*D GPB4F403.78
+          IF (MOD((LOOKUP(LBPACK)),10) .EQ. 2) THEN
+! Data is packed using CRAY 32 bit method - note that we need to read
+! in 2*ISIZE 32 bit words using BUFFIN32
+            CALL BUFFIN32_SINGLE(NFT,buf,2*ISIZE,LEN_IO,IOSTAT)
+! And then halve LEN_IO to satisfy tests against ISIZE
+            LEN_IO = LEN_IO/2
+          ELSE
+! For non-packed data
+            CALL BUFFIN_SINGLE(NFT,buf,ISIZE,LEN_IO,IOSTAT)
+          ENDIF
+*/----------------------------------------------------------------------
+*DECLARE READDM1A
+*D READDM1A.167
+        IF (MOD((LOOKUP(LBPACK,K)),10) .EQ. 2) THEN
+! Data is packed using CRAY 32 bit method - note that we need to read
+! in 2*IPTS 32 bit words using BUFFIN32
+          CALL BUFFIN32(NFTIN,D1(LOOKUP(NADDR,K)),2*IPTS,LEN_IO,A)
+! And then halve LEN_IO to satisfy tests against IPTS
+          LEN_IO = LEN_IO/2
+        ELSE
+! For non-packed data
+          CALL BUFFIN(NFTIN,D1(LOOKUP(NADDR,K)),IPTS,LEN_IO,A)
+        ENDIF
+*/----------------------------------------------------------------------
+*DECLARE READFL1A
+*I UBC1F402.27
+         else if(pack_type.eq.2) then
+           call buffin32(nftin,buf(1),2*ipts,len_io,a_io)
+           len_io = len_io/2
+*D READFL1A.99
+! Data is packed using CRAY 32 bit method - note that we need to read
+! in 2*IPTS 32 bit words using BUFFIN32
+          CALL BUFFIN32(NFTIN,BUF(1),2*IPTS,LEN_IO,A_IO)
+          LEN_IO = LEN_IO/2
+*/----------------------------------------------------------------------
+*DECLARE WTMULT1A
+*B WTMULT1A.29
+!     5.5  05/02/03  Portability changes allowing for big_endian
+!                    I/O on little_endian platforms.        P.Dando
+*D GPB0F401.957
+        IF(MOD((LOOKUP(LBPACK)),10) .EQ. 2) THEN
+          IF(LOOKUP(DATA_TYPE) .EQ. 1) THEN
+! Data is packed using CRAY 32 bit method - note that we need to write
+! out 2*ISIZE 32 bit words using BUFFO32
+            CALL buffo32_single(NFT,COMPBUF,2*ISIZE,LEN_IO,IOSTAT)
+! And then halve LEN_IO to satisfy tests against ISIZE
+            LEN_IO = LEN_IO/2
+          ENDIF
+        ELSE
+! For non-packed data
+          CALL buffout_single(NFT,COMPBUF,ISIZE,LEN_IO,IOSTAT)
+        ENDIF
+*/----------------------------------------------------------------------
+*DECLARE INTFOUT1
+*B INTFOUT1.30
+!    5.5  05/02/03    Portability changes allowing for big_endian
+!                     I/O on little_endian platforms.        P.Dando
+*D INTFOUT1.417
+
+        IF (MOD(LOOKUP_INTF(LBPACK,1,JINTF),10) .EQ. 2) THEN
+! Data is packed using CRAY 32 bit method - note that we need to write
+! out 2*LEN_DATA 32 bit words using BUFFO32
+          CALL BUFFO32(NFTOUT,INTF_DATA(1),2*LEN_DATA,LEN_IO,A_IO)
+! And then halve LEN_IO to satisfy tests against LEN_DATA
+          LEN_IO = LEN_IO/2
+        ELSE
+! For non-packed data
+          CALL BUFFOUT(NFTOUT,INTF_DATA(1),LEN_DATA,LEN_IO,A_IO)
+        ENDIF
+
+*/----------------------------------------------------------------------
+*DECLARE GENINTF1
+*D GDR1F400.191
+        IF (MOD(LOOKUP_INTFA(LBPACK,1,JINTF),10) .EQ. 2) THEN
+! Data is packed using CRAY 32 bit method - note that we need to write
+! out 2*LEN_DATA 32 bit words using BUFFO32
+          CALL BUFFO32(NFTOUT,INTF_DATA(1),2*LEN_DATA,LEN_IO,A_IO)
+! And then halve LEN_IO to satisfy tests against LEN_DATA
+          LEN_IO = LEN_IO/2
+        ELSE
+! For non-packed data
+          CALL BUFFOUT(NFTOUT,INTF_DATA(1),LEN_DATA,LEN_IO,A_IO)
+        ENDIF
+*/----------------------------------------------------------------------
+*DECLARE WRITFL1A
+*D GPB0F405.99
+        if (mod(lookup(lbpack,k),10) .eq. 2) then
+! Data is packed using cray 32 bit method - note that we need to write
+! out 2*um_sector_ipts 32 bit words using buffo32
+          call buffo32(nftout,buf(1),2*um_sector_ipts,len_io,a_io)
+! And then halve len_io to satisfy tests against ipts_write
+          len_io = len_io/2
+        else
+! For non-packed data
+          call buffout(nftout,buf(1),um_sector_ipts,len_io,a_io)
+        endif
+*/----------------------------------------------------------------------
+*DECK PBFIN32
+*IF DEF,C96_1A,OR,DEF,C96_1B
+*IF DEF,MPP
+C
+!+ Parallel UM version of BUFFIN32
+!
+! Subroutine Interface:
+      SUBROUTINE BUFFIN32(NFT,ARRAY,ISIZE,LEN_IO,IOSTAT)
+      IMPLICIT NONE
+!
+! Description:
+!  This routine provides a BUFFIN32 routine for the Parallel Unified
+!  Model. It is used where the same data which is 32-bit packed has
+!  to be read in to all processors. (Contrast with READ_MULTI where
+!  each processor reads its own local data from a larger global
+!  field.)
+!
+! Method:
+!  The C BUFFIN32 is renamed BUFFIN32_SINGLE under *DEF,MPP. This
+!  routine causes BUFFIN32_SINGLE to be called by PE 0 only, and
+!  then the data is broadcast to all other processors.
+!
+! Current Code Owner: Paul Dando
+!
+! History:
+!  Model    Date     Modification history from model version 3.5
+!  version
+!    5.5    25/03/03 Code copied and modified from BUFFIN during
+!                    development of portable I/O changes allowing
+!                    big-endian data to be input and output on
+!                    little-endian platforms.          P.Dando
+!    6.0    13/10/03 Declare IOSTAT as REAL rather than INTEGER.
+!                                                      P.Dando
+!
+! Code Description:
+!
+!   Language: FORTRAN 77 + common extensions.
+!   This code is written to UMDP3 v6 programming standards.
+!
+! Subroutine Arguments with INTENT IN:
+
+      INTEGER, INTENT(IN)  :: NFT          ! FORTRAN unit number
+      INTEGER, INTENT(IN)  :: ISIZE        ! no. of words to write out
+
+      REAL,    INTENT(IN)  :: ARRAY(ISIZE) ! Array to write out
+
+! Subroutine Arguments with INTENT OUT:
+
+      INTEGER, INTENT(OUT) :: LEN_IO       ! no. of words written out
+      REAL,    INTENT(OUT) :: IOSTAT       ! Return code
+
+! Parameters and Common blocks
+
+*CALL PARVARS
+
+! Local variables
+
+      INTEGER :: info                      ! Broadcast information code
+      REAL    :: return_codes(2)           ! Array to hold BUFFO32 code
+
+
+! ------------------------------------------------------------------
+
+      IOSTAT=-1.0
+      LEN_IO=ISIZE
+
+
+      IF (mype .EQ. 0) THEN
+        CALL BUFFIN32_SINGLE(NFT,ARRAY,ISIZE,LEN_IO,IOSTAT)
+        return_codes(1)=LEN_IO
+        return_codes(2)=IOSTAT
+      ENDIF
+
+c--get the broadcast flag
+      call find_unit_bcast_flag(nft, info)
+c--skip the broadcasts if the flag is set
+      IF (info .EQ. 0) THEN
+        CALL GC_RBCAST(1,ISIZE,0,nproc,info,ARRAY)    ! data
+        CALL GC_RBCAST(2,2,0,nproc,info,return_codes) ! return codes
+      ENDIF
+
+      LEN_IO=return_codes(1)
+      IOSTAT=return_codes(2)
+
+      RETURN
+      END
+
+*ENDIF
+*ENDIF
+*/----------------------------------------------------------------------
+*DECK PBFOUT32
+*IF DEF,C96_1A,OR,DEF,C96_1B
+*IF DEF,MPP
+C
+!+ Parallel UM version of BUFFO32
+!
+! Subroutine Interface:
+      SUBROUTINE BUFFO32(NFT,ARRAY,ISIZE,LEN_IO,IOSTAT)
+
+      IMPLICIT NONE
+!
+! Description:
+!  This routine provides a BUFFO32 routine for the Parallel Unified
+!  Model. It is used where the same data which is 32-bit packed has
+!  to be written out from all processors. (Contrast with WRITE_MULTI
+!  where each processor reads its own local data from a larger global
+!  field.)
+!
+! Method:
+!  The C BUFFO32 is renamed BUFFO32_SINGLE under *DEF,MPP. This
+!  routine causes BUFFO32_SINGLE to be called by PE 0 only.
+!  Note : No check is made that all processors are attempting
+!         to write out identical data. It is assumed that the
+!         data on PE 0 is the same as that on all other processors.
+!
+! Current Code Owner: Paul Dando
+!
+! History:
+!  Model    Date     Modification history from model version 3.5
+!  version
+!    5.5    25/03/03 Code copied and modified from BUFFOUT as
+!                    part of the portable I/O changes allowing
+!                    big-endian data to be input and output on
+!                    little-endian platforms.          P.Dando
+!    6.0    13/10/03 Declare IOSTAT as REAL rather than INTEGER.
+!                                                      P.Dando
+!
+! Code Description:
+!
+!   Language: FORTRAN 77 + common extensions.
+!   This code is written to UMDP3 v6 programming standards.
+!
+! Subroutine Arguments with INTENT IN:
+
+      INTEGER, INTENT(IN)  :: NFT          ! FORTRAN unit number
+      INTEGER, INTENT(IN)  :: ISIZE        ! no. of words to write out
+
+      REAL,    INTENT(IN)  :: ARRAY(ISIZE) ! Array to write out
+
+! Subroutine Arguments with INTENT OUT:
+
+      INTEGER, INTENT(OUT) :: LEN_IO       ! no. of words written out
+      REAL,    INTENT(OUT) :: IOSTAT       ! Return code
+
+! Parameters and Common blocks
+
+*CALL PARVARS
+
+! Local variables
+
+      INTEGER :: info                      ! Broadcast information code
+      REAL    :: stats(2)                  ! Array to hold BUFFO32 code
+
+! ------------------------------------------------------------------
+
+      IOSTAT=-1.0
+      LEN_IO=ISIZE
+
+      IF (mype .EQ. 0) THEN
+        CALL BUFFO32_SINGLE(NFT,ARRAY,ISIZE,LEN_IO,IOSTAT)
+        stats(1)=LEN_IO
+        stats(2)=IOSTAT
+      ENDIF
+
+      CALL GC_RBCAST(521,2,0,nproc,info,stats)
+      LEN_IO=stats(1)
+      IOSTAT=stats(2)
+
+      RETURN
+      END
+
+*ENDIF
+*ENDIF
+*/
+*/ Contents of file= timerupd_new.mod
+*/
+*ID TIMUPD
+*/
+*/ TIMEF is an SGI intrinsic function and a UM subroutine name so to avoid
+*/ confusion remove all calls to TIMEF, replace with call to TIMEFN.
+*/ TIMEFN is the same as TIMEF subroutine with machine specific
+*/ calls removed and replaced with f90 intrinsic function system_clock.
+*/
+*DECLARE TIMER1A
+*D PXTIMEFN.26,PXTIMEFN.28
+*D PXTIMEFN.29,PXTIMEFN.32
+      CALL TIMEFN(ELPSTART)
+*D PXTIMEFN.33,PXTIMEFN.36
+      CALL TIMEFN(ELPEND)
+*D PXTIMEFN.37,PXTIMEFN.40
+         CALL TIMEFN(ELPEND)
+*D PXTIMEFN.41,PXTIMEFN.44
+      CALL TIMEFN(ELPSTART)
+*D PXTIMEFN.45,PXTIMEFN.48
+      CALL TIMEFN(ELPEND)
+*D PXTIMEFN.49,PXTIMEFN.52
+      CALL TIMEFN(ELPSTART)
+*/
+*DECLARE TIMER3A
+*D PXTIMEFN.53,PXTIMEFN.59
+      CALL TIMEFN(temp)
+*/
+*/ Replace the wallclock timer with vn5.X version
+*/
+*DECLARE TIMEFN2A
+*D PXTIMEFN.14,PXTIMEFN.25
+!----------------------------------------------------------------------
+!
+!+ Gets the elapsed time from the system
+
+! Function Interface:
+      SUBROUTINE TIMEFN(Get_Wallclock_Time)
+
+      IMPLICIT NONE
+!
+! Description:
+!   The system function SYSTEM_CLOCK is used to return the numbers of
+!   seconds which have elapsed.
+!
+! Current Code Owner: Anette Van der Wal
+!
+! IE, PB, Richard Barnes  <- programmer of some or all of previous
+!                            code or changes
+!
+! History:
+! Version   Date      Comment
+! -------   ----      -------
+! 5.3       24/04/01  Complete re-write to simplify.  A Van der Wal
+!
+! Code Description:
+!   Language: FORTRAN 77 plus some Fortran 90 features
+!   This code is written to UMDP3 v6 programming standards
+!
+! System component covered:
+! System Task:
+!
+!- End of header
+      REAL Get_Wallclock_Time
+
+! Local variables
+      INTEGER, SAVE :: Start_Count=-1
+      INTEGER, SAVE :: Old_Count=0
+      REAL, SAVE    :: Rollover=0.0
+      INTEGER       :: Count, Count_Rate, Count_Max, Elapsed_Count
+      REAL, SAVE    :: OneOver_Count_Rate=0.0
+
+! Intrinsic procedures called:
+      INTRINSIC SYSTEM_CLOCK
+
+      CALL SYSTEM_CLOCK(Count=Count,Count_Rate=Count_Rate,
+     &                  Count_Max=Count_Max)
+
+      IF ((Old_Count .LT. Start_Count) .AND.
+     &    ((Count .LT. Old_Count) .OR. (Count .GT. Start_Count))) THEN
+        Rollover=Rollover+(REAL(Count_Max)/REAL(Count_Rate))
+      ENDIF
+
+      IF (Start_Count .EQ. -1) THEN
+        Start_Count=Count
+        OneOver_Count_Rate=1.0/REAL(Count_Rate)
+      ENDIF
+
+      Elapsed_Count=Count-Start_Count
+      IF (Elapsed_Count .LT. 0) Elapsed_Count=Elapsed_Count+Count_Max
+
+      Get_Wallclock_Time = Rollover+
+     &                    (REAL(Elapsed_Count)*OneOver_Count_Rate)
+      Old_Count=Count
+
+      RETURN
+      END

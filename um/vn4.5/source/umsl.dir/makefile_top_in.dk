@@ -1,0 +1,8 @@
+# Unset ENV to make sure that .kshrc (or anything else) is not run         makefile_top_in.2     
+ENV =                                                                      makefile_top_in.3     
+                                                                           makefile_top_in.4     
+SECTIONS = @section_list@                                                  makefile_top_in.5     
+                                                                           makefile_top_in.6     
+all:                                                                       makefile_top_in.7     
+	@for section in $(SECTIONS) ;\                                            makefile_top_in.8     
+	do ( cd $$section ; pwd ; make ) ; done                                   makefile_top_in.9     

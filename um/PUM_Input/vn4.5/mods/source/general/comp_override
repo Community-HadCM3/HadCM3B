@@ -1,0 +1,3 @@
+# default loader options for non-t3e platform using mpi
+@load    LCOM_PATH=-L. -L$(UMDIR)/gcom/rel_1m1s5x5  -L/home/um/mpich-1.2.0/lib
+@load    LCOM_LIBS=-lgcom1m1s5x5_mpi -lmpich

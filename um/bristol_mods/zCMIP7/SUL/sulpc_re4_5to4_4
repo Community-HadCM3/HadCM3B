@@ -1,0 +1,60 @@
+*ID WOREPLEN
+*/ Mod to restore 4.4 version of H2O2 replenishment at vn4.5
+*/ Also remove DAMP_FACTOR from dry depn of SO2 for same purpose
+*/ Must be run with L_SULPC_OZONE=FALSE and L_SULPC_NH3=FALSE
+*/ M Woodage 17/05/99
+*/
+*DECLARE SULPH1A
+*D AWO6F405.193,221
+       ENDIF                                         !***DELTAS_WET****
+!
+!
+!!  DEPLETE H2O2 FIELD
+!
+       H2O2_MXR(K)=H2O2_MXR(K) - DELTAS_WET(K)/RELM_S_H2O2
+!
+      ENDIF                     !! END OF CLOUD PRESENT IF CONDITION
+!
+!   REPLENISH H2O2_MXR FIELD FROM HO2_CON FIELD IN DRY PART OF GRID BOX
+!   (WHETHER OR NOT OXIDATION HAS OCCURRED)
+!   FIRST CALCULATE REPLENISHMENT IN CONCN, THEN CONVERT TO MIX RATIO
+!
+      IF (COSZA2D(I).GT.1.0E-06) THEN   ! Replenish only if daylight
+!
+! REACTION RATE K_HO2_HO2 IS A FUNCTION OF T, P, AND Q
+!
+         AIR_CONC = (AVOGADRO*P(K)) / (R*T(K)*RMM_AIR*1.0E6)  ! MCLS/CC
+
+          W_CONC = Q(K) * AIR_CONC * RMM_AIR / RMM_W          ! MCL/CC
+!
+      H2O2_CON_TO_MXR = RMM_H2O2 / (RMM_AIR * AIR_CONC)       ! CC/MCL
+!
+      K_HO2_HO2 = ( K2*EXP(T2/T(K)) + AIR_CONC*K3*EXP(T3/T(K)) ) *
+     &                (1.0 + W_CONC*K4*EXP(T4/T(K)) )
+!
+! END K_HO2_HO2 CALCULATION
+!
+      H2O2_REP = HO2_CONC(K)*HO2_CONC(K)*K_HO2_HO2*TSTEP*CLEARF(K)
+!
+      H2O2_REP = H2O2_CON_TO_MXR * H2O2_REP
+!
+! INCREMENT H2O2_MXR UP TO LIMITING H2O2_LMT FIELD
+!
+       IF (H2O2_REP .LT. (H2O2_LMT(K)-H2O2_MXR(K))) THEN
+!
+            H2O2_MXR(K)=H2O2_MXR(K) + H2O2_REP
+       ELSE
+            H2O2_MXR(K)=H2O2_LMT(K)
+!
+       END IF
+!
+      END IF                            ! End if daylight
+!
+*D AWO6F405.242,280
+*/
+*DECLARE BL_CTL1
+*D AWO3F405.37
+         STR_RESIST_S(I)=RESS_SO2*RESIST_S(I)
+*/
+
+

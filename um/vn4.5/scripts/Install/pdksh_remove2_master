@@ -1,0 +1,358 @@
+*ID pdksh
+*/
+*/   Standard scripts need pdksh but this is because of the echo command
+*/   which, on most ksh versons, has a default that control type characters
+*/   need  echo -e . Simplest solution is to add an alias command.
+*/   In theory, this should need to be aded only once but when I tried,
+*/   this did not work so added to each script that has control characters.
+*/                                                 PJV 17/1/2022
+*/
+*DECLARE qsmaster
+*I qsmaster.75
+  alias echo='/usr/bin/echo -e'
+*/
+*/
+*/
+*DECLARE qsprelim
+*I qsprelim.184
+  alias echo='/usr/bin/echo -e'
+*/
+*/
+*/
+*DECLARE allcompfiles
+*I allcompfiles.54
+  alias echo='/usr/bin/echo -e'
+*/
+*/  Also needed to modify the sed command. This is used to construct
+*/  the makefiles. Note: gen_sed_string is a ksh function.
+*/
+*DECLARE gen_sed_string
+*I gen_sed_string.78
+  alias echo='/usr/bin/echo -e'
+*D gen_sed_string.93
+       bigstring=$bigstring' \\\\\\\n'$smallstring
+*D gen_sed_string.106
+    echo $bigstring' \\\\\\\n'$smallstring$suffstr
+*/
+*/
+*/
+*DECLARE mkexecxref
+*I mkexecxref.83
+  alias echo='/usr/bin/echo -e'
+*/
+*/  qsconf prepares the reconfiguration executables. It turns out
+*/  there is a buglet in that when the script autoloads the functions,
+*/  it originally did not see any new functions.
+*/
+*DECLARE qsconf
+*I qsconf.17
+alias echo='/usr/bin/echo -e'
+*I GAV3U405.37
+export FPATH=$SCRDIR:$FPATH
+*D GAV3U405.38
+autoload fupper flower upper lower gen_sed_string fnmycut fnlistopt \
+*D GAV3U405.40
+*B qsconf.723
+    $UM_SED -i -e "s?^OBJS = ?OBJS = $objs?" $MAKEFILE
+    $UM_SED -i -e "s?^OBJS=?OBJS=$objs?" $MAKEFILE
+*D GAV3U405.41
+*B qsconf.1146
+     $UM_SED -i -e "s?^OBJS = ?OBJS = $objs?" \
+     $OUTSRC/$sect/$buildtype/$MAKEFILE
+     $UM_SED -i -e "s?^OBJS=?OBJS=$objs?" \
+     $OUTSRC/$sect/$buildtype/$MAKEFILE
+*/
+*DECLARE qsmain
+*I qsmain.226
+alias echo='/usr/bin/echo -e'
+*/
+*/  See comments for qsconf. This script constructs the main executable
+*/
+*DECLARE qsmncompile
+*I GEX1U402.2
+alias echo='/usr/bin/echo -e'
+*I GEX1U402.14
+export FPATH=$SCRDIR:$FPATH
+*D GAV3U405.44
+autoload gen_sed_string fnnewcom fnmydiff fnmycut fnlistopt
+*D PXCLLMOD.62,63
+*I PXCLLMOD.80
+sed -i -e "s?^OBJS =?OBJS = $OBJS?" $MAKEFILEUCOMP
+sed -i -e "s?^OBJS=?OBJS=$OBJS?" $MAKEFILEUCOMP
+sed -i -e "s?^PREOBJS =?PREOBJS = $PREOBJS?" $MAKEFILEUCOMP
+sed -i -e "s?^PREOBJS=?PREOBJS=$PREOBJS?" $MAKEFILEUCOMP
+*/
+*/  This last bit is not really about pdksh, but is removing
+*/  a warning that frequently occurs but often confuses people
+*/  into thinking that there is a more serious problem.
+*/
+*DECLARE qsserver
+*I qsserver.137
+alias echo='/usr/bin/echo -e'
+*DECLARE updscripts
+*D GLW1U403.8
+rm -rf $SCRDIR           # make sure empty directory exists
+*D GLW1U403.10
+rm -rf $TMPSCRDIR       # rm temporary scripts directory
+*D GLW1U403.26
+  rm -rf $TMPSCRDIR
+*/
+*/  Add ability to change ksh location
+*/
+*DECLARE addcompileopts
+*D addcompileopts.2
+#!/bin/ksh
+*DECLARE allcompfiles
+*D COPYRIGHT.10
+#!/bin/ksh
+*DECLARE ancil_mask
+*D ancil_mask.2
+#!/bin/ksh
+*DECLARE ancil_orog
+*D ancil_orog.2
+#!/bin/ksh
+*DECLARE ancil_ozone
+*D ancil_ozone.2
+#!/bin/ksh
+*DECLARE ancil_slt
+*D ancil_slt.2
+#!/bin/ksh
+*DECLARE ancil_smow
+*D ancil_smow.2
+#!/bin/ksh
+*DECLARE ancil_sstice
+*D ancil_sstice.2
+#!/bin/ksh
+*DECLARE ancil_top
+*D ancil_top.2
+#! /bin/ksh
+*D ancil_top.224
+echo "#! /bin/ksh">>$ANCILSCRIPT
+*DECLARE ancil_vegsoil
+*D ancil_vegsoil.2
+#!/bin/ksh
+*DECLARE bcreconf
+*D bcreconf.84
+#!/bin/ksh
+*DECLARE camjobinfo
+*D camjobinfo.2
+#!/bin/ksh
+*DECLARE checkcdeck
+*D checkcdeck.3
+#!/bin/ksh
+*DECLARE checkdbd
+*D checkdbd.3
+#!/bin/ksh
+*DECLARE checkdbdexec
+*D checkdbdexec.3
+#!/bin/ksh
+*DECLARE checkexec
+*D checkexec.3
+#!/bin/ksh
+*DECLARE checkhdefs
+*D checkhdefs.2
+#!/bin/ksh
+*DECLARE checkobj
+*D checkobj.3
+#!/bin/ksh
+*DECLARE checksetup
+*D checksetup.3
+#!/bin/ksh
+*DECLARE comp_parse
+*D COPYRIGHT.218
+#!/bin/ksh
+*DECLARE configure_all_sects
+*D configure_all_sects.2
+#!/bin/ksh
+*D configure_all_sects.28
+#!/bin/ksh
+*DECLARE configure_execs
+*D configure_execs.2
+#!/bin/ksh
+*D configure_execs.43
+#!/bin/ksh
+*DECLARE createcomb
+*D createcomb.2
+#!/bin/ksh
+*DECLARE expandpath
+*D expandpath.2
+#!/bin/ksh
+*DECLARE fieldop
+*D fieldop.80
+#!/bin/ksh
+*DECLARE findstr
+*D findstr.2
+#!/bin/ksh
+*DECLARE flower
+*D flower.2
+#!/bin/ksh
+*DECLARE fnlistopt
+*D fnlistopt.2
+#!/bin/ksh
+*DECLARE fnmycut
+*D fnmycut.2
+#!/bin/ksh
+*DECLARE fnmydiff
+*D fnmydiff.2
+#!/bin/ksh
+*DECLARE fnnewcom
+*D fnnewcom.2
+#!/bin/ksh
+*DECLARE fnusage
+*D fnusage.2
+#!/bin/ksh
+*DECLARE fupper
+*D fupper.2
+#!/bin/ksh
+*DECLARE gen_sed_string
+*D gen_sed_string.2
+#!/bin/ksh
+*DECLARE getcdks
+*D getcdks.3
+#!/bin/ksh
+*DECLARE getcomb
+*D getcomb.3
+#!/bin/ksh
+*DECLARE getdefsnu
+*D getdefsnu.3
+#!/bin/ksh
+*DECLARE getdefsu
+*D getdefsu.3
+#!/bin/ksh
+*DECLARE getordefs
+*D getordefs.3
+#!/bin/ksh
+*DECLARE initxport
+*D initxport.2
+#!/bin/ksh
+*DECLARE load_parse
+*D COPYRIGHT.498
+#!/bin/ksh
+*DECLARE lower
+*D lower.2
+#!/bin/ksh
+*DECLARE makebc
+*D makebc.54
+#!/bin/ksh
+*DECLARE max
+*D max.2
+#!/bin/ksh
+*DECLARE mergecomb
+*D mergecomb.2
+#!/bin/ksh
+*DECLARE mkdirhier
+*D mkdirhier.2
+#!/bin/ksh
+*DECLARE mkexecxref
+*D mkexecxref.2
+#!/bin/ksh
+*DECLARE mkobjxref
+*D mkobjxref.2
+#!/bin/ksh
+*DECLARE nocombinations
+*D nocombinations.2
+#!/bin/ksh
+*DECLARE pptoanc
+*D pptoanc.91
+#!/bin/ksh
+*DECLARE processcdk
+*D processcdk.3
+#!/bin/ksh
+*DECLARE qscombine
+*D COPYRIGHT.715
+#!/bin/ksh
+*DECLARE qsconf
+*D qsconf.2
+#!/bin/ksh
+*DECLARE qsfinal
+*D COPYRIGHT.734
+#!/bin/ksh
+*DECLARE qshistprint
+*D COPYRIGHT.744
+#!/bin/ksh
+*DECLARE qshistreset
+*D COPYRIGHT.754
+#!/bin/ksh
+*DECLARE qslistobj
+*D qslistobj.2
+#!/bin/ksh
+*DECLARE qsmain
+*D COPYRIGHT.773
+#!/bin/ksh
+*D GKR3U405.31
+    qsub -x -r $JOBNAME -o $OUTFILE -s /bin/ksh /tmp/umuisubmit.$$
+*D GKR3U405.40
+      echo qsub -x -r $JOBNAME -o $OUTFILE -s /bin/ksh \
+*D GPB0U304.11
+  echo "#!/bin/ksh" > $PAREXE
+*D GPB0U304.28
+  echo "#!/bin/ksh" > $PAREXE
+*DECLARE qsmaster
+*D COPYRIGHT.783
+#!/bin/ksh
+*D CJC1U404.69
+      echo "#!/bin/ksh"  >  $OASISRUNDIR/qsmain_arg
+*DECLARE qsmncompile
+*D GSH6U404.97
+#!/bin/ksh
+*/
+*/   This is a strange hack because on some systems
+*/   the original call to qslistjob did not work.
+*/ 
+*I GSH6U404.414
+LINE1="$DEFS $SECTMODE $OBJXREF $BUILDHOST"
+*D GSH1U403.341
+MODSCR=`find $TEMP -type d -name 'modscr_*'`
+dirs=`\
+$MODSCR/$QSLISTOBJ \
+$LINE1`
+*/
+*/   This is a strange hack because on some systems
+*/   the original call to qslistjob did not work.
+*/ 
+*I GSH6U404.414
+LINE1="$DEFS $SECTMODE $OBJXREF $BUILDHOST"
+*D GSH1U403.341
+MODSCR=`find $TEMP -type d -name 'modscr_*'`
+dirs=`\
+$MODSCR/$QSLISTOBJ \
+$LINE1`
+*DECLARE qsoasis
+*D COPYRIGHT.802
+#!/bin/ksh
+*DECLARE qspickup
+*D COPYRIGHT.812
+#!/bin/ksh
+*DECLARE qsprelim
+*D COPYRIGHT.822
+#!/bin/ksh
+*DECLARE qsresubmit
+*D COPYRIGHT.832
+#!/bin/ksh
+*D GLW6U400.22
+  qsub -x -r $JOBNAME -o $OUTFILE -s /bin/ksh /tmp/umuisubmit.$$
+*D GLW6U400.23
+    echo qsub -x -r $JOBNAME -o $OUTFILE -s /bin/ksh /tmp/umuisubmit.$$
+*DECLARE qsserver
+*D COPYRIGHT.842
+#!/bin/ksh
+*DECLARE qssetup
+*D COPYRIGHT.852
+#!/bin/ksh
+*DECLARE restartinfo
+*D COPYRIGHT.862
+#!/bin/ksh
+*DECLARE sortarray
+*D sortarray.2
+#!/bin/ksh
+*DECLARE startrun
+*D GGH2U401.12
+   qsub -x -r $JOB -o $OUTFILE -s /bin/ksh  /tmp/restart.$$
+*D GGH2U401.13
+   qsub -x -q $QUEUENAME -r $JOB -o $OUTFILE -s /bin/ksh  \
+*DECLARE unpackmodel
+*D unpackmodel.2
+#!/bin/ksh
+*DECLARE upper
+*D upper.2
+#!/bin/ksh

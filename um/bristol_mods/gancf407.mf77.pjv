@@ -1,0 +1,15 @@
+*ID COUPLED
+*/isopyc_a.F
+*DECLARE ISOPYC_A
+*D ISOPYC_A.543,ISOPYC_A.544
+            rhotmp=(((ste(i,k)+ste(i-1,k))/2.)**2+
+     &               ((stn(i,k,1)+stn(i,k,0))/2.)**2)
+
+*/osetcon.F
+*DECLARE OSETCON
+*B OSETCON.20
+!LL   5.1  19/04/00  Correct global minimum calculation of FI1 for
+!LL                   rotated grid purposes.      R. Hill
+*D ORH0F405.31
+         CALL GC_RMIN (1,O_NPROC,INFO,FI1)
+

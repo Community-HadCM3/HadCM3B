@@ -1,0 +1,27 @@
+*IDENT ACN1F406
+*/
+*/  correction to convert units of flux from TRIFFID to
+*/  Kg of CO2 rather than Kg of Carbon. Introduces new
+*/  variable, M_CARBON, into CCARBON comdeck. Set to 12.0
+*/  for now.  CDJ, 17/02/99.
+*/
+*/----------------------------------------------------------------
+*/
+*DECLARE CCARBON
+*I CCARBON.6
+     &,M_CARBON                   ! molecular weight of carbon
+*D CCARBON.20
+     &           M_CARBON = 12.0, EPSILON = 0.62198, EPO2 = 1.106)
+*/
+*/----------------------------------------------------------------
+*/
+*DECLARE BL_CTL1
+*I AJS1F401.232
+*CALL CCARBON
+*D ACN1F405.30,ACN1F405.31
+            LAND_CO2_L(I) = ( RESP_S(I)  ! soil respiration
+     &                      - WORK8(I) ) ! NPP
+     &                    * M_CO2 / M_CARBON
+*/
+*/----------------------------------------------------------------
+*/

@@ -1,0 +1,20 @@
+# Script to modify nameliststo remove comment lines
+
+echo "***Running top script insert***"
+
+thisdir=`pwd`
+cd $JOBDIR
+
+files="CNTLATM CNTLALL CNTLGEN CNTLOCN CNTLSLB CNTLWAV CONTCNTL \
+       INITHIS PPCNTL RECONA RECONO SIZES STASHC"
+
+for file in $files
+do
+  if test -f $file
+  then
+    grep -v "#" $file > $file.tmp
+    mv $file.tmp $file
+  fi
+done
+
+cd $thisdir

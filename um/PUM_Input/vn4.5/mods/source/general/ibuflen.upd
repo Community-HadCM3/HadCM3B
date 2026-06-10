@@ -1,0 +1,30 @@
+*/ Mod supplied by William Connolley <wmc@bas.ac.uk>
+*/ -------------------------------------------------
+*/
+*/ There is a bug in the setting of IBUFLEN (the length of
+*/ the largest field to be written) in the MPP code. When written
+*/ out, the length includes the halo (why?) but when calculated, the
+*/ size is ignored.
+*/
+*DECLARE INITMEA1
+*I INITMEA1.273
+        print *,'IBUFLEN (atmos) set to: ',IBUFLEN(atmos_sm)
+        DO I=1,A_LEN2_LOOKUP
+          IF (A_MPP_LOOKUP(P_LBLREC,I).GT.IBUFLEN(atmos_sm))
+     &      IBUFLEN(atmos_sm)=A_MPP_LOOKUP(P_LBLREC,I)
+        ENDDO
+        print *,'IBUFLEN (atmos) set to: ',IBUFLEN(atmos_sm)
+*/
+*/ But there is more. IBUFLEN is then recalculated in acumps1
+*/ (which is very naughty, as its been used on input as the length
+*/ of a dynamic array). remove the recalc
+*/
+*DECLARE ACUMPS1
+*D GKR1F402.264,ACUMPS1.260
+C Removed the next 6 lines: done in initmea1
+C       IBUFLEN=LOOKUP(LBLREC,1)                                           GKR1F402.264
+C       IF (LEN2_LOOKUP.GT.1) THEN                                         GKR1F402.265
+C         DO I=2,LEN2_LOOKUP                                               GKR1F402.266
+C           IBUFLEN=MAX(IBUFLEN,LOOKUP(LBLREC,I))                          GKR1F402.267
+C         ENDDO                                                            GKR1F402.268
+C       ENDIF                                                              ACUMPS1.260

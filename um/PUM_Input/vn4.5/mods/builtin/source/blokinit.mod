@@ -1,0 +1,13 @@
+*ID PXBLOKIN
+*/
+*/ Just removes warning messages about undefined variables
+*/
+*DECLARE BLOKINIT
+*I ODC1F405.39
+*IF DEF,MPP
+*I ORL1F404.773
+*ENDIF
+*I ORH6F404.1089
+*IF DEF,MPP
+*I ORH6F404.1091
+*ENDIF

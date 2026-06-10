@@ -1,0 +1,106 @@
+*IDENT CO2COUP
+*/
+*/  mod to extend coupling code for non-congruent grids
+*/  HadCM3LC only had CO2 passed between identical atmos/ocean grids
+*/  copy format of coupling code for other variables under TRANGRID switch
+*/  see notes in: CO2_coupling_notes_for_hi_res_HadCM3_ocn
+*/
+*/  CDJ, 16/10/2025
+*/
+*/----------------------------------------------------------------
+*DECLARE INITA2O1
+*I CCN1F405.25
+C    16/10/2025  Remove check on grids for CO2 passing. C Jones
+*D CCN1F405.77,CCN1F405.80
+*/
+
+*DECLARE TRANA2O1
+*D CCN1F405.187
+*D CCN1F405.191,CCN1F405.193
+C  now able to pass on non-cpngruent grids
+*D CCN1F405.199,CCN1F405.202
+*IF DEF,TRANGRID
+*IF -DEF,AVER_TAO
+      CALL H_INT_BL(JROWS,ICOLS,SEAPOINTS,INDEXBL,INDEXBR,ATMCO2
+     &,             WEIGHTBL,WEIGHTBR,WEIGHTTL,WEIGHTTR,WORK)
+      CALL POST_H_INT(NCOASTAL,INDEXA,INDEXO,ATPOINTS,ATMCO2,AMINT
+     &,SEAPOINTS,WORK,OCPOINT,RMDI,OCPOINTS,ATMCO2_OUT)
+*IF DEF,CSRV_TAO
+      call do_areaver(irt,jmt,imt,invert,atmco2_out,icols,jrows
+     &,count_a,base_a,icols,.false.,amasktp,index_arav,weight,2
+     &,atmco2,icode,cmessage)
+*ENDIF
+*ELSE
+      call do_areaver(icols,jrows,icols,.false.,atmco2,irt,jmt
+     &,count_o,base_o,imt,.false.,omaskd,index_arav,weight,0
+     &,work,icode,cmessage)
+      call copya2o(imt,jmt,work,invert,imt,.false.,omask,atmco2_out)
+*ENDIF
+*ELSE
+      CALL COPYA2O(ICOLS,JROWS,ATMCO2,INVERT,IMT,.FALSE.,OMASK
+     &              ,ATMCO2_OUT)
+*ENDIF
+      IF (CYCLIC) CALL CYCLICBC(ATMCO2_OUT,IMT,JMT)
+
+*D CCN1F405.212
+
+*DECLARE TRANO2A1
+*I CCN1F405.316
+C    16/10/2025  Extend coupling code for CO2-flux to allow for
+C                   non-congruent grids. C Jones
+*I CCN1F405.325
+      REAL EPS  ! tolerance for RMDI test to avoid
+                !    floating-point failed equality test
+*D CCN1F405.326
+*D CCN1F405.331,CCN1F405.343
+      IF (L_CO2_INTERACTIVE) THEN
+
+*IF DEF,TRANGRID
+*IF -DEF,AVER_T
+      CALL COPYO2A(IMT,JMT,CO2FLUXIN,.FALSE.,OMASK
+     &,.TRUE.,INVERT,IRT,WORK_O)
+      CALL H_INT_BL(JMT,IRT,SEAPOINTS,INDEXBL,INDEXBR,WORK_O
+     &,             WEIGHTBL,WEIGHTBR,WEIGHTTL,WEIGHTTR,WORK_I)
+      CALL POST_H_INT(NCOASTAL,INDEXO,INDEXI,IJMT,WORK_O,OMINT
+     &,SEAPOINTS,WORK_I,ATPOINT,RMDI,ATPOINTS,CO2FLUXOUT)
+*ELSE
+      CALL COPYO2A(IMT,JMT,CO2FLUXIN,.FALSE.,OMASK
+     &,.TRUE.,INVERT,IMT,WORK_O)
+      CALL DO_AREAVER(IRT,JMT,IMT,.false.
+     &,WORK_O,ICOLS,JROWS,COUNT_A,BASE_A
+     &,ICOLS,.FALSE.,AMASKTP,POINT_O,WEIGHT
+     &,0,CO2FLUXOUT,ICODE,CMESSAGE)
+*ENDIF
+*ELSE
+      CALL COPYO2A(IMT,JMT,CO2FLUXIN,.FALSE.,OMASK
+     &                 ,.TRUE.,INVERT,IRT,CO2FLUXOUT)
+*ENDIF
+
+        EPS = 1e-6
+        DO J=1,JROWS
+          DO I=1,ICOLS
+            IF (ABS(CO2FLUXOUT(i,j) - RMDI) .GT. EPS) THEN
+              CO2FLUXOUT(i,j) = CO2FLUXOUT(i,j) * CO2CONV_O2A
+            ENDIF
+          ENDDO
+        ENDDO
+
+      ENDIF
+*/----------------------------------------------------------------
+*DECLARE BL_CTL1
+*I AYY1F404.46
+      REAL EPS  ! tolerance for RMDI test to avoid
+                !    floating-point failed equality test
+*I ACN1F405.37
+! potential issues here with testing for equality to RMDI
+! so replace all EQUALS tests with a tolerance
+!
+! Chris Jones. November 2025
+!
+        EPS = 1e-3
+*D ACN1F405.42
+            IF (ABS(D1(J_CO2_EMITS+I-1) - RMDI) .GT. EPS) THEN
+*D ACN1F405.48
+          IF (ABS(D1(J_CO2FLUX+I-1) - RMDI) .GT. EPS) THEN
+*D ACN1F405.53
+          IF (ABS(LAND_CO2(I) - RMDI) .GT. EPS) THEN

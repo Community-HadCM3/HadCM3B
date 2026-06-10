@@ -1,0 +1,19 @@
+*ID ORH1600
+*/ Correction to filetering
+*DECLARE OFLTCN2A
+*I OFLTCN2A.187
+             IF (L_OCYCLIC) THEN
+!----------------------------------------------------------------
+!  SET CYCLIC BOUNDARY CONDITIONS ON NEWLY COMPUTED INTERNAL MODE
+!----------------------------------------------------------------
+                DO K=1,KM
+                   UA(1,K)=UA(IMUM1,K)
+                   VA(1,K)=VA(IMUM1,K)
+                   UA(IMU,K)=UA(2,K)
+                   VA(IMU,K)=VA(2,K)
+                ENDDO
+             ENDIF
+*/ Filtering fixes
+*DECLARE OFLTCN2A
+*I OFLTCN2A.60
+      INTEGER IMPACK

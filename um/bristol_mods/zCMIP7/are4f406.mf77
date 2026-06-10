@@ -1,0 +1,257 @@
+*//
+*//-------------
+*DECLARE BL_CTL1
+*//-------------
+*I ARE1F404.78
+     &       GS_TILE(TILE_FIELDDA,NTYPE),
+*I ARE1F404.83
+
+      INTEGER
+     &       TILE_PTS_S(NTYPE),
+     &       TILE_INDEX_S(TILE_FIELDDA,NTYPE)
+*D ARE1F404.103
+     & ECAN_TILE,ESOIL_TILE,FTL_TILE,GS_TILE,
+*D ABX1F405.220
+     & TILE_INDEX,TILE_PTS,TILE_INDEX_S,TILE_PTS_S,TILE_FRAC,
+
+*I AJS1F401.403
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.TRUE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO2,RESS_SO2,RES_FACTOR)
+#endif
+*I AWO3F405.66
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.TRUE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_NH3,RESS_NH3,RES_FACTOR)
+#endif
+*I AJS1F401.469
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO4_AIT,RESS_SO4_AIT,RES_FACTOR)
+#endif
+*I AJS1F401.519
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO4_ACC,RESS_SO4_ACC,RES_FACTOR)
+#endif
+*I AJS1F401.569
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO4_DIS,RESS_SO4_DIS,RES_FACTOR)
+#endif
+*I AWO3F405.175
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_FreshSoot,RESS_Soot,RES_FACTOR)
+#endif
+*I AWO3F405.235
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_AgedSoot,RESS_Soot,RES_FACTOR)
+#endif
+*I AWO3F405.282
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SootInCloud,RESS_Soot,RES_FACTOR)
+#endif
+*//
+*//-------------
+*DECLARE BL_IC7A
+*//-------------
+*D BL_IC7A.114
+     & ECAN_TILE,ESOIL_TILE,FTL_TILE,GS_TILE,
+*D ABX1F405.756
+     & TILE_INDEX,TILE_PTS,TILE_INDEX_S,TILE_PTS_S,TILE_FRAC,
+*I BL_IC7A.368
+     &,GS_TILE(LAND_FIELD,NTYPE)! OUT Surface conductance for
+!                               !     land tiles.
+*D BL_IC7A.480,BL_IC7A.482
+     & WT_EXT(LAND_FIELD,SM_LEVELS)
+*//
+*//-------------
+*DECLARE SFEXCH7A
+*//-------------
+*I SFEXCH7A.657
+          IF (RESIST_B_TILE(L,N) .LT. 0.) RESIST_B_TILE(L,N) = 0.
+          RHO_ARESIST(I) = RHO_ARESIST(I) +
+     &                     TILE_FRAC(L,N)*RHO_ARESIST_TILE(L,N)
+*I SFEXCH7A.659
+
+      DO L=LAND1,LAND1+LAND_PTS-1
+        I = LAND_INDEX(L)
+        ARESIST(I) = RHOSTAR(I) / RHO_ARESIST(I)
+      ENDDO
+*//
+*//
+*DECK RESTILE7A
+#include "updefs.h"
+#if defined(A03_7A)
+C *****************************COPYRIGHT******************************
+C (c) CROWN COPYRIGHT 1999, METEOROLOGICAL OFFICE, All Rights Reserved.
+C
+C Use, duplication or disclosure of this code is subject to the
+C restrictions as set forth in the contract.
+C
+C                Meteorological Office
+C                London Road
+C                BRACKNELL
+C                Berkshire UK
+C                RG12 2SZ
+C
+C If no contract has been raised with this copy of the code, the use,
+C duplication or disclosure of it is strictly prohibited.  Permission
+C to do so must first be obtained in writing from the Head of Numerical
+C Modelling at the above address.
+C ******************************COPYRIGHT******************************
+C
+C*LL  SUBROUTINE RES_TILE ----------------------------------------------
+CLL
+CLL  Purpose: Calculate gridbox-mean resistance factor used by TR_MIX
+CLL           for 7A tiled land surface.
+CLL
+CLL  Model           Modification history:
+CLL version  Date
+CLL   4.6    11/99   New deck. R. Essery
+CLL
+C*----------------------------------------------------------------------
+      SUBROUTINE RES_TILE (P_FIELD,LAND_FIELD,LAND_INDEX,
+     &                     NTYPE,TILE_INDEX,TILE_PTS,DAMP,
+     &                     ARESIST,ARESIST_TILE,CANOPY,CATCH,
+     &                     GS_TILE,RESIST_B_TILE,TILE_FRAC,RESB,RESS,
+     &                     RES_FACTOR)
+
+      IMPLICIT NONE
+
+      INTEGER
+     & P_FIELD               ! IN Total number of P-grid points.
+     &,LAND_FIELD            ! IN Total number of land points.
+     &,LAND_INDEX(P_FIELD)   ! IN Index of land points.
+     &,NTYPE                 ! IN Number of land tiles.
+     &,TILE_INDEX(LAND_FIELD,NTYPE)
+!                            ! IN Index of tile points.
+     &,TILE_PTS(NTYPE)       ! IN Number of tile points.
+
+      LOGICAL
+     & DAMP                  ! IN .TRUE. for soluble aerosols.
+
+      REAL
+     & ARESIST(P_FIELD)      ! IN GBM aerodynamic resistance (s/m).
+     &,ARESIST_TILE(LAND_FIELD,NTYPE)
+!                            ! IN 1/(CD_STD*VSHR) on land tiles.
+     &,CANOPY(LAND_FIELD,NTYPE-1)
+!                            ! IN Surface water on land tiles (kg/m2).
+     &,CATCH(LAND_FIELD,NTYPE-1)
+!                            ! IN Surface capacity (max. surface water)
+!                            !    of snow-free land tiles (kg/m2).
+     &,GS_TILE(LAND_FIELD,NTYPE)
+!                            ! IN Surface conductance for land tiles.
+     &,RESIST_B_TILE(LAND_FIELD,NTYPE)
+!                            ! IN (1/CH-1/CD_STD)/VSHR on land tiles.
+     &,TILE_FRAC(LAND_FIELD,NTYPE)
+                             ! IN Tile fractions.
+     &,RESB                  ! IN Rb(aerosol) / Rb(H2O).
+     &,RESS                  ! IN Rs(aerosol) / Rs(H2O).
+     &,RES_FACTOR(P_FIELD)   ! OUT Ra/(Ra+Rb+Rs) for dry deposition.
+
+      REAL
+     & DAMP_FACTOR(LAND_FIELD,NTYPE)
+!                            ! Canopy moistening factor
+     &,RS_TILE(LAND_FIELD,NTYPE)
+!                            ! Surface reistance for land tiles.
+     &,STR_RESIST_B          ! Rb for aerosol.
+     &,STR_RESIST_S          ! Rs for aerosol.
+     &,COND_LIM              ! Low limit for canopy conductance.
+     &,R_SNOW                ! Resistance to dry deposition over snow.
+      PARAMETER (COND_LIM=1.0E-3, R_SNOW=1.0E3)
+
+      INTEGER
+     & I           ! Loop counter (horizontal field index).
+     &,J           ! Loop counter (tile field index).
+     &,L           ! Loop counter (land point field index).
+     &,N           ! Loop counter (tile index).
+
+
+      DO N=1,NTYPE-1
+        DO J=1,TILE_PTS(N)
+          L = TILE_INDEX(J,N)
+          DAMP_FACTOR(L,N) = 1.0
+          IF (GS_TILE(L,N) .GT. COND_LIM) THEN
+            RS_TILE(L,N) = 1. / GS_TILE(L,N)
+          ELSE
+            RS_TILE(L,N) = 1. / COND_LIM
+          ENDIF
+        ENDDO
+      ENDDO
+      DO J=1,TILE_PTS(NTYPE)
+        L = TILE_INDEX(J,NTYPE)
+        DAMP_FACTOR(L,NTYPE) = 1.0
+        RS_TILE(L,NTYPE) = R_SNOW
+      ENDDO
+
+      IF (DAMP) THEN
+        DO N=1,NTYPE-1
+          DO J=1,TILE_PTS(N)
+            L = TILE_INDEX(J,N)
+            IF( (CATCH(L,N) .GT. 0.01) .AND.
+     &          (CANOPY(L,N) .GT. 0.0) ) THEN
+              IF( CANOPY(L,N) .LE. CATCH(L,N) ) THEN
+                DAMP_FACTOR(L,N) = 1. - 0.66667*CANOPY(L,N)/CATCH(L,N)
+              ELSE
+                DAMP_FACTOR(L,N) = 0.33333
+              ENDIF
+            ENDIF
+          ENDDO
+        ENDDO
+      ENDIF
+
+      DO L=1,LAND_FIELD
+        I = LAND_INDEX(L)
+        RES_FACTOR(I) = 0.
+      ENDDO
+
+      DO N=1,NTYPE
+        DO J=1,TILE_PTS(N)
+          L = TILE_INDEX(J,N)
+          I = LAND_INDEX(L)
+          STR_RESIST_B = RESB*RESIST_B_TILE(L,N)
+          STR_RESIST_S = RESS*RS_TILE(L,N)*DAMP_FACTOR(L,N)
+          RES_FACTOR(I) = RES_FACTOR(I) + ARESIST(I)*TILE_FRAC(L,N) /
+     &                   (ARESIST_TILE(L,N)+STR_RESIST_B+STR_RESIST_S)
+        ENDDO
+      ENDDO
+
+      RETURN
+      END
+#endif

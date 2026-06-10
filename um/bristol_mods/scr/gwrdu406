@@ -1,0 +1,1075 @@
+*ID GWRDU406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: This is exact copy of gwrcu406 but with MASSFAIL set
+*/     to STOP instead of CONTINUE.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [N]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> wfroseblade@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> sdmullerworth@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [Y|N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ ->
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE qsserver
+*/ Commented out the header edits cos GCP1U304.25 and GCP1U304.110 no
+*/ longer exist at vn5.2. These header comments will be put in at vn5.3.
+*/*B GCP1U304.25
+*/#LL  MAIL_ID             - Mail address for archiving error messages
+*/#LL  VN                  - experiment version ie 4.5
+*/#LL  USE_MASS            - true/false flag if using MASS
+*/#LL  GENPREF             - Generation Prefix ie ABCDE
+*/#LL  GENID_LEN           - number of characters in GENID
+*/#LL  RUNID               - expeiment runid ie acoqa
+*/*B GCP1U304.110
+*/#LL  LOGNAME             - users t20 logname ie t20ro
+*/#LL  genidtype           - 1 if NRUN 0 if CRUN
+*/#LL  GENID               - new GENID for run ie ABCDE002
+*/#LL  MASSFAIL            - STOP or CONTINUE on MASS archive failure.
+*/#LL  SECONDS             - Number of seconds since process started.
+*/#LL  timstart            - Starting time (seconds) when qsmass called.
+*/#LL  timstop             - Finishing time (seconds) when qsmass called.
+*/#LL  tim                 - Total time in seconds that qsmass archive took.
+*/#LL  CCMASS              - Error return code from qsmass.
+*B GCP1U304.115
+if [[ $USE_MASS = true ]] ; then
+  if [[ $ARCHTAPE = true ]] ; then
+  echo
+  echo "FULL Archiving has been selected for this run."
+  echo "Your data will only be archived to MASS \c"
+  echo "as CRACER is now DISABLED."
+  echo
+  elif [[ $ARCHTAPE = false ]] ; then
+  echo
+  echo "PARTIAL Archiving has been selected for this run."
+  echo "Your data will only go to IBM front end and not MASS."
+  echo "CRACER is now DISABLED."
+  echo
+  fi
+fi
+*I GLW1U401.900
+#---------------------------------------------------------------------
+# Step 1f: Set up MASS variables
+#---------------------------------------------------------------------
+
+    if [[ $USE_MASS = true && $ARCHTAPE = true ]] ; then
+
+      # Hard-code MASSFAIL to STOP on MASS failures
+      MASSFAIL=STOP
+
+      # Remove next line once Generation Prefix set in UMUI
+      GENPREF=${GENPREF:-TESTT}
+
+      # Next line should eventually be put in UMScr_TopLevel
+      GENID_LEN=${GENID_LEN:-8}
+
+      # Set up the namespace.
+      NAMESPACE=${NAMESPACE:-CRUMOP}
+
+      # Temporary file for genlist time and output info.
+      GENTMP="$TEMP/$RUNID.tmp.$$"
+
+      # Mail Message file.
+      MAILMSG="$TEMP/$RUNID.mailmsg.$$"
+
+      CC=0
+      if [[ $TYPE = NRUN ]]
+      then
+        # run MASS_CREATE HERE
+          echo ""
+          echo "*****************************************\c"
+          echo "************************"
+          echo "Starting MASS_CREATE_T3E script at `date`"
+          chmod u+x $JOBDIR/MASS_CREATE_T3E
+
+          CREATE_OUT="$TEMP/$RUNID.create_out.$$"
+          echo "CREATE_OUT set to $CREATE_OUT"
+          $JOBDIR/MASS_CREATE_T3E $NAMESPACE 1> $CREATE_OUT 2>&1
+
+          CC=$?
+          echo "Finished MASS_CREATE_T3E script at `date`"
+          # Exit if USERID could not be obtained from users .MOUSEPrv.rc
+          if test $CC -eq 2; then
+           echo "qsserver: MASS_CREATE_T3E generated fatal error $CC"\
+            >$MAILMSG
+            echo "Please see the QSSERVER section of \c">>$MAILMSG
+            echo "the latest output for this run on \c">>$MAILMSG
+            echo "`hostname` for details of the MASS error.">>$MAILMSG
+            cat $CREATE_OUT >> $MAILMSG
+            cat $MAILMSG
+            . archfail $MAILMSG
+            exit 1
+          fi
+          if test $CC -ne 0; then
+            # mail hadmass
+            echo "`hostname`: ERROR running \c"> $MAILMSG
+            echo "MASS_CREATE_T3E $NAMESPACE for $RUNID." >>$MAILMSG
+            echo "Please see the QSSERVER section of \c">>$MAILMSG
+            echo "the latest output for this run on \c">>$MAILMSG
+            echo "`hostname` for details of the MASS error.">>$MAILMSG
+            echo  `date` >> $MAILMSG
+            cat $CREATE_OUT >> $MAILMSG
+            mailx -s "CREATE ERROR" hadmass@hc0800  < $MAILMSG
+            if [[ $MASSFAIL = "STOP" ]]
+            then
+              echo "Errors found running MASS_CREATE."
+              echo "This is either because there is a \c"
+              echo "MASS outage or a real error possibly \c"
+              echo "with set up of $HOME/.MOUSEPrv.rc file."
+              echo "Please retry with another NRUN later."
+              echo "Server terminated !"
+              echo "CRUM have been informed."
+              echo
+              echo "----------------------------------------"
+              echo "Output from MASS_CREATE_T3E follows:-"
+              cat $CREATE_OUT
+              rm $CREATE_OUT 1> /dev/null 2>&1
+              . archfail $MAILMSG
+              exit 1
+            else
+               echo "errors found running MASS_CREATE .."
+               echo "No action required as CRUM have been informed.\n"
+            fi
+          else
+          echo "MASS_CREATE script completed successfully"
+          fi
+          echo "*****************************************\c"
+          echo "************************"
+          echo""
+
+        # Set genidType for later call to get GENID for the job.
+        genidType=1
+      else
+        # CRUN
+        genidType=0
+      fi
+
+      # Do not call genlist if create fails as it may hang if server out
+      # This check is irrelevant if MASSFAIL=STOP
+      if [[ $CC -ne 0 ]] ; then
+        echo "CREATE failure. Therefore genlist not called."
+        GENID=OUTAGE01
+        CC=0
+      else
+        echo "qsserver: Creating GENID..."
+        GENID=`nextGenid $RUNID $GENPREF $genidType \
+                 $GENID_LEN $NAMESPACE $GENTMP`
+        CC=$?
+      fi
+      if [[ $CC -ne 0 || "$GENID" = "GLERR001" ]] ; then
+        echo "===========================================" >$MAILMSG
+        echo "qsserver: Problem getting Generation ID    ">>$MAILMSG
+        echo "qsserver: Error code from nextGenid: $CC   ">>$MAILMSG
+        echo "===========================================">>$MAILMSG
+        cat $MAILMSG
+        if [[ $MASSFAIL = "STOP" ]] ; then
+          echo "Server terminated !"
+          echo "Please see the QSSERVER section of \c">>$MAILMSG
+          echo "the latest output for this run on \c">>$MAILMSG
+          echo "`hostname` for details of the MASS error.">>$MAILMSG
+          . archfail $MAILMSG
+          exit 1
+        else  # CONTINUE ON FAIL
+          echo "No action required as CRUM have been informed.\n"
+        fi
+      else
+        # genlist was successful (in getGenidList) so there will be a
+        # .tmp file. Print to output genlist time(seconds)and genlist
+        # output info contained in this file.
+
+      cat $GENTMP
+      rm  $GENTMP 1> /dev/null 2>&1
+      fi
+
+      echo "qsserver: GENID for this run is $GENID"
+
+      # Now save this new GENID only for NRUNS by calling genlist -p
+      ~t00ma/trapper/genlist -p $GENID $NAMESPACE $RUNID
+      CC=$?
+      if test $CC -ne 0; then
+        echo "genlist -p had errors" >$MAILMSG
+        if [[ $MASSFAIL = "STOP" ]] ; then
+          echo "Server terminated !">>$MAILMSG
+          cat $MAILMSG
+          echo "Please see the QSSERVER section of \c">>$MAILMSG
+          echo "the latest output for this run on \c">>$MAILMSG
+          echo "`hostname` for details of the MASS error.">>$MAILMSG
+          . archfail $MAILMSG
+          exit 1
+        else # CONTINUE ON FAIL
+          echo "The run is in continue on fail mode so will continue.\n"
+        fi
+      fi
+    fi # [[ $USE_MASS = true ]]
+*/-------------
+*DECK nextGenid
+*/-------------
+#!/usr/lbin/perl -w
+# *****************************COPYRIGHT******************************
+# (c) CROWN COPYRIGHT 2000, METEOROLOGICAL OFFICE, All Rights Reserved.
+# Please refer to file $UMDIR/vn$VN/copyright.txt for further details
+# ********************************************************************
+
+#
+#  Script:  nextGenid
+#
+#  Purpose: Computes the generation runid.
+#
+#  Current Owner: SD Mullerworth
+#  Reviewer     :                 Date of review: ?
+#
+#  Tested under OS version : 2.0.5.37
+#  UM version no:      Date of test:
+#
+#  History:
+#  Model
+#  Version  Date         Modification history:
+#           27/02/01     Original version. S.D.Mullerworth
+#           23/05/01     Add body to getGenidList. (R.S.Hatcher)
+#
+#  Programming standard: UMDP 3, version 7.2
+#
+#  External documentation: none
+#
+#  Interface and arguments:-
+#
+#       nextGenid <runid> <prefix> <type> <length>
+#
+#          <runid>  : Run ID of the job
+#          <prefix> : String prefix of the generation ID to return
+#                       - letters only
+#          <type>   : 1 to get a new ID
+#                     0 to return latest ID (the one with highest num)
+#          <length> : Length of the new ID
+#
+#       Result : Prints value of new ID and returns 0. Or prints an
+#                error and returns with a non-zero code.
+#
+#  -------------------------------------------------------------------
+#
+#  Called by: qsserver
+#  Calls: none
+#
+#  Imports:
+#    runid      - Run ID of the job
+#    genidPref  - String prefix of the generation ID to return
+#    nextGen    - Flag to indicate return of new ID or latest ID
+#    genidLen   - Length of the new ID
+#    logname    - Cray userid
+#
+#  Exports: none
+#
+#  Local variables:
+#    format     - Length of the genid number
+#    id         - Loop variable for @idlist
+#    idlist     - List of existing generation IDs for this job
+#    lastNum    - Highest numerical suffix of existing genids
+#    list       - List of generation IDs used in a given job
+#    newGenid   - New generation id for this run
+#    nextNum    - Numerical suffix of the new generation id
+#    number     - Holds numerical suffix of each previous genid
+#    prefLen    - Length of genidPref (String prefix)
+#    %seen      - element from @list
+#    cmd        - massls command.
+#    @res       - result array containing 5th elements from @list
+#    res        - element from @res
+#    rubbish    - Elements of array @list not required.
+#    gentime    - Time in seconds that genlist took.
+#    gentmp    - Temp file for genlist time info
+#
+#
+#
+# End of header -------------------------------------------------------
+
+my ($runid,$genidPref,$nextGen,$genidLen,$namespace,$gentmp)=@ARGV;
+
+# genlistMail
+#   Mails hadmass account details of the users genlist command that
+#   was run together with the genlist error produced.
+
+sub genlistMail {
+    my ($namespace,$runid,@list) = @_;
+    my $date;
+    chomp( $date=`date`);
+open(MAIL,"|mailx -s \"MASS: genlist problems $date\" hadmass\@hc0800");
+      print MAIL "Problem running genlist $namespace $runid at $date\n";
+      print MAIL "@list";
+      close MAIL;
+}
+
+
+# getGenidList
+#   Return a list of generation IDs used in a given job
+#   Comments.
+#   Currently hardwired to return a single generation ID. Eventually,
+#   it should query the database for a list of all generation IDs
+#   used in that job or, if quicker, a list of generation IDs
+#   that match /^($genidPref)[0-9]+/
+
+sub getGenidList {
+    my ($runid,$genidPref,$namespace,$nextGen,$gentmp) = @_;
+    my %seen;
+    my (@list,$cmd,@res);
+    my ($rubbish,$gentime,@gentime,$date,$rc1);
+
+    # If NRUN ie $nextGen set to 1 run genlist with no -c argument.
+    if ($nextGen eq "1") {
+      $cmd ="(time ~t00ma/trapper/genlist $namespace $runid) 2>&1";
+      @list = `$cmd`;
+      $rc1 = $?;
+      if ($rc1) {
+        # Mail hadmass with error.
+        genlistMail($namespace,$runid,@list);
+        return "GLERR001"; # return GenListERRor for GENID.
+      }
+    }
+
+    # If CRUN ie $nextGen set to 0 run genlist with -c argument.
+    if ($nextGen eq "0") {
+      $cmd ="(time ~t00ma/trapper/genlist -c $namespace $runid) 2>&1";
+      @list = `$cmd`;
+      $rc1 = $?;
+      if ($rc1) {
+        # Mail hadmass with error.
+        genlistMail($namespace,$runid,@list);
+        return "GLERR001"; # return GenListERRor for GENID.
+      }
+    }
+
+    $rubbish=pop @list;
+    $rubbish=pop @list;
+    $gentime=pop @list;
+    @gentime = split ' ', $gentime;
+    $rubbish=pop @list;
+
+    # chomp array to get all elements in single line.
+    chomp @list;
+
+    open(GENTMP,">$gentmp")||warn "getGenidList: Problem"
+    ." opening $gentmp $!\n";
+
+    print GENTMP "Time in Seconds to run genlist was:-"
+    ." $gentime[1]\n";
+    chomp( $date=`date`);
+    print GENTMP "genlist $date @list\n";
+    close GENTMP;
+
+    # Only list genids with the same genid prefix.
+    @list = grep { /^$genidPref/ } @list;
+
+    return @list;
+
+}
+
+# getNextId
+#   Return the generation ID to be used in the current run. The ID will
+#   have the prefix provided followed by a number. The length of the ID
+#   will be as requested.
+# Comments
+#   Generation IDs are formatted as letters followed by numbers. Error
+#   will be returned if the prefix contains numbers, if the prefix is
+#   equal to or longer than the total length required or if the numbers
+#   run out (eg. you cannot go from "prefix99" to "prefix100" because
+#   the latter is too long).
+# Arguments
+#  1: Run ID of the job
+#  2: String prefix of the generation ID to return - letters only
+#  3: 1 to get a new ID or 0 to return latest ID (the one
+#     with highest number)
+#  4: Length of new ID
+# Result
+#  Prints value of new ID and returns 0. Or prints an error and returns
+#  a non-zero code
+
+sub getNextId {
+    my ($runid,$genidPref,$nextGen,$genidLen,$namespace,$gentmp) = @_;
+    my $nextNum;
+
+    my @idList = (); # For the first time new experiment is run.
+    # Get a list of existing generation IDs for this job
+    @idList = getGenidList($runid,$genidPref,$namespace,$nextGen,
+              $gentmp);
+
+    if ( scalar(@idList) ){
+      if ($idList[0] eq "GLERR001") { print "GLERR001"; return }
+    }
+
+    $genidPref =~ /^[a-zA-Z_]+$/ || die
+    "Generation ID prefix $genidPref should contain only letters or _";
+
+    my $prefLen = length($genidPref);
+    if ($prefLen >= $genidLen) {
+        # No room for numerical suffix
+        die "Generation ID prefix $genidPref is too long";
+    }
+
+    # Compute amount of space to format for number
+    my $format = $genidLen - $prefLen;
+
+    my $lastNum = "";
+    # Loop through list searching for IDs with the same length, the same
+    # prefix and the same format. Obtain the numerical suffix of each
+    # one and save the highest number
+    foreach $id (@idList) {
+        # Ignore existing IDs of different length and those that
+        # have a different prefix or different format
+        if (length($id) == $genidLen && $id =~ /^$genidPref([0-9]*)$/) {
+            my $number = $1;
+            if ($lastNum eq "") {
+                $lastNum = $number;
+            } elsif ($lastNum < $number) {
+                $lastNum = $number;
+            }
+        }
+    }
+    # Add $nextGen to last number (ie set current or next value
+    # depending on requirements) or set to 1
+    if ($lastNum eq "") {
+        $nextNum = 1;
+    } else {
+        $nextNum = $lastNum + $nextGen;
+    };
+
+    # Format to required length and pad number with 0
+    my $newGenid = sprintf("%s%$format.$format\d",$genidPref,$nextNum);
+
+    # Check we've not reached maximum
+    # (eg. gone from genid999 to genid1000);
+    $newGenid =~ /^($genidPref)10+$/ && die
+        "Run out of numbers for prefix $genidPref";
+
+    # Echo result
+    print $newGenid;
+}
+
+getNextId($runid,$genidPref,$nextGen,$genidLen,$namespace,$gentmp);
+
+*B GCP1U304.186
+
+#----------------------------------------------------------------------
+# Step 2a:Call qsmass to archive datasets to MASS if USE_MASS true.
+#----------------------------------------------------------------------
+
+if [[ $USE_MASS = true && $ARCHTAPE = true ]]
+then
+
+  if [[ $PERCENT = %%% ]] && [[ $CURRENT_RQST_ACTION = "ARCHIVE" ]]
+  then
+    if [[ -s $CURRENT_RQST_NAME ]]
+    then
+      timstart=$SECONDS
+      qsmass $CURRENT_RQST_NAME $LOGNAME $HOME $VN $TYPE $GENID \
+      $NAMESPACE
+      CCMASS=$?
+      timstop=$SECONDS
+      let tim=$timstop-$timstart
+      if test $CCMASS -eq 0
+      then
+        echo "qsmass: Successfully archived $CURRENT_RQST_NAME in \c"
+        echo "$tim seconds."
+      elif test $CCMASS -eq 50
+      then
+        echo "qsmass: $CURRENT_RQST_NAME is zero bytes.\c"
+        echo "The run will continue as this is not a failure."
+      elif test $CCMASS -eq 1
+      then
+        if [[ $MASSFAIL = "STOP" ]]
+        then
+          echo "qsmass: Failed to archive \c" > $MAILMSG
+          echo "$CURRENT_RQST_NAME in $tim seconds." >> $MAILMSG
+          echo "Please resubmit your run if it has not \c" >> $MAILMSG
+          echo "already been restarted by the operators."  >> $MAILMSG
+          cat $MAILMSG
+          echo "Please see the QSSERVER section of \c">>$MAILMSG
+          echo "the latest output for this run on \c">>$MAILMSG
+          echo "`hostname` for details of the MASS error.">>$MAILMSG
+          . archfail $MAILMSG
+          exit 1
+        else
+          echo "qsmass: Failed to archive $CURRENT_RQST_NAME in \c"
+          echo "$tim seconds."
+          echo "No action required as CRUM have been informed.\n"
+        fi
+      elif test $CCMASS -eq 2
+      then
+        if [[ $MASSFAIL = "STOP" ]]
+        then
+          echo "qsmass: Successfully archived \c" > $MAILMSG
+          echo "$CURRENT_RQST_NAME in $tim seconds \c" >> $MAILMSG
+          echo "but failed to write to masscamelot file." >> $MAILMSG
+          cat $MAILMSG
+          echo "Please see the QSSERVER section of \c">>$MAILMSG
+          echo "the latest output for this run on \c">>$MAILMSG
+          echo "`hostname` for details of the MASS error.">>$MAILMSG
+          echo "Please resubmit your run if it has not \c" >> $MAILMSG
+          echo "already been restarted by the operators."  >> $MAILMSG
+          . archfail $MAILMSG
+          exit 1
+        else
+          echo "qsmass: Successfully archived $CURRENT_RQST_NAME in \c"
+          echo "$tim seconds  but failed to write to masscamelot file."
+          if [[ $MAIL = "M" ]]
+          then
+            echo "Problem with experiment $RUNID." > $MAILMSG
+            echo "Problem creating \c" >> $MAILMSG
+            echo "/u/m20/cprod/t20xx/mass_camelot file" >> $MAILMSG
+            echo "Please inform your local user support.">> $MAILMSG
+            echo "Please see the QSSERVER section of \c">>$MAILMSG
+            echo "the latest output for this run on \c">>$MAILMSG
+            echo "`hostname` for details of the MASS error.">>$MAILMSG
+            mailx -s "MASS CAMELOT PROBLEM" $MAIL_ID < $MAILMSG
+            rm $MAILMSG
+          fi
+        fi
+      fi
+    fi
+  fi
+fi
+
+*/----------
+*/ New code for CRACER turn off:
+*/ delete camelot code as DB3 database not used now
+*/
+*/ scripts affected :-
+*/ qsserver
+*/ copy2dest
+*/ further down, camjobinfo
+
+*/ delete the echoes of the MAX BYTE SIZE/NO OF FILES
+*D GLW1U401.914,GLW1U401.915
+# was MAXFILES/BYTES echo commands
+:
+*/ camelot db3 database code now disabled
+*D GCP1U304.328,GJG3U401.26
+
+*D GCP1U400.172
+# deletion of "send remaining TF's echo
+
+*D GCP1U400.207,GCP1U400.218
+# deletion of "last file to be transferred" echoes
+
+*DECLARE copy2dest
+*D GIE2U405.82,GLW1U401.405
+  if [[ $F_END_TF_COPY = on ]]
+  then
+      # Dont putibm Trigger Files at all.
+      # CRACER disabled for Full and Partial archiving.
+      echo "Trigger File putibm disabled."
+*D GLW1U401.410
+    if [[ $F_END_TF_COPY = off && $ARCHTAPE = true ]]
+    then
+      echo "Dataset full CRACER archiving disabled."
+    else
+    # only Partial Archiving allowed bit
+      putibm $MODEL_FILE $DEST_DATA df=$DF $TEXT
+    fi
+*D GLW1U401.421
+# Successful message only now for partial archive ie :-
+    if [[ $F_END_TF_COPY = on ]]
+    then
+    echo "Trigger File disabled"
+    elif [[ $ARCHTAPE = false ]]
+    then
+    echo "File $MODEL_FILE successfully transferred to file $DEST_DATA"
+    fi
+*D GLW1U401.433,GLW1U401.435
+echo "CRACERCHECK code / TF cat turned off but the rm of TF remains"
+
+*D GLW1U401.516,GLW1U401.518
+      MAILMSG="$TEMP/$RUNID.mailmsg.$$"
+      echo "Unable to copy dataset $MODEL_FILE to front-end." >$MAILMSG
+      echo "This file will now be written to \c" >>$MAILMSG
+      echo "$DATAM/$RUNID.failure." >>$MAILMSG
+      echo "Please resubmit your run if it has not \c" >> $MAILMSG
+      echo "already been restarted by the operators."  >> $MAILMSG
+      cat $MAILMSG
+      echo "Please see the QSSERVER section of \c">>$MAILMSG
+      echo "the latest output for this run on \c">>$MAILMSG
+      echo "`hostname` for details of the archive error.">>$MAILMSG
+
+*D GLW1U401.530
+    . archfail $MAILMSG
+*/ End of new code for CRACER turn off
+*/----------
+
+
+*DECLARE archfail
+*I archfail.92
+
+#L----------------------------------------------------------------------
+#L Step 5: Mail user with Fatal archive message if MAIL set to M(mail)
+#L----------------------------------------------------------------------
+
+if [[ $MAIL = "M" ]]
+then
+  if [ $# -eq 1 ]
+  then
+    MAILMSG=$1
+    mailx -s "ARCHIVE ERROR" $MAIL_ID < $MAILMSG
+    rm $MAILMSG
+  fi
+fi
+
+*DECLARE camjobinfo
+*B camjobinfo.43
+
+# Set NAMESPACE for USE_MASS code.
+NAMESPACE=${NAMESPACE:-CRUMOP}
+
+*/----------
+*/ New code for CRACER turn off:
+*/ Turn off the old CRACER db3 code but leave the now=date line
+
+*D camjobinfo.44,camjobinfo.51
+
+*/End of new code for CRACER turn off
+*/----------
+
+*B camjobinfo.53
+
+if [[ $USE_MASS = true ]] ; then
+  # jiavalon code.
+  outfile=~t20xx/jiavalon_${now}_$RUNID
+  echo "camjobinfo: create jiavalon file \""`basename $outfile`"\"."
+  jifile=$RUNID.ji
+  echo $RUNID $NAMESPACE $EMAIL_CAMELOT um$VN >$jifile
+  echo "$JOB_LINE" >>$jifile
+  sed 's/\^/|/g;s/ *$//' $PPXREFU.PRESM_* | \
+  grep -v "RECORDS in this file" >>$jifile
+  mv $jifile $outfile
+fi
+
+*DECLARE autopp_tidyup
+*/----------
+*/ New code for CRACER turn off:
+*/ does the following :
+*/ surrounded 2a code with partial only on switch.
+*/ deleted 2a trig file code.
+*/ removed completely step 2b ie no TF process at all
+*B GLW1U401.149
+if [[ $F_END_TF_COPY = off && $ARCHTAPE = false ]]
+then
+*D GLW1U401.164,GLW1U401.270
+then
+echo "Dataset on IBM so ok but TF code now removed."
+*B GLW1U401.275
+fi # TF_COPY off and ARCHTAPE false.
+*D autopp_tidyup.80,GLW1U401.311
+echo "All of Step 2b TF transfer code now removed."
+*/End of new code for CRACER turn off
+
+*/----------
+
+*DECLARE hdstransfer
+*/----------
+*/ New code for CRACER turn off:
+*/ surround the delibm code with ARCHTAPE=false "partial arch" logical
+*B hdstransfer.125
+if [[ $ARCHTAPE = false ]]
+then
+*B hdstransfer.126
+fi
+
+*DECLARE qscasedisp
+*/----------
+*/ New code for CRACER turn off:
+*D GIE2U405.56,GCP2U304.100
+# Removal of TF creation with first line blank code.
+*B GIE2U405.57
+if [[ $F_END_TF_COPY = off && $ARCHTAPE = false ]]
+then
+echo "qscasedisp: Partial archiving dataset code"
+*B GLW1U401.660
+fi
+*/----------
+
+*DECK qsmass
+#!/usr/lbin/perl -w
+# *****************************COPYRIGHT******************************
+# (c) CROWN COPYRIGHT 2000, METEOROLOGICAL OFFICE, All Rights Reserved.
+# Please refer to file $UMDIR/vn$VN/copyright.txt" for further details
+# ********************************************************************
+#
+#  Script:  qsmass
+
+#  Purpose: Archives both PP and sequential type datasets to MASS and
+#           by calling ArchivetoMass. Also sends metadata info for PP
+#           datasets to mass camelot directory by calling masscamelot.
+#
+#  Current Owner: W Roseblade
+#  Reviewer     : SD Mullerworth  Date of review: ?
+#
+#  Tested under OS version : 2.0.5.37
+#  UM version no:      Date of test:
+#
+#  History:
+#  Model
+#  Version  Date         Modification history:
+#    5.2    26/06/01     Original version. W Roseblade
+#
+#  Programming standard: UMDP 3, version 7.2
+#
+#  External documentation: none
+#
+#  Interface and arguments:-
+#   qsmass <CURRENT_RQST_NAME> <LOGNAME> <HOME> <VN>
+#          <TYPE> <GENID> <NAMESPACE>
+#
+#  CURRENT_RQST_NAME   - dataset ie abrtqa.daw9ch0
+#  LOGNAME             - users t20 ID.
+#  HOME                - Users HOME directory
+#  VN                  - Experiment version ie 4.5.
+#  TYPE                - either NRUN or CRUN
+#  GENID               - experiment GENeration ID (format is ABCDE001)
+#  NAMESPACE           -  MASS Namespace ie CRTEST1
+#
+#  -------------------------------------------------------------------
+#
+#  Called by: qsserver
+#  Calls: none
+#
+#  Imports:
+#  CURRENT_RQST_NAME   - dataset ie abrtqa.daw9ch0
+#  LOGNAME             - users t20 ID.
+#  HOME                - Users HOME directory
+#  VN                  - Experiment version ie 4.5.
+#  TYPE                - either NRUN or CRUN
+#  GENID               - experiment GENeration ID (format is ABCDE001)
+#
+#  Exports: none
+#
+#  Local variables:
+#  massuser            - MASS user directory ie /u/mass/t20ie
+#  moppstge            - moppstge directory ie /u/mass/t20ie/moppstge
+#  namespace           - high level qualifier for database ie CRUM
+#  stream              - stream part of dataset, ie for abqwda.daw9ch0
+#                        it would be ada.
+#  runid               - runid part of dataset, ie for abqwda.daw9ch0
+#                        it would be abqwd.
+#  userlabel           - The name to give the archived dataset on MASS
+#  mouseprv            - users mouseprv file ie $HOME/.MOUSEPrv.rc
+#  @contents           - array containing contents of .MOUSEPrv.rc
+#  acctuserid          - MASS account userid ie T20IE
+#  rc                  - Error return code from ArchivetoMASS
+#  found               - found flag (true/false)
+
+#  stream              - dataset stream ie ada
+#  userlabel           - dataset datestamp ie w9ch0
+#  datatype            - UMPP for non-sequential type data
+#                        seq  for sequential type data
+#  userid              - User ID ie t20ie
+#  out                 - array containing MASS archive command run
+#                        along with any resulting output/errors
+#                        from MASS.
+#  rc1                 - Error return code
+#  rc2                 - Error return code
+#  cmd                 - MASS archive command.
+#  mdtemp              - MASS Metadata temp file.
+#  date                - Current data
+#  host                - hostname of machine ie sn6702 for T3EA.
+#  formatversion       - Hardwired to MD1.
+#  size                - size in bytes of dataset.
+#  hadid               - HP userid ie HADRO
+#  t20xxdir            - t20xx directory ie /u/m20/cprod/t20xx
+#  lowerrunid          - lower case runid ie
+#  timestamp           - timestamp in format 20010622125519
+#  output              - filename in t20xx directory
+#                        mass_acoqb_20010607113417_1
+#  error               - true/false error flag
+
+#
+# End of header -------------------------------------------------------
+
+# Set up directories,etc.
+
+use strict;
+use File::Basename;
+
+# Assign command line arguments to variables.
+
+ my ( $massuser, $moppstge, $mologuser, $mologs,$namespace, $stream,
+$runid, $userlabel, $mouseprv, @contents, $acctuserid,
+$rc, $found );
+
+my ($CURRENT_RQST_NAME,$USERID,$HOME,$VN,$TYPE,$GENID,
+$NAMESPACE)=@ARGV;
+
+# Extract acctuserid from users .MOUSEPrv.rc file for subroutine
+# ArchivetoMASS and fail if not found.
+
+$found="";
+$mouseprv="$HOME/.MOUSEPrv.rc";
+open(MOUSEPRV,"$mouseprv")||warn
+"qsmass: Problem with .MOUSEPrv.rc file.\n";
+chomp(@contents = <MOUSEPRV>);
+foreach (@contents){
+    if (/^ACCTUSERID *= *(T20..)/i){
+        ($acctuserid=$1) =~ tr/a-z/A-Z/;
+        $found="true";
+    }
+}
+
+unless ( $found ) {
+ print "qsmass: Failed to extract ACCTUSERID from .MOUSEPrv.rv file.\n".
+ "Please check that .MOUSEPrv.rv file has correct contents.\n";
+    $?=1;
+    exit $?;
+}
+close (MOUSEPRV);
+
+# Create moppstge directory if it does not exist.
+
+$massuser="/u/mass/$USERID";
+$moppstge = "$massuser/moppstge";
+mkdir("$massuser",0777) unless -d $massuser;
+chmod(0777,"$massuser");
+mkdir("$moppstge",0777) unless -d $moppstge;
+chmod(0777,"$moppstge")||warn
+"qsmass: Problem with moppstge directory.\n";
+
+# Create mologs directory if it does not exist.
+
+$mologs = "$massuser/mologs";
+mkdir("$mologs",0777) unless -d $mologs;
+chmod(0777,"$mologs")||warn
+"qsmass: Problem with mologs directory.\n";
+
+# Set up stream,runid and userlabel arguments for calling
+# ArchivetoMASS.
+
+( $stream=$CURRENT_RQST_NAME ) =~ s/.{5}(.).(.{2}).{3,5}/$1$2/;
+$stream =~ tr/a-z/A-Z/;
+( $runid=$CURRENT_RQST_NAME ) =~ s/(.{5}).{7,9}/$1/;
+$runid =~ tr/a-z/A-Z/;
+$userlabel=$CURRENT_RQST_NAME;
+
+my $mdtemp="$ENV{TEMP}/$runid.$CURRENT_RQST_NAME";
+
+if ( $CURRENT_RQST_NAME =~ /^.{7}p.{4,6}/ ) {
+    $rc = ArchivetoMASS
+    ("$CURRENT_RQST_NAME",$acctuserid,$stream,$userlabel,
+    "UMPP",$USERID,$runid,$GENID,$NAMESPACE,$mdtemp,$mologs);
+    if ($rc ) {
+        $?=$rc;
+        exit $?;
+    }
+        chomp ( my $date = `date` );
+
+# add new test to only call masscamelot only if the metadata file
+# exists and is non-zero in length
+if ((-e $mdtemp) and (! -z $mdtemp)){
+        $rc = masscamelot($CURRENT_RQST_NAME, $NAMESPACE, $runid,
+        $stream, $userlabel, $GENID, $acctuserid, $VN, $TYPE, $mdtemp);
+        if ($rc) {
+          exit $rc;
+        }
+        else {
+          print "qsmass: $date $CURRENT_RQST_NAME MASSCAMELOT.\n";
+          exit $rc;
+        }
+}else{
+print "qsmass: $date Empty metadata file for $CURRENT_RQST_NAME,";
+print " MASSCAMELOT not called.\n";
+} # end of new test
+
+}
+else {
+    $rc = ArchivetoMASS
+    ("$CURRENT_RQST_NAME",$acctuserid,$stream,$userlabel,
+    "seq",$USERID,$runid,$GENID,$NAMESPACE,$mologs);
+    if ($rc) {
+        $?=$rc;
+        exit $?;
+    }
+}
+
+
+# ArchivetoMass
+#   Archives selected dataset to MASS archiving system and also
+#   sends metadata info to a temp file for inclusion into the
+#   MASS camelot database.
+#
+# Arguments
+# CURRENT_RQST_NAME - The dataset name ie acqwda.daw9ch0
+# acctuserid        - Users T20 id.
+# stream            - The dataset stream ie ada
+# userlabel         - The name to give the archived dataset on MASS
+# datatype          - UMPP for pp type files, seq for sequential type
+#                     files ie dumps,boundary files.
+# userid            - Users t20 id.
+# runid             - experiments name ie abqwd
+# GENID             - New Generation ID ie ABCDE001
+# mdtemp            - Temp file for storing metadata.
+# mologs
+
+sub ArchivetoMASS {
+
+    my $CURRENT_RQST_NAME = shift;
+    my $acctuserid = shift;
+    my $stream = shift;
+    my $userlabel = shift;
+    my $datatype = shift;
+    my $userid = shift;
+    my $runid = shift;
+    my $GENID = shift;
+    my $namespace = shift;
+
+if ($datatype eq "UMPP") {
+    my $mdtemp = shift;
+}
+    my $mologs = shift;
+    my ($out, $rc1, $rc2, $cmd, @out, $errmess);
+
+chomp ( my $date = `date +%Y%m%d.%H%M%S` );
+
+my $logfile="$mologs/$acctuserid.$date";
+
+$cmd  = "echo y | ~t00ma/trapper/parsertrap P $CURRENT_RQST_NAME ";
+
+    if ($datatype eq "UMPP") {
+      $cmd .= "-A $mdtemp ";
+    }
+
+    $cmd .= "-H $userlabel -r $datatype -U $acctuserid ";
+    $cmd .= "-L $namespace -s $stream -z $runid -G $GENID ";
+    $cmd .= "-l $logfile ";
+#    $cmd .= "-u $acctuserid ";  commented out for time being mw.
+    $cmd .= "-trap:mail=hadmass\@hc0800 ";
+    $cmd .= "-trap:stge=/u/mass/$userid ";
+    $cmd .= "-N0 ";
+
+    if ($datatype eq "UMPP") {
+    # remove any previous mdtemp file from outage.
+    unlink $mdtemp if -e $mdtemp;
+    }
+
+    print "Mass command is:\n";
+    print "$cmd\n";
+
+    @out = `$cmd 2>&1`;
+    $rc1 = $?;
+    if ($rc1) {
+       $errmess = "MASS command returned an error code, 58";
+       if ( grep { /$errmess/ } @out ){
+         # Zero bytes dataset found but set rc1 for run to continue.
+         $rc1=50;
+       } else {
+          # Real error !
+          print @out;
+          $rc2=$rc1 >>8;
+          $rc1=$rc2;
+       }
+    }
+    return $rc1;
+}
+
+# masscamelot
+#   Takes metadata info from temp file and stores in camelot
+#   t20xx directory in file typically of name format
+#   mass_acoqb_20010607113417_1 after a single line of
+#   general run info.
+#
+# Arguments
+#  CURRENT_RQST_NAME - The dataset name ie acqwda.daw9ch0
+#  namespace         - high level qualifier for database ie CRUM
+#  runid             - experiments name ie abqwd
+#  stream            - The dataset stream ie ada
+#  userlabel         - The name to give the archived dataset on MASS
+#  GENID             - New Generation ID ie ABCDE001
+#  acctuserid        - MASS account userid ie T20IE
+#  VN                - Experiment version ie 4.5.
+#  TYPE              - either NRUN or CRUN
+#  mdtemp            - MASS Metadata temp file.
+
+sub masscamelot {
+
+  # First read in the input arguments.
+  my ($CURRENT_RQST_NAME, $namespace, $runid, $stream,
+  $userlabel, $GENID, $acctuserid, $VN, $TYPE, $mdtemp) = @_;
+
+  # Set host variable to machine we're running on, calculate
+  # dataset file size.
+  chomp(my $host = `hostname`);
+  my $formatversion="MD1";
+  my $size = -s $CURRENT_RQST_NAME;
+  # convert the t20 userid to had format.
+  ( my $hadid=$acctuserid ) =~ s/(.{3})(.{2})/HAD$2/;
+
+  # Calculate timestamp and create output filename.
+  my $t20xxdir="/u/m20/cprod/t20xx";
+  ( my $lowerrunid=$runid ) =~ tr/A-Z/a-z/;
+  chomp(my $timestamp = `date +%Y%m%d%H%M%S`);
+  my $output="$t20xxdir/mass\_$userlabel\_$timestamp\_1";
+
+  # Now write masscamelot data into output file.
+  my $error="false";
+  open(OUTPUT,"+>$output") or $error="true";
+  return 2 if ( $error eq "true" );
+  print OUTPUT "%%ID $namespace $runid $stream $userlabel ".
+  "$GENID $hadid $VN $formatversion $size $host $TYPE\n";
+  open (INPUT,"$mdtemp") or $error="true";
+  return 2 if ( $error eq "true" );
+
+  while (<INPUT>){
+  print OUTPUT $_;
+  }
+  close INPUT;
+  unlink ($mdtemp);
+  close OUTPUT;
+  return 0;
+}

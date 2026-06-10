@@ -1,0 +1,13 @@
+*ID temp_remin
+*DECLARE BIOLOGY
+*I BIOLOGY.129
+      real ea,r,const_1,const_2,const_3
+*I BIOLOGY.202
+      ea=42500.0
+      r=8.3145
+      const_1=ea/r
+      const_2=327000.0
+      const_3=0.0
+*D OJP0F404.139,143
+*I ORH1F305.4264
+        remin_rate=const_3 + const_2*exp(-const_1/(tb(I,K,1)+273.15))

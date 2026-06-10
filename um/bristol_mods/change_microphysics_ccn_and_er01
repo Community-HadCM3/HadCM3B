@@ -1,0 +1,7 @@
+*DECLARE C_MICRO
+*D C_MICRO.27,28
+      PARAMETER ( NTOT_LAND = 0.5E08,
+     &            NTOT_SEA = 0.5E08,
+*D C_MICRO.31,32
+     &            DCONRE_LAND =17.0E-06,
+     &            DCONRE_SEA = 17.0E-06 )

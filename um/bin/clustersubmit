@@ -1,0 +1,1003 @@
+#!/bin/bash
+#
+# clustersubmit
+#
+if [ -d ~swsvalde ] ; then
+   . ~swsvalde/bin/add_paths
+elif [ -d ~ggpjv/swsvalde ] ; then
+   . ~ggpjv/swsvalde/bin/add_paths
+fi
+#
+#set -x
+#
+if [ "$machine4" = "bc4l" ] ; then
+   . ${swsvalde_root}/bin/bc4_paths
+elif [ "$machine4" = "bp14" ] ; then
+   . ${swsvalde_root}/bin/bp14_paths
+fi
+export PATH LD_LIBRARY_PATH
+#
+# Developed by Gregory J. L. Tourte <g.j.l.tourte@bristol.ac.uk>
+# Copyright (c) 2007 School of Geographical Sciences - The University of Bristol
+# Licensed under the terms of the GNU General Public License version 2.
+# All rights reserved.
+#
+# The Program is a merge/rewrite of several script to submit UM jobs to clusters
+# available from the School of Geographical Sciences at the University of Bristol
+# History of the scripts include
+# my{quest,ormen}submit written by Paul Valdes
+# umsubmit_<hostname>
+# **      S.D.Mullerworth 23.01.96
+# **      J.W.Cole        01.07.96  Modified for non met. office machines
+# **                                Check return status for remote commands
+# **      J.W.Cole        25.03.98  Modified for use on machines which don't
+# **                                allow remote commands
+# **      J.W.Cole        01.04.03  Modified to use sftp/scp
+#
+# This is a complete rewrite of the scripts mentioned above, where only the functionality
+# was partly reproduced. So although the previous pieces of code were not explicitly
+# licenced, there should not be any licensing issue with script being licensed under the
+# GPL v2.
+
+# 2007-07-31 - created
+# 2007-09-27 - Added loading of user host configuration files
+# 2007-10-01 - Version 1.0-rc1 Released
+#              added submission script execution
+#              code cleanup
+# 2007-10-03 - Version 1.0-rc2
+#              fixed syntax in remote bash execution preventing the script from working in ksh
+# 2007-10-04 - Version 1.0-rc3
+#              fix test logic in set_run_params()
+#              added some substitutions to correct former setups in set_run_params()
+# 2007-10-05 - Version 1.0-rc4
+#              fixed syntax error in continuation test in set_run_params()
+#              fixed typos in paths definition for quest-hpc
+#              some code cleanup
+# 2007-10-08 - Added code to modify the SUBMIT script to use the queue name specified by cl or as default
+#              this will require modification to qsub to have any effects. - untested yet
+# 2007-10-22 - Modified metprofile path
+#              Added modifcation to SUBMIT on puma to call setvar from $HOME is $UNDIR is not defined
+#              Changed swsvalde location replacement to one-liner
+#              set default $um_bindir to ''
+# 2007-10-24 - Added -r flag to sed line for modifying old swsvalde home location.
+# 2007-10-25 - replaced hard wired home location with ${homeroot} in sed command for swsvalde location
+# 2007-11-09 - added insertion of met.profile call in SCRIPT if it does not exist.
+#              this is to take into account that puma does not add these line unlike the modified version
+#              of the umui running on eocene.
+# 2007-11-12 - added definition of hpcx default settings
+# 2007-11-14 - Version update to 1.0
+# 2007-12-06 - Version 1.0.1 - Feature Enhancements
+#              Added -w flag to set walltime for the job. the script checks the syntax 
+#              but not whether the walltime is permitted on the queue.
+#              This change requires modification of the qsub-um script.
+# 2009-03-06 - Added Setting for bigblue
+# 2009-03-09 - finished bigblue config
+# 2009-06-30 - fixed address for both bluecrystal phase1 and phase2 (p1 does not have .acrc. 
+#              it but p2 can have it or not.
+# 2009-07-14 - Added possibility to make a copy of umui_jobs on remote machine so that automatic 
+#              resubmission is possible. PJV
+# 2009-07-14 - Also added default wall time limits for some of the common queues.PJV
+# 2009-12-28 - Also added ability to automatically submit from local machines.   PJV
+# 2010-03-18 - Added ability to submit main run after compile run without remaking
+#              the umui job (-a y)                                               PJV
+# 2011-05-15 - Implemented config folder for bigblue to set hostname and default queue	GJLT
+# 2011-05-24 - Can also explicitly set bigblue1 etc.                             PJV
+# 2011-07-20 - Added ability to automatically save data on local node (-l n)     PJV
+# 2014-01-24 - Added ability to reconfigure FAMOUS without changing umui (-m y)
+# 2014-01-29 - Added ability to change number of core (-p 4x2)
+# 2018-01-12 - fixed bc4 hostname to generic bc4login.acrc.bris.ac.uk since it has been fixed by ACRC
+#			   and netcomms			GJLT
+# 2018-01-30 - had to add back in one aspcect of fix for bc4 because revised version was not reliable PJV
+#
+# 2024-10-38 - Added ability to change memory usage
+#
+# 2026-04-02 - Tidy up of script to improve usage on new machines (archer and bc5)
+#
+
+version="v1.0.1" 
+
+usage="Usage: $0 [-r remote host] [-q queuename] [-w walltime] [-u username] [-a y|N] [-c y|N] [-s y|N] -[-a y|N] [-l y|N] [-m y|N] [-p mxn] [-d] [-v] [-V] [-h] experimentname "
+
+PWD=$(pwd)
+
+function die {
+	[ "$1" ] && echo -e "ERROR: $1" > /dev/stderr
+	[ "$2" == "usage" ] && echo ${usage}
+	exit 1
+}
+
+function warn {
+	[ "${VERBOSE}" -o "${DEBUG}" ] && echo -e "WARNING: $1"
+}
+
+function info {
+	[ "${VERBOSE}" -o "${DEBUG}" ] && echo -e "$1"
+}
+
+function debug {
+	[ "${DEBUG}" ] && echo -e "DEBUG: $1"
+}
+
+function set_host_defaults {
+	# function to load host specific settings
+	# these settings should probably be transfered to host configuration files
+	# in a specific location so that the source of this script does not have to
+	# be modified to add hosts.
+	# For development purposes, the following layout is easier.
+        # the variables are:
+        #
+	# * hostname: fully qualified host name
+	# * defqueue: default queue name. this information is required
+	#             in case the user does not specify one
+	# * homeroot: only if it is not located in /home
+	# * datam: full path of the datam directory on the remote host filesystem
+	# * metprofile: path of the met.profiles on the remote host filesystem
+	# it will first look in the .um directory of the user and load the user's
+	# configuration file and use these values as default. the hostname cannot be 
+	# changed by user configuration.
+
+	debug "Function ${FUNCNAME}() now executing..."
+
+	case "$1" in 
+		"bp1" | "bp14" )
+	   		[ -f ~/.um/bp1.conf ] && source ~/.um/bp1.conf
+			if [ "$1" = "bp14" ] ; then
+  			   hostname=${hostname:-'bp1-login04.acrc.bris.ac.uk'}
+                        else
+  			   hostname=${hostname:-'bp1-login01.acrc.bris.ac.uk'}
+			fi
+			shortname=${shortname:-'bp1'}
+			defqueue=${defqueue:-'long'}
+			homeroot='/bp1/geog-tropical/users'
+			home='/user/home'
+			datam=''
+			metprofile='/bp1/geog-tropical/users/swsvalde/etc'
+			um_bindir='/bp1/geog-tropical/um/bin/'
+			qsub_bin="qsub-um"
+			ksh_location='/bin/ksh'
+			queue_names=("compute" "djl" "dmm" "short" "test" "cpu_test")
+                        queue_times=("14-00:00:00" "14-00:00:00" "14-00:00:00" "72:00:00" "1:00:00" "1:00:00")
+                        check_cores="24"
+			max_memory="175"
+			queue_system="slurm"
+			local_submission="y"
+                        account_code="y"
+			at_compile="y"
+			;;
+		"arch2" | "archer2" )
+	   		[ -f ~/.um/arch2.conf ] && source ~/.um/arch2.conf
+			if [ "$1" = "arch2" ] ; then
+  			   hostname=${hostname:-'ln02'}
+                        else
+  			   hostname=${hostname:-'ln02'}
+			fi
+			shortname=${shortname:-'arch2'}
+			defqueue=${defqueue:-'standard'}
+			homeroot='/home/n02/n02'
+			home='/home/n02/n02'
+			datam=''
+			metprofile='/home/n02/n02/swsvalde/etc'
+			um_bindir='/home/n02/n02/swsvalde/UM_HOME/um/bin/'
+			qsub_bin="qsub-um"
+			ksh_location='/bin/ksh'
+			queue_names=("standard" "highmem" "largescale" "short")
+                        queue_times=("24:00:00" "24:00:00" "12:00:00" "00:20:00")
+                        check_cores="n"
+			max_memory="256"
+			queue_system="slurm"
+			local_submission="y"
+                        account_code="y"
+			at_compile="n"
+			;;
+                "bc5" )
+                        [ -f ~/.um/bc5.conf ] && source ~/.um/bc5.conf
+                        hostname=${hostname:-'bc5-login01.internal.dl.bris.ac.uk'}
+                        shortname=${shortname:-'bc5'}
+                        defqueue=${defqueue:-'general'}
+                        homeroot='/home/b56i/ggpjv.b56i'
+                        home='/home/b55a'
+                        datam=''
+                        metprofile=''
+                        um_bindir='/home/b56i/ggpjv.b56i/UM_HOME/um/bin/'
+                        qsub_bin='qsub-um'
+			ksh_location='/home/b56i/ggpjv.b56i/UM_HOME/um/bin/ksh'
+			queue_names=("standard" "highmem")
+                        queue_times=("24:00:00" "24:00:00")
+                        check_cores="32"
+			max_memory="89"
+			queue_system="slurm"
+			local_submission="y"
+                        account_code="n"
+			at_compile="n"
+			;;
+                "is3" )
+                        [ -f ~/.um/is3.conf ] && source ~/.um/is3.conf
+                        hostname=${hostname:-'login01'}
+                        shortname=${shortname:-'is3'}
+                        defqueue=${defqueue:-'grace'}
+                        homeroot='/home/b36aj/ggpjv.b36aj'
+                        home='/home/b36aj'
+                        datam=''
+                        metprofile=''
+                        um_bindir='/home/b36aj/ggpjv.b36aj/UM_HOME/um/bin/'
+                        qsub_bin='qsub-um'
+			ksh_location='/home/b36aj/ggpjv.b36aj/UM_HOME/um/bin/ksh'
+                        queue_names=("grace")
+                        queue_times=("1-00:00:00")
+                        check_cores="144"
+			max_memory="89"
+			queue_system="slurm"
+			local_submission="y"
+                        account_code="n"
+			at_compile="n"
+			;;
+		* ) die "Unknown host."
+	esac
+
+	return 0
+
+}
+
+function upload_files {
+    #
+    #   This function does two things.
+    #   (1) It will copy the umui_jobs to the remote machine
+    #   (2) It will create the umui_runs folder
+    #
+	debug "Function ${FUNCNAME}() now executing..."
+
+	SSHOPTIONS="-x -oPreferredAuthentications=publickey"
+   	SCPOPTIONS="-B -p -r -q -oPreferredAuthentications=publickey"
+	[ -n "${username}" ] && hostconnectstring="${username}@${hostname}" || hostconnectstring="${hostname}"
+	local exp_id=$1
+
+# Obtain unique id by using date and time
+#	local submitid=$(date +%j%H%M%S)
+
+# Directory on this machine which holds files
+	local processed_dir="${HOME}/umui_jobs/${exp_id}"
+	local processed_dir_shortpath="umui_jobs/${exp_id}"
+
+# Directory on host to which files will be copied
+	local rundir="umui_runs/${exp_id}-${submitid}"
+#
+# The COPY option rarely works any more but is present for historical purposes.
+#
+        if [ "${COPY}" ] ; then
+   	   debug "Creating $processed_dir_shortpath on remote host using ssh ${SSHOPTIONS} ${hostconnectstring} \"mkdir -p ${processed_dir_shortpath}\"  "
+	   \ssh ${SSHOPTIONS} ${hostconnectstring} "mkdir -p ${processed_dir_shortpath}" ||
+	       die "SSH connection failed for ${processed_dir_shortpath}. Please make sure you have private key pairs set up"
+
+	   cd ${processed_dir} || die "Cannot access directory ${processed_dir}"
+
+      	   debug "Copying files to remote host"
+	   \scp ${SCPOPTIONS} * ${hostconnectstring}:${processed_dir_shortpath}/ ||
+	       die "SCP connection failed. Please make sure you have private key pairs set up"	
+	else   
+   	   \cd ${processed_dir} || die "Cannot access directory ${processed_dir}"
+        fi  
+#
+#   If remote machine is the same as current machine, then can just copy files
+#   Otherwise use ssh/scp. This option is determined depending on machine	
+#	
+        if [ "$local_submission" = "y" ] ; then
+   	   debug "Creating $rundir on remote host using cp and then copying files"
+	   \mkdir -p ${HOME}/${rundir}
+	   \cp -rp * ${HOME}/${rundir}
+	   cd ${HOME}/${rundir};
+	   for file in *-${expt}-${submitid} ; do
+	      mv ${file} ${file%*-${expt}-${submitid}}
+	   done
+#
+#   the following files are the modified files (based on the clustersubmit options)
+#   We dont need them any more
+#
+	   \rm -f *-${expt}-*
+#
+#   Also delete the files in original folder too since they accumulate
+#
+	   cd ${processed_dir} || die "Cannot access directory ${processed_dir}"
+	   \rm -f *-${expt}-*
+        else
+        
+   	   debug "Creating $rundir on remote host using ssh ${SSHOPTIONS} ${hostconnectstring} \"mkdir -p ${rundir}\"  "
+	   \ssh ${SSHOPTIONS} ${hostconnectstring} "mkdir -p ${rundir}" ||
+		die "SSH connection failed. Please make sure you have private key pairs set up"	
+	   debug "Copying files to remote host"
+	   \scp ${SCPOPTIONS} * ${hostconnectstring}:${rundir}/ ||
+		die "SCP connection failed. Please make sure you have private key pairs set up"	
+	   debug "Using submission specific scripts"
+	   \ssh ${SSHOPTIONS} ${hostconnectstring} "bash -c 'cd ${rundir}; \
+		for file in *-${expt}-${submitid}; \
+		do \
+			mv \${file} \${file%*-${expt}-${submitid}}; \
+		done; \
+		\rm -f *-${expt}-*' " ||
+			die "SSH connection failed. Please make sure you have private key pairs set up"	
+        fi
+	debug "reverting to ${PWD}"
+	cd - > /dev/null || die "Cannot change directory"
+  
+	return 0
+
+}
+
+function set_config_dir {
+
+	debug "Function ${FUNCNAME}() now executing..."
+
+	if [ ! -d ~/.um ]
+	then
+		[ -f ~/.um ] && mv ~/.um ~/.um-old
+	fi
+
+}
+
+function set_run_params {
+    #
+    #   This sets the values in the umui_jobs file, given the options in clustersubmit
+    #   The relevant files are copied to a temporary name, $expt-submitid where the
+    #   latter is the date/time. The files are then copied to the umui_runs folder
+    #   and the temporary files overwrite the originals.
+    #
+	debug "Function ${FUNCNAME}() now executing..."
+
+    # Preparing system according settings
+
+	debug "changing directory to ${HOME}/umui_jobs/${expt}"
+	cd ${HOME}/umui_jobs/${expt} 2>/dev/null || \
+		die "Cannot access directory ${HOME}/umui_jobs/${expt}"
+
+	[ ! -f SUBMIT -a ! -w SUBMIT ] && die "Cannot find (or write to) submission configuration file $(pwd)/SUBMIT"
+
+	newSUBMIT="SUBMIT-${expt}-${submitid}"
+	newSCRIPT="SCRIPT-${expt}-${submitid}"
+	newCNTLATM="CNTLATM-${expt}-${submitid}"
+  	newMODS_SCRIPT="MODS_SCRIPT-${expt}-${submitid}"
+  	newINITHIS="INITHIS-${expt}-${submitid}"
+   	newRECONA="RECONA-${expt}-${submitid}"
+ 	newRECONO="RECONO-${expt}-${submitid}"
+
+
+	cp SUBMIT ${newSUBMIT}
+	cp SCRIPT ${newSCRIPT}
+	cp CNTLATM ${newCNTLATM}
+	cp MODS_SCRIPT ${newMODS_SCRIPT}
+        if [ -f RECONA ] ; then
+      	   cp RECONA ${newRECONA}
+        fi
+        if [ -f RECONO ] ; then
+      	   cp RECONO ${newRECONO}
+        fi
+        if [ "$local_disk" = "y" -o "$famous_reconfig" = "y" ] ; then 
+	   cp INITHIS ${newINITHIS}
+        fi 
+
+	# Applying remote submition setting
+	debug "Inserting Submition-ID in submit script"
+	sed -i -e "s/:::submitid:::/${submitid}/g" ${newSUBMIT}
+
+	debug "Applying continuation run setting"
+	[ "${cont}" -eq 1 ] && \
+		sed -i -e 's/TYPE=NRUN/TYPE=CRUN/' ${newSUBMIT} || \
+		sed -i -e 's/TYPE=CRUN/TYPE=NRUN/' ${newSUBMIT}
+
+	debug "Applying memory settings"
+	current_memory=`grep MEMORY= ${newSUBMIT} | cut -d= -f2`
+	sed -i -e "s/MEMORY=${current_memory}/MEMORY=${memory}/" ${newSUBMIT}
+	
+	debug "Applying nocompile run setting on file ${newSUBMIT}"
+	[ "${change_step}" -eq 1 ] && \
+		sed -i -e 's/STEP=0/STEP=4/g' ${newSUBMIT}
+
+        debug "Adding run_time_declaration to qsubmit file"
+        sed -i '/UM_OCN_NPROCY=/a CRUN_TIME_LIMIT=$CRUN_TIME_LIMIT' ${newSUBMIT}
+ 
+        debug "Changing ksh to appropriate location"
+        sed -i -e "s?/bin/ksh?${ksh_location}?" ${newSUBMIT}
+ 
+#
+#       For a reason that I could not isolate, the LD_LIBRARY_PATH was not
+#       setting correctly on some machines, when compiling (i.e. using the at command).
+#	Adding a call to $HOME/.profile sorted this. 
+#
+        sed -i -e 's?/etc/profile?/etc/profile 2>/dev/null?' ${newSUBMIT}
+        sed -i -e 's?set -a?if [ -f $HOME/.profile ] ; then . $HOME/.profile; fi;set -a?' ${newSUBMIT}
+#
+#       Also had a very strange problem with invoking the . getfile command
+#       For some strange reason, it complained about the getfile command.
+#       Yousheng Li solved this by using the sync command.
+#
+#       The getfile command writes a file that is immediately sourced,
+#       but on GPFS/Lustre filesystem the write may not be fully synchronized.
+#       Force a sync before any file sourcing to ensure data is flushed.
+#
+        sed -i '/getfile.*SIZES/a sync  # flush NFS/GPFS cache after sourcing' ${newSCRIPT}
+        sed -i '/^[[:space:]]*\. .*SIZES/i sync  # flush NFS/GPFS cache before sourcing' ${newSCRIPT}
+#
+#       Also repeat for the getfile CNTLALL and other namelists that may be fetched and sourced
+#
+        sed -i '/getfile.*CNTL/a sync  # flush NFS/GPFS cache' ${newSCRIPT}
+#
+#       Frustratingly, this did not fully cure the problem. So have also added extra
+#       code that adds a test for success. And repeats if it failed.
+#
+        sed -i -e 's/getfile SIZES $JOBDIR $SIZES $PRINT_INPUT/getfile SIZES $JOBDIR $SIZES $PRINT_INPUT 2>\&1 | grep -v "\\`zero byte"/' ${newSCRIPT}
+        sed -i '/ getfile SIZES /a \\n  error="$?"\n  if [ $error -ne 0 ] ; then\n     echo "getfile command failed "\n     . getfile SIZES $JOBDIR $SIZES $PRINT_INPUT\n  fi' ${newSCRIPT}
+#
+#       If using isotope model, then the SCRIPT file may have some variables that will give warnings.
+#       Removing the most common cause just ensures that warnings are not mistaken for error.	
+#
+        sed -i -e "s/ per mill//" ${newSCRIPT}
+#
+#       SCRIPT uses input folder $IN. Force it to be $TEMP
+#
+        sed -i '/Standard directories/i IN=\$TEMP' ${newSCRIPT}
+#
+#       Trying to remove code that causes warning messages so that it is easier for 
+#       new users to identify problems. Several of these are machine dependent but the 
+#       fixes are safe on all machines.
+#
+#       1. mailx creates a warning message on many machines and is not needed.
+#       2. remove the ja command (job accounting) command. This is a problem on all machines.
+#
+        sed -i -e "s/mailx -s \"\$MESSAGE\" \$LOGNAME/mailx -s \"\$MESSAGE\" \$LOGNAME | grep -v fwdretain/" ${newSCRIPT}
+        sed -i -e "s/trap \"ja -eSt\" 0//" ${newSUBMIT}
+#
+#       Also change the qsubmit command (which is the final script to run the model) to add RUNID name
+#
+        sed -i -e 's?JOBDIR/qsubmit.`?JOBDIR/qsubmit.${RUNID}.`?' ${newSCRIPT}
+        sed -i -e 's?JOBDIR/qsubmit.$other?JOBDIR/qsubmit.${RUNID}.$other?g' ${newSUBMIT}
+        sed -i -e 's?JOBDIR/qsubmit.$this?JOBDIR/qsubmit.${RUNID}.$this?g' ${newSUBMIT}
+#	
+#       change to continuation run if required.
+#  
+        test1=`grep "STEP=0   " ${newSUBMIT} | grep "First step of main script to run"`
+        if [ "$test1" != "" -a "$cont" = "1" -a "$change_step" != "-1" ] ; then
+           echo "Are you sure that you want to compile the model even though it is a continuation run (y|N)"
+           ch="?"
+           until [ "$ch" = "n" -o "$ch" = "N" -o "$ch" = "y" -o "$ch" = "Y" ]
+           do
+              read ch
+           done
+           if [ "$ch" = "n" -o "$ch" = "N" ] ; then
+   	      sed -i -e 's/STEP=0/STEP=4/g' ${newSUBMIT}
+           fi
+        fi
+
+#     On some machines, the compute nodes have disk space and this speeds the model
+#     However, it does add considerable complexity since the data needs to be
+#     transferred off the nodes.
+	
+      if [ "$local_disk" = "y" ] ; then 
+         if [ "${shortname}" != "bigblue" -a "${shortname}" != "newblue" ] ; then
+            echo "Local disk not yet coded for ${shortname}"
+            exit 1
+         fi
+         sed -i -e "s?DATAM=\$DUMP2HOLD/um/\$RUNID/datam?DATAM=/local/\$USER/\$RUNID/datam?" \
+            -e "s?DATAW=\$DUMP2HOLD/um/\$RUNID/dataw?DATAW=/local/\$USER/\$RUNID/dataw?" \
+            -e "s?LOADMODULE=\$DATAW/?LOADMODULE=\$DUMP2HOLD/um/\$RUNID/dataw/?" \
+            -e "s?LOADMODULE=\$DATAW/?LOADMODULE=\$DUMP2HOLD/um/\$RUNID/dataw/?" \
+            -e "s?PHIST=\$DATAW/\$PREFIXW\$RUNID.phist?PHIST=\$DUMP2HOLD/um/\$RUNID/dataw/\$PREFIXW\$RUNID.phist?" \
+            -e "s?THIST=\$DATAW/\$PREFIXW\$RUNID.thist?THIST=\$DUMP2HOLD/um/\$RUNID/dataw/\$PREFIXW\$RUNID.thist?" \
+            -e "s?ASTART_DUMP=\$DATAW?ASTART_DUMP=\$DUMP2HOLD/um/\$RUNID/dataw?" \
+            -e "s?OSTART_DUMP=\$DATAW?OSTART_DUMP=\$DUMP2HOLD/um/\$RUNID/dataw?" ${newSCRIPT}
+
+         sed -i -e "s?/mpirun-local?/mpirun-${shortname}-local?" ${newMODS_SCRIPT}
+
+         sed -i -e "s?ASTART  : \$DATAW?ASTART  : \$DUMP2HOLD/um/\$RUNID/dataw?" \
+            -e "s?OSTART  : \$DATAW?OSTART  : \$DUMP2HOLD/um/\$RUNID/dataw?" \
+            -e "s?AINITIAL: \$DATAW?AINITIAL: \$DUMP2HOLD/um/\$RUNID/dataw?" \
+            -e "s?OINITIAL: \$DATAW?OINITIAL: \$DUMP2HOLD/um/\$RUNID/dataw?" ${newINITHIS}
+#
+#     Changes location of DATAM if using compute nodes local storage
+#
+	debug "Changes location of DATAM if using individual nodes storage"
+	test1=$(grep "mpirun-${host}-local" -e "MODS_SCRIPT" 2>/dev/null)
+	[ -n "${test1}" -a -n "${datam}" ] && \
+		sed -i -e "s%DATAM=\$DUMP2HOLD/um/\$RUNID/datam%DATAM=${datam}%" ${newSCRIPT} || \
+		warn "datam is not defined in $rhost configuration, leaving default SCRIPT file untouched"
+#
+#     This next bit makes changes to the regional model, if running on local disk
+#
+         test1a=`cat SIZES | grep OCAAA=1`
+         test1b=`cat SIZES | grep EWSPACE`
+         if [ "$test1a" = "" -a "$test1b" != "" ] ; then
+            lbcfile=`cat INITHIS | grep ALABCIN  | cut -d: -f2 | cut -d\' -f1 | sed -e "s/ //g"`
+            echo "LAM identified. Assuming that LBC is moved to local $lbcfile"
+            base1=`basename $lbcfile`
+            sed -i -e "s?${lbcfile}?/local/\${USER}/\${RUNID}/dataw/$base1?" ${newINITHIS}
+            echo "LBCFILE = $lbcfile" >> ${newINITHIS}
+         fi
+      fi
+
+#
+#     This is a complicated concept but it allows us to capture the actual script
+#     It adds an exit line to the SUBMIT command to allow us to get the
+#     actual script that runs the model.
+#
+      if [ "$create_ensemble" = "create_ensemble" ] ; then
+ed -s ${newSUBMIT} << \EOF > /dev/null
+/ensures that JOBDIR
+i
+if [ "$1" = "create_ensemble" ] ; then exit; fi
+.
+w
+q
+EOF
+      fi
+
+#
+#     Change the number of cores.
+#      
+      if [ "$cores_ns" != "" -a "$cores_ew" != "" ] ; then
+           old_NS_cores=`cat ${newSUBMIT} | grep "NMPPN=" | cut -d= -f2 | cut -d\# -f1 | sed -e "s/ //g"`
+           old_EW_cores=`cat ${newSUBMIT} | grep "NMPPE=" | cut -d= -f2 | cut -d\# -f1 | sed -e "s/ //g"`
+           sed -i -e "s/NMPPN=${old_NS_cores}/NMPPN=${cores_ns}/" -e "s/NMPPE=${old_EW_cores}/NMPPE=${cores_ew}/" ${newSUBMIT} 
+      fi
+
+      if [ "${check_coresd}" != "n" -a "${check_cores}" != "n" ] ; then
+           corens=`cat ${newSUBMIT} | grep NMPPN= | cut -d= -f2 | awk '{print $1}' | sed -e "s/ //g"`
+           coreew=`cat ${newSUBMIT} | grep NMPPE= | cut -d= -f2 | awk '{print $1}' | sed -e "s/ //g"`
+           total_cores=`expr $corens \* $coreew`
+           total_nodes=`expr $total_cores / ${check_cores}`
+           new_cores=`expr $total_nodes \* ${check_cores}`
+           if [ $new_cores -ne $total_cores ] ; then
+              echo "ERROR: ${shortname} does not work well with using a fraction of a node. You are asking for NS= $corens EW= $coreew which must be a multiple of ${check_cores}"
+              exit 1
+           fi
+      fi
+
+#
+#     In some strange circumstances, atmos reconfiguration fails when changing the land-sea mask
+#     However if we take the partial dump file (RUNID.astart) and repeat the reconfiguration 
+#     (writes file RUNID.astart1) then it works!
+#      
+      if [ "$famous_reconfig" = "y" ] ; then
+           sed -i -e "s?ASTART=\$DATAW/\$RUIND.astart?ASTART=\$DATAW/\$RUIND.astart1?" ${newSCRIPT}
+ed -s ${newINITHIS} << \EOF >/dev/null
+/ASTART=
+d
+d
+i
+ ASTART=  'ASTART  : $DATAW/$RUNID.astart1',
+ AINITIAL='AINITIAL: $DATAW/$RUNID.astart',
+.
+w
+q
+EOF
+      fi
+#
+#     This makes sure we pick up correct qsub
+#
+      debug "This makes sure we pick up correct qsub"
+	if [ -n "${qsub_bin}" ] 
+	then
+		sed -i -e "/qsubCmd.=/{s%qsub -x%${um_bindir}${qsub_bin}%}" \
+         -e "/qsubCmd.=/{s%=\".[^\ ]*%=\"${um_bindir}${qsub_bin}%}" ${newSUBMIT}
+	elif [ -n "${um_bindir}" -a -z "${qsub_bin}" ]
+	then
+		die "The UM bin Directory has been defined (${um_bindir}) but the qsub binary hasn't (${qsub-bin}). Please specify the name of the qsub binary."
+	else
+		warn "um_bindir and/or qsub_bin are not defined in $rhost configuration, leaving default SUBMIT file untouched"
+	fi
+
+#
+#     This makes sure we pick up correct met.profile
+#
+      if [ "${metprofile}" != "" ] ; then
+	debug "adding met.profile call in SCRIPT if it does not exist already"
+        [ -z "$(grep ${newSCRIPT} -e 'met.profile' 2>/dev/null)" ] &&
+		sed -i -e "4 { 
+			a\
+			if [ -f ${metprofile}/defaults/met.profile ]\nthen\n\t. ${metprofile}/defaults/met.profile\nfi
+		}" ${newSCRIPT}
+      fi
+#
+#     mail option is variable between machines and not so useful so remove.  
+# 
+      debug "Removing mail messages from SCRIPT file"
+      sed -i -e "s/echo \"\$MESSAGE/###echo \"\$MESSAGE/" ${newSCRIPT}
+#
+#     This makes sure that all references to /home are made relative
+#
+#	-e "s%=/home/swsvalde%=${homeroot}/swsvalde%g"	\
+#	-e "s% /home/swsvalde% ${homeroot}/swsvalde%g"	\
+#
+      for file in ${newSCRIPT} ${newCNTLATM} ${newRECONA} ${newRECONO} ; do 
+         if [ -f ${file} ] ; then
+            [ -n "${homeroot}" ] &&
+		sed -i -e "s?='/home/swsvalde?='${homeroot}/swsvalde?" ${file} ||
+		warn "homeroot is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${homeroot}" ] &&
+		sed -i -e "s?=\"/home/swsvalde?=\"${homeroot}/swsvalde?" ${file} ||
+		warn "homeroot is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${homeroot}" ] &&
+		sed -i -e "s?=/home/swsvalde?=${homeroot}/swsvalde?" ${file} ||
+		warn "homeroot is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${homeroot}" ] &&
+		sed -i -e "s? /home/swsvalde? ${homeroot}/swsvalde?" ${file} ||
+		warn "homeroot is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${home}" ] &&
+		sed -i -e "s?='/home/${username}?='${home}/${username}?" ${file} ||
+		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${home}" ] &&
+		sed -i -e "s?=/home/${username}?=${home}/${username}?" ${file} ||
+		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${home}" ] &&
+		sed -i -e "s? /home/${username}? ${home}/${username}?" ${file} ||
+		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
+
+            [ -n "${home}" ] &&
+		sed -i -e "s?='\~?='${home}/?" ${file} ||
+		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
+         fi
+      done
+#
+#     Modify SUBMIT script to run setvar from $HOME if $UMDIR is not defined.
+#     This is a modification required to run on some machines
+#
+      local setvar='if [ -f $UMDIR/setvars_4.5 ]\nthen\n\t. $UMDIR/setvars_4.5\nelif [ -f $HOME/setvars_4.5 ] \nthen \n\t. $HOME/setvars_4.5 \nelif [ -f $HOME/setvars ] \nthen \n\t. $HOME/setvars \nelse \n\techo "Error in SUBMIT: failed to find suitable setvars" 1>\&2 \n\texit 1 \nfi\n#'
+      sed -i -e "s%^\. \$UMDIR/setvars_4.5$%$setvar%" ${newSUBMIT}
+
+#
+#     Replacing UM default queue name with specified or default queue name.
+#     If no queue is specified, clear the string anyway. This should not happen as $queue is
+#     defined by either the default queue or the one given in clustersubmit.
+#     This behaviour may change to allow the job to use the default queue
+#     set on the remote hosts queueing system.
+      
+      [ -n "${queue}" ] && \
+		sed -r -i -e "/^QUEUE_(N|C)RUN=/{s/=.*$/=${queue}/}" ${newSUBMIT} || \
+		sed -r -i -e "/^QUEUE_(N|C)RUN=/{s/^/#/}" ${newSUBMIT}
+#
+#     set the walltime queue limit if required
+#      
+      debug "Setting walltime for the job to ${walltime}..."
+      [ -n "${walltime}" ] && \
+		sed -r -i -e "/^(N|C)RUN_TIME_LIMIT=/{s/=.*$/=${walltime}/}" ${newSUBMIT} || \
+		sed -r -i -e "/^(N|C)RUN_TIME_LIMIT=/{s/=.*$/=/}" ${newSUBMIT}
+#
+#     set the account if required
+#      
+     
+      debug "Setting account for the job to ${account}..."
+      sed -r -i -e "/^ACCOUNT=/{s/=.*$/=${account}/}" ${newSUBMIT}
+
+      cd - > /dev/null || die "Cannot change directory"
+
+      return 0
+
+}
+
+function run_submit_script {
+    #
+    #  This submits the actual job
+    #
+    
+	debug "Function ${FUNCNAME}() now executing..."
+
+	local SSHOPTIONS="-x -oPreferredAuthentications=publickey"
+	[ -n "${username}" ] && local hostconnectstring="${username}@${hostname}" || local hostconnectstring="${hostname}"
+	local exp_id=$1
+
+# Directory on host to which files will be copied
+	local rundir="umui_runs/${exp_id}-${submitid}"
+
+	debug "Running SUBMIT script for ${exp_id}. local_submission= $local_submission. $machine_name8 $hostname8"
+
+        if [ "$queue_system" = "slurm" ] ; then
+	   if [ "$FORCE" = "n" ] ; then	       
+              test1=`squeue | grep -v " C " | grep -v " CG " | grep $expt`
+              if [ "$test1" != "" ] ; then
+                 echo "This job is already running. Will not submit job. Try -F y if overrule"
+                 echo "$test1"
+                 exit 1
+              fi 
+           fi
+	fi    
+	#
+	#   Next bit is to get around compiler problem. On many machines, we compile
+	#   jobs using the at command (at_compile="y") rather than on the compute nodes.
+	#   However, some machines do not allow the at job, but we also do not want to
+        #   run on the compute node. For these machines (at_compile="n") the script
+	#   is run interactively and the output will simply scroll. This is potentially
+	#   dangerous since you may miss an error message. Hence for this scenario, we
+	#   use the tee command to capture the output into a file as well.
+	#
+	STEP=`grep "^STEP=" SUBMIT | grep "First step of main script to run" | cut -d= -f2 | cut -c1`
+	OUTPUT_D=`date +%y%j`
+	OUTPUT_T=`date +%H%M%S`
+	output_file="$MY_OUTPUT/${expt}000.${expt}.d$OUTPUT_D.t$OUTPUT_T.comp.leave"
+
+        if [ "$local_submission" = "y" ] ; then
+	    if [ "$at_compile" = "y" -o $STEP -eq 4 ] ; then
+    	      cd ${HOME}/${rundir};export PATH=$PATH:/usr/bin;export LD_LIBRARY_PATH;${ksh_location} ./SUBMIT $create_ensemble ||
+	       die "Direct connection failed. Please make sure you have private key pairs set up"	
+            else
+	      echo "Output file = $output_file"
+    	      cd ${HOME}/${rundir};export PATH=$PATH:/usr/bin;export LD_LIBRARY_PATH;${ksh_location} ./SUBMIT $create_ensemble | tee -a ${output_file} ||
+	       die "Direct connection failed. Please make sure you have private key pairs set up"	
+	    fi
+        else
+      	    \ssh ${SSHOPTIONS} ${hostconnectstring} "cd ${rundir}/; \
+          	. ~/.profile;export PATH=\$PATH:/usr/bin;export LD_LIBRARY_PATH;${ksh_location} ./SUBMIT $create_ensemble;" ||
+	    die "SSH connection failed. Please make sure you have private key pairs set up"	
+        fi
+}
+
+cores_ns=""
+cores_ew=""
+nomail="n"
+rhost=""
+queue=""
+account=""
+time_limit=""
+submit=1
+
+[ -f $HOME/.um/clustersubmit.conf ] && source $HOME/.um/clustersubmit.conf
+
+machine_name8=`uname -n | cut -c1-8`
+
+change_step="-1"
+local_disk="n"
+famous_reconfig="n"
+FORCE="n"
+create_ensemble=""
+nonexclusive="n"
+check_coresd="y"
+memory=""
+command_line="$@"
+#
+while getopts "n:e:r:q:u:w:c:C:A:M:N:P:S:s:f:a:l:m:n:p:t:g:F:vhdV" options;
+do
+	case "${options}" in
+		q ) queue="${OPTARG}";;
+		r ) rhost="${OPTARG}";;
+		w ) walltime="${OPTARG}";;
+		u ) username="${OPTARG}";;
+                F ) FORCE="${OPTARG}";;
+		M ) memory="${OPTARG}";;
+                P ) account="${OPTARG}";;
+                e ) create_ensemble="${OPTARG}";;
+                n ) nonexclusive="${OPTARG}";;
+                t ) donothing="${OPTARG}";;
+		S ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up nocompile/submit/cont "
+				change_step=1
+				cont=1
+				submit=1
+			fi;;
+		C ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up compile/submit/cont "
+				cont=1
+				submit=1
+			fi;;
+		A ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up nocompile/submit/new "
+				change_step=1
+				cont=0
+				submit=1
+			fi;;
+		a ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up nocompile run (STEP=4)"
+				change_step=1
+			elif [ "${OPTARG}" == "n" -o "${OPTARG}" == "N" ]
+			then
+				warn "No change in STEP"
+				change_step=0
+			else
+				die "Invalid argument to -a, must be 'y' or 'n'" "usage"
+			fi;;
+		c ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up continuation run"
+				cont=1
+			elif [ "${OPTARG}" == "n" -o "${OPTARG}" == "N" ]
+			then
+				warn "Setting up new run"
+				cont=0
+			else
+				die "Invalid argument to -c, must be 'y' or 'n'" "usage"
+			fi;;
+		l ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up to run to local disk"
+				local_disk="y"
+			elif [ "${OPTARG}" == "n" -o "${OPTARG}" == "N" ]
+			then
+				warn "No change to disk locations"
+				local_disk="n"
+			else
+				die "Invalid argument to -l, must be 'y' or 'n'" "usage"
+			fi;;
+		m ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Setting up to do reconfig from astart1"
+				famous_reconfig="y"
+			elif [ "${OPTARG}" == "n" -o "${OPTARG}" == "N" ]
+			then
+				warn "No change to famous reconfig"
+				famous_reconfig="n"
+			else
+				die "Invalid argument to -m, must be 'y' or 'n'" "usage"
+			fi;;
+		p|g ) if [ "$options" = "g" ] ; then check_coresd="n";fi;
+                    total_cores="${OPTARG}";
+                    cores_ns=`echo $total_cores | cut -dx -f1`;
+                    cores_ew=`echo $total_cores | cut -dx -f2`;
+                    if [ "$cores_ns" != "" -a "$cores_ew" = "" ] ; then
+                       cores_ew="$cores_ns"
+                    elif [ "$cores_ns" = "" -a "$cores_ew" != "" ] ; then
+                       cores_ns="$cores_ew"
+                    elif [ "$cores_ns" = "" -a "$cores_ew" = "" ] ; then
+                       die "Invalid -p argument: format should be 4x2 or equivalent"
+                    elif [ "$cores_ns" = "0" -o "$cores_ew" = "0" ] ; then
+                       die "Invalid -p argument: format should be 4x2 or equivalent"
+                    fi;;
+		s ) if [ "${OPTARG}" == "y" -o "${OPTARG}" == "Y" ] 
+			then
+				warn "Your run will be submitted automatically to the queueing system"
+				submit=1
+			elif [ "${OPTARG}" == "n" -o "${OPTARG}" == "N" ]
+			then
+				warn "Your run will not be automatically submitted"
+				submit=0
+			else
+				die "Invalid argument to -s, must be either 'y|Y' or 'n|N'" "usage"
+			fi;;
+		f ) die "Invalid argument: -f no longer supported";;
+		d ) DEBUG=1
+			debug "Activating DEBUG mode";;
+		v ) VERBOSE=1;;
+		V|h ) echo ${usage}
+			exit 0;;
+		\? ) die "" "usage" ;;
+		* ) die "" "usage" ;;
+	esac
+done
+
+shift $((OPTIND-1))
+
+[ "$#" -eq 1 ] && expt="$1" || die "Invalid syntax" "usage"
+#
+
+if [ -z "${username}" ] 
+then
+   username="$USER"
+fi
+
+if [ -z "${account}" -a "$account_code" = "y" ] 
+then
+    
+   die "MUST specify value of account, either from the command line (-P) or via the $HOME/.um/clusersubmit.conf file"
+fi
+
+#
+if [ "$create_ensemble" = "y" ] ; then
+   create_ensemble="create_ensemble"
+else
+   create_ensemble=""
+fi
+
+# Checking for required information
+if [ -z "${expt}" ]
+then
+	die "No experiment name specified, You *must* supply an experiment name" "usage"
+elif [ ! -d "${HOME}/umui_jobs/${expt}" ]
+then
+	die "Incorrect umui_run name (directory ${HOME}/umui_jobs/${expt} not found)"
+fi
+
+# Obtain unique id by using date and time
+submitid=$(date +%j%H%M%S)
+info "Starting creation of UM job ${expt} with submission ID ${submitid}"
+
+# Checking for unspecified options and setting defaults if necessary
+# -v or -d options will display the details
+
+local_machine8=`uname -n | cut -d\. -f1 | cut -c1-8`
+local_machine=`uname -n | cut -d\. -f1 | cut -c1-7`
+
+if [ -z "${rhost}" ]
+then
+	info "DEFAULT: No machine name specified, using (bc4)"
+        if [ "${local_machine}" = "bc4" ] ; then
+           rhost="bc4"
+        else
+   	   rhost='bc4'
+        fi
+fi
+
+debug "Loading settings for ${rhost}"
+set_host_defaults ${rhost}
+
+if [ -z "${queue}" ]
+then
+	[ -z "${defqueue}" ] && die "No default queue set up for ${rhost}.\n \
+Please specify queue name manually or contact your system adminstrator"
+	info "DEFAULT: No queue name specified, using ${defqueue}"
+	queue="${defqueue}"
+elif [ "${queue}" = "noqueue" ]
+then
+	queue=""
+fi
+
+if [ "$time_limit" != "" -a "${walltime}" = "" ] ; then
+   walltime="$time_limit"
+fi
+#
+if [ -z "${walltime}" ]
+then
+   if [ -z "${queue}" ]
+   then 
+		die "No walltime specified: when using the -q noqueue option you must specify a walltime"
+   else
+       ii=0
+       for i in ${queue_names[@]} ; do
+	   if [ "${queue}" = "$i" ] ; then
+	       walltime="${queue_times[$ii]}"
+	   fi
+	   ii=$(($ii+1))
+       done
+   fi
+fi
+
+if [ -z "${cont}" ]
+then
+	info "DEFAULT: starting new run, please use -c y to override"
+	cont=0
+fi
+if [ -z "${change_step}" ]
+then
+	info "DEFAULT: No change in STEP parameter, please use -a y to override"
+	change_step=0
+fi
+if [ -z "${submit}" ]
+then
+	info "DEFAULT: Not submitting job to remote queueing system, use -s y to override"
+	submit=0
+fi
+
+if [ "${memory}" = "" ] ; then
+   memory="${max_memory}Gb"
+else
+   test1=`echo ${memory} | grep Gb`
+   if [ "$test1" = "" ] ; then
+       memory="${memory}Gb"
+   fi
+fi
+
+set_run_params
+
+upload_files ${expt}
+
+if [ "${submit}" -eq 1 ]
+then
+    
+    logfile="$HOME/logs/clustersubmit.log"
+    if [ ! -d $HOME/logs ] ; then
+	mkdir $HOME/logs
+    fi
+    touch ${logfile}
+    current_seconds=`date +%s`
+    current_date=`date "+%b %d %H:%m:%S"`
+    latest_file=`ls -tr $HOME/dump2hold/${expt}/datam/*[@#]pd* 2>/dev/null | tail -1`
+    echo "${expt}: Seconds= ${current_seconds} : Latest_file= ${latest_file} : Date= ${current_date} : Command_line= ${command_line}" >> ${logfile}
+    
+    info "Running UM SUBMIT script..."
+	run_submit_script ${expt}
+else
+	info "The UM SUBMIT script will not be run. Please log on to ${rhost} and run ${HOME}/umui_jobs/${expt} manually. \
+if you want this behaviour to change, use the '-s y' flag."
+fi

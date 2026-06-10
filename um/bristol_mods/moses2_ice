@@ -1,0 +1,81 @@
+*ID MOSESICE
+*/ U.M. 4.5 UNIX / SOURCE CODE CHANGE FORM / HEADER  version  23/02/98
+*/
+*/ Mod written by Richard Essery to "keep the ice parameters correct while
+*/ maintaining the moisture budget by allowing negative snow masses over
+*/ ice points; the absolute value of modelled snow mass is meaningless for
+*/ ice anyway."
+*/
+*/ Written because a HadSM3 run with TRIFFID at vn4.5 run for LGM failed
+*/ due to a divide by zero. The reason was because the snow depth over a
+*/ permanent ice point rapidly disappeared (within 24 years) from the
+*/ initially prescribed 50m. The point is at 45S, 75W.
+*/
+*/ C D Hewitt 29/02/2000
+*/
+*//-------------
+*DECLARE ATMPHY1
+*//-------------
+*I ARE1F404.49
+! Land-ice points
+        IF ( D1(JVOL_SMC_SAT+L-1).EQ.0. ) SNOW_FRAC(L) = 1.
+*//
+*//
+*//--------------
+*DECLARE RAD_CTL1
+*//--------------
+*I ARE2F404.92
+     &     ,SMVCST(P_FIELDDA)
+*I ARE2F404.117
+            SMVCST(I) = 0.
+*I ABX1F405.134
+            SMVCST(LAND_LIST(L)) = D1(JVOL_SMC_SAT+L-1)
+*D ARE2F404.133
+     &      D1(JRGRAIN+JS), D1(JSNSOOT+JS), SMVCST(FIRST_POINT),
+*//
+*//
+*//------------
+*DECLARE FTSA1A
+*//------------
+*D ARE2F404.308
+     &     S, RGRAIN, SOOT, SMVCST,
+*I ARE2F404.318
+     &     SMVCST(L1),                    ! Soil moisture at saturation
+!                                         ! (0 for land ice).
+*I ARE2F404.402
+            IF (SMVCST(J).EQ.0.) SALI(J) = DSA
+*//
+*//
+*//--------------
+*DECLARE BDYLYR7A
+*//--------------
+*D BDYLYR7A.1070
+     & RESFT,RHOKH_TILE,TILE_FRAC,SMC,SMVCST,WT_EXT,TIMESTEP,
+*D BDYLYR7A.1084
+     & LYING_SNOW,RHOKH_TILE(1,N),RHOKH_SICE,
+     & SMVCST,TILE_FRAC(1,N),TIMESTEP,
+*//
+*//
+*//--------------
+*DECLARE SFEVAP7A
+*//--------------
+*D SFEVAP7A.53
+     & RESFT,RHOKH_1,TILE_FRAC,SMC,SMVCST,WT_EXT,TIMESTEP,
+*I SFEVAP7A.102
+     &,SMVCST(LAND_FIELD)    ! IN Volumetric saturation point
+!                            !    - zero at land-ice points.
+*D SFEVAP7A.190
+        IF ( EDT.GT.LYING_SNOW(I) .AND. SMVCST(L).NE.0. ) THEN
+*//
+*//
+*//--------------
+*DECLARE SFMELT7A
+*//--------------
+*D SFMELT7A.31
+     &,LYING_SNOW,RHOKH_1,RHOKH_1_SICE,SMVCST,SNOW_FRAC,TIMESTEP
+*I SFMELT7A.71
+     &,SMVCST(LAND_FIELD)   ! IN Volumetric saturation point
+!                           !    - zero at land-ice points.
+*I SFMELT7A.141
+        IF ( SMVCST(L).EQ.0. ) SNOW_MAX = 5E4
+

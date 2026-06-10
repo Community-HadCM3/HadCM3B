@@ -1,0 +1,319 @@
+#!/usr/bin/perl -w
+#
+# wrapper to make PBS qsub look reasonably like Cray qsub.
+#
+# There is also a UM-specific option of using "at" instead of "qsub" 
+# for compile jobs; there are detected by having "STEP=0" or "STEP=2" lines, 
+# and no directives for number of processors.
+#
+# HISTORY:
+#
+# Alan Iwi  5 Nov 2001  original version
+#
+#  "    "  11 Jan 2002  do not issue warnings about qsub options if job
+#                         is in fact submitted with "at".
+# Greg Tourte 2007-12-03 re-enabled -q option
+#
+#------------------
+use strict;
+use vars '@pats';
+use vars '@repls';
+my ($i,$qsub,@subs,$file,$pbsopts1,$pbsopts2,$pbsopts,$pattern,$repl);
+my ($opts,$line,$file2,$found,$tmpfile,$warning,@qsub_warnings);
+my ($use_at_for_compile_jobs,$use_at,$step,$at,$output);
+my ($num_nodes,$num_cores,$procs_per_node);
+#------------------
+
+# GW 13/10/21
+# BP1 contains a variety of processor types.  At date of writing:
+# X4112, 8 cores
+# X6126, 24 cores, 32 of these nodes
+# X6226, 24 cores, 135 of these nodes
+# X6226R, 32 cores, 47 of these nodes
+# NB see the use of e.g. :cputype=X6226R in the select statement below
+$procs_per_node=32;
+
+$use_at_for_compile_jobs=1;
+
+$qsub='qsub';
+$at='at';
+
+# print "QSUB wrapper ($0) called with: ",join(" ",@ARGV),"\n"; #DEBUG
+
+#
+# pairs of format: cray option, PBS option
+# (in principle the cray option could have multiple ARG keywords; these would
+# come out as ARG1, ARG2 etc)
+#
+@subs=(
+# implemented options
+       '-A ARG', '-A ARG1',
+       '-e ARG', '-e ARG1',
+       '-eo', '-j oe',
+       '-ke', '-k e',
+       '-ko', '-k o',
+       '-lm ARG', '-l pmem=ARG1,pvmem=ARG1',
+#       '-lM ARG', '-l mem=ARG1',
+       '-lM ARG', '',
+       '-lt ARG', '-l pcput=ARG1',
+       '-lT ARG', '-l cput=ARG1',
+       '-l mpp_t=ARG', '-l walltime=ARG1',
+       '-l mpp_p=ARG', '-l select=ARG1',
+#       '-l mpp_p=ARG', '-l select=1:ncpus=ARG1:mpiprocs=ARG1:mem=30gb',
+       '-mb', '-m b',
+       '-me', '-m ae',
+       '-mu ARG', '-M ARG1',
+       '-nc', '-c n',
+       '-nr', '-r n',
+       '-o ARG', '-o ARG1',
+       '-p ARG', '-p ARG1',
+#       '-q ARG', '-q ARG1',
+       '-r ARG', '-N ARG1',
+       '-s ARG', '-S ARG1',
+       '-u ARG', '-u ARG1',
+        # '-x', '-V',          # don't implement -V because environment
+                               # can be too large for PBS to cope with
+# recognised but non-implemented options
+       '-a ARG', '',
+       '-C ARG', '',
+       '-j ARG', '',
+       '-J ARG', '',
+       '-kj', '',
+       '-l ARG', '',
+       '-la ARG', '',
+       '-lc ARG', '',
+       '-ld ARG', '',
+       '-lf ARG', '',
+       '-lF ARG', '',
+       '-ln ARG', '',
+       '-lQ ARG', '',
+       '-ls ARG', '',
+       '-lUa ARG', '',
+       '-lUb ARG', '',
+       '-lUc ARG', '',
+       '-lUd ARG', '',
+       '-lUe ARG', '',
+       '-lUf ARG', '',
+       '-lUg ARG', '',
+       '-lUh ARG', '',
+       '-lw ARG', '',
+       '-L ARG', '',
+       '-mr', '',
+       '-mt', '',
+       '-re', '',
+       '-Rf', '',
+       '-ro', '',
+       '-x', '',
+       '-X ARG', '',
+       '-z', ''
+);
+
+#-----------------------------
+
+#
+# turn above list into arrays of patterns and replacements
+# (don't use a hash because we care about the order; we use the first match)
+#
+for ($i=0; $i<$#subs; $i+=2) {
+
+    ($pattern,$repl) = ($subs[$i],$subs[$i+1]);
+
+    $pattern=~ s/ARG/([^\\s]+)/g;
+    $pattern=~ s/\s+/\\s+/g;
+    
+    $repl=~s/ARG/\$/g;
+
+    push @pats,$pattern;
+    push @repls,$repl;
+}
+#-----------------------------
+#
+# some options are on the command line
+#
+($file,$pbsopts1,@qsub_warnings) = process(join(" ",@ARGV));
+
+if ($file =~ /\s/) {
+    mydie("Multiple submit files: $file");
+}
+
+#-----------------------------
+#
+# there may be more options in the submitted file
+#
+# we'll make a temporary copy of the submit file,
+# from which QSUB lines are stripped, but the QSUB lines will be
+# used to generate command-line options to qsub...
+
+$tmpfile=($ENV{'TMPDIR'} or '/tmp')."/qsub.$$";
+open OUT,">$tmpfile" or mydie("Cannot open $tmpfile: $!");
+
+if ($file eq '') {
+    # if no filename -- use stdin
+    open IN,"<&STDIN" or mydie("Cannot dup stdin: $!");
+} else {
+    # use specified file
+    open IN,$file or mydie("Cannot open $file: $!");
+}
+
+$opts='';
+DIRECTIVES: while (defined($line=<IN>)) {
+    last DIRECTIVES if ($line =~ /^\s*[^\#]/);    
+    if ($line =~ /^\s*\#\s*QSUB\s*(.*)$/) {
+	$opts .= $1.' ';
+    } else {
+	print OUT $line;
+    }
+}
+#-----------------------------
+# That's all the directives.  Now carry on copying the file.
+# (While doing this, scan for "STEP=" lines, it'll be useful later.)
+
+while (defined($line=<IN>)) {
+    print OUT $line;
+    if ($line =~ /^STEP=([0-9]+)/) {
+	$step=$1;
+    }
+}
+close OUT;
+close IN;
+
+#-----------------------------
+# process directives found in file
+#
+($file2,$pbsopts2) = process($opts);
+
+unless ($file2 eq '') {
+    push @qsub_warnings,"Spurious option \"$file2\" in $file ignored";
+}
+
+#-----------------------------
+#
+# options: start with the ones in the file, then the ones on the command line.
+# this way we'll have the latter overriding the former in event of conflict
+#
+$pbsopts=$pbsopts2.$pbsopts1;
+
+#
+# give job a name based on input file unless it has one
+# (otherwise name ends up being based on tmpfile)
+#
+unless ($pbsopts =~ /(^|\s)-N\s/) {
+    $pbsopts.="-N $file ";
+}
+
+#------------------------------------------
+# auto-detect compile jobs if $use_at_for_compile_jobs is true.
+#
+# Unless number of execution nodes has not been set (in which case we 
+# definitely use qsub), we test for "STEP=0" or "STEP=2"
+# There also needs to be an output file set...
+#
+$use_at=0;
+if ($use_at_for_compile_jobs
+    and $pbsopts !~ /-lnodes=/
+    and $pbsopts =~ /-o\s+([^\s]+)/
+    and (defined $step and $step==0 or $step==2)) {
+    
+    $output=$1;
+    $use_at=1;
+}
+
+#-----------------------------
+#
+# now run qsub (or "at")...
+#
+unless ($use_at) {
+
+#ggdagw hardwired long queue added to pbsopts
+#    $pbsopts.="-q long_ib "; 
+
+#    for( keys %ENV){print "$_=>$ENV{$_}\n"} #DEBUG
+#    print "QSUB wrapper ($0) doing $qsub $pbsopts $tmpfile\n"; #DEBUG
+
+    foreach $warning(@qsub_warnings) {
+	mywarn($warning);
+    }
+    print "$qsub $pbsopts $tmpfile\n";
+    system "$qsub $pbsopts $tmpfile";
+    unlink $tmpfile or mywarn("unlink: $tmpfile: $!");
+
+} else {
+
+    mywarn("Submitting compilation job with at rather than qsub");
+
+    chmod (0755,$tmpfile) or mydie("chmod: $file: $!");
+    open AT,"| $at now" or mydie("at: $!");
+    print AT "$tmpfile > $output 2>&1\n";
+    print AT "rm -f $tmpfile\n";
+    close AT;
+}
+
+#=======================================================================
+
+#-----------------------------
+#
+# "process" takes a command line string, and returns options in
+#           replacement format, and any arguments and warnings
+#
+sub process {
+    my ($cmdline)=@_;
+
+    my $options='';
+    my $arguments='';
+    my $arg;
+    my @warnings;
+
+    $cmdline=~s/\s+/ /g;
+    $cmdline=~s/^\s+//;
+    $cmdline=~s/\s+$//;
+
+    while ($cmdline ne '') {
+	$found=0;
+      FINDMATCH: for ($i=0;$i<=$#pats;$i++) {
+	  if ($cmdline =~ s/$pats[$i]\s*//) {
+	      $repl=$repls[$i];
+	      if ($repl eq '') {
+		  push @warnings,"$& not implemented";
+	      }
+              #ggdagw fix for num nodes and cores requested
+              if ($repl eq '-l select=$1') {
+                  $num_cores = eval($1);
+		  $num_nodes = $num_cores;
+                  while (($num_nodes % $procs_per_node) > 0) {
+                      ++$num_nodes;
+                  }
+                  $num_nodes /= $procs_per_node;
+                  $repl="-l select=$num_nodes:ncpus=$procs_per_node:mpiprocs=$procs_per_node:mem=30gb:cputype=X6226R";
+	      }
+	      eval "\$options .= \"$repl \"";
+	      $found=1;
+	      last FINDMATCH;
+	  }
+      }
+	if (!$found) {
+	    $cmdline =~ s/^([^\s]+)([\s]*)//;
+	    $arg = $1;
+	    if ($arg =~ /^-/) {
+		push @warnings,"$arg not recognised -- ignored";
+	    } else {
+		$arguments .= $arg.' ' ;
+	    }
+	}
+    }
+    $arguments=~s/\s+$//;
+    return ($arguments,$options,@warnings);
+}
+#-----------------------------
+sub mydie
+{
+    my $message=shift;
+    print STDERR "$0: Error: $message\n";
+    exit 1;
+}
+#-----------------------------
+sub mywarn
+{
+    my $message=shift;
+    print STDERR "$0: Warning: $message\n";
+}
+#-----------------------------

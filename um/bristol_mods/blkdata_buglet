@@ -1,0 +1,14 @@
+*/
+*/   On bluecrystal phase4, getting two warning message.
+*/   One of them flags a common block problem with character
+*/   and integer mixed (very naughty!)
+*/   The second was a loader error about misaligned data.
+*/   This update cures both problems.
+*/
+*ID blk_bug
+*DECLARE COMOBS
+*D COMOBS.24
+     + TIMEINT, TIMENEXT, FILENAME_LEN,NUM_USED_FILES,
+*D AAM1F404.50
+     + OB_FILE_TYPE,USED_FILES
+

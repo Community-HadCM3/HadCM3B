@@ -1,0 +1,1290 @@
+*/
+*/ Contents of file= rssafehs4.4
+*/
+*ID RSSAFEHS
+*/   Fix for safe restart dumps etc
+*/
+*//
+*//Built by  R Stratton (hadas) on Thu Dec 18 08:10:13 GMT 1997
+*//
+*//--------------
+*DECLARE DUMPCTL1
+*//--------------
+*I ADM2F404.100
+!LL  4.4+ 16/12/97 : real calendar safe restart dumps
+!                   Fix but only valid for daily dumps.
+*I GKR1F404.46
+            IF (LCLIMREALYR) THEN
+! only expected to work if no offset and daily dumping
+              IF(I_DAY.eq.2.and.i_hour.eq.0) THEN
+                END_DUMPim(A_IM)=SAFEDMPim(A_IM)
+              ENDIF
+            ELSE
+*I GKR1F404.63
+            endif
+*I GKR1F404.95
+              IF(LCLIMREALYR) THEN
+! only safe for daily dumping and no offset dump
+                IF (I_DAY.eq.1.and.i_hour.eq.0) THEN
+                  SAFEDMPim(A_IM)=NEWSAFEim(A_IM)
+                  NEWSAFEim(A_IM)=DUMPNAME
+                  LASTDMPim(A_IM)=END_DUMPim(A_IM)
+                ELSE
+                  END_DUMPim(A_IM)=DUMPNAME
+                ENDIF
+*I GKR1F404.96
+              ELSE
+
+*I GKR1F404.105
+             endif  ! lclimrealyr
+*//
+*//Built by  R Stratton (hadas) on Thu Dec 18 08:10:14 GMT 1997
+*//
+*//--------------
+*DECLARE INITTIM1
+*//--------------
+*I VSB2F404.31
+!LL  4.4+16/12/97 : Why problem with real year target end ?
+!LL
+*I INITTIM1.414
+!
+! Print statements
+       WRITE(6,*) '=======INITTIM============================'
+       WRITE(6,*) ' last date ',last_run_days,last_run_secs
+       WRITE(6,*) ' resubmit  ',increment_days,increment_secs
+       WRITE(6,*) ' final     ',final_days,final_secs
+       WRITE(6,*) ' elapsed   ',elapsed_days,elapsed_secs
+*I GRB1F305.288
+       WRITE(6,*) 'Target end before resub ',TARGET_END_STEPim(im)
+
+*I GGH1F401.3
+          IF (LCAL360) THEN
+*I GGH1F401.38
+!   don't adjust if real year
+         ELSE
+           WRITE(6,*) 'real year no adjustment to target'
+         ENDIF  ! lcal360
+       WRITE(6,*) 'Target after adjustment ',TARGET_END_STEPim(im)
+
+
+*//
+*//Built by  R Stratton (hadas) on Thu Dec 18 08:10:16 GMT 1997
+*//
+*//--------------
+*DECLARE SETTSCT1
+*//--------------
+*I GMG1F404.305
+!LL  4.4+ 16/12/97  Fix LHISTORY for real calendar and meaning
+*I GRB1F305.591
+         IF (LCAL360) THEN
+
+*I GRB1F305.593
+         ELSE
+! beinging of a new month
+          LHISTORY=(i_day.eq.1).and.(i_hour.eq.0).and.
+     &                  (i_minute .eq.0)
+
+          if (lhistory) then
+            WRITE(6,*) 'SETTSCT1: Safe history point '
+          endif
+         ENDIF
+*/
+*/ Contents of file= asm1f406
+*/
+*IDENT ASM1F406
+*/ U.M. 4.6 unix / source code change form / header   version 08/12/98
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/ SOC: Correct overwriting of U if 4,218 selected but L_MURK false
+*/
+*/ Prevents serious overwriting of U prognostic if 4,218 selected
+*/ but total aerosol fields not selected. Advised for use in ALL
+*/ atmosphere runs.
+*/ 18/03/99
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> Steve Mullerworth E-mail:-> sdmullerworth@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> paclark@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadCM3
+*/  TESTS RUN BY [PERSON]:-> Steve Mullerworth
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Forecast dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/ ......................................................................
+*/                ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE VISBTY1A
+*I APC0F405.119
+!LL  4.6  18/03/99  Correct overwriting of U field that occurs if 4,218
+!LL                 selected but L_MURK false. S.D.Mullerworth
+*I APC0F405.234
+      IF (L_MURK) THEN
+*D APC0F405.236,VISBTY1A.87
+        DO Point=1,P_FIELD
+          AEROSOL(Point)=MAX(AEROSOL(Point),AERO0)
+        ENDDO
+      ENDIF
+*/
+*/ Contents of file= diag_cld
+*/
+*IDENT CLDFX404
+*/
+*/ Modset to diagnose cloud extinctions and absorptivities.
+*/ This version is built against 4.4.
+*/
+*/ Required for HADCM3.
+*/
+*DECLARE RAD_CTL1
+*B RAD_CTL1.36
+!LL   4.x  Nov. 1997 Diagnostics of SW cloud extinction
+!LL                  and LW cloud absorptivity and of total cloud
+!LL                  amount on model levels added.
+!LL                                      (J. M. Edwards)
+*I ADB2F404.1002
+     &        STASHWORK(SI(239,1,im_index)+JS), SF(239,1),
+     &        STASHWORK(SI(240,1,im_index)+JS), SF(240,1),
+*I ADB2F404.1034
+     &        STASHWORK(JS_LOCAL(I)+SI(239,2,im_index)), SF(239,2),
+     &        STASHWORK(JS_LOCAL(I)+SI(240,2,im_index)), SF(240,2),
+     &        STASHWORK(JS_LOCAL(I)+SI(241,2,im_index)), SF(241,2),
+*DECLARE SWRAD3A
+*B SWRAD3A.20
+!       4.x             12-11-97                Diagnostics of
+!                                               extinction added.
+!                                               (J. M. Edwards)
+!
+*I ADB2F404.1513
+     &   , CLOUD_EXTINCTION, L_CLOUD_EXTINCTION
+     &   , CLOUD_WEIGHT_EXTINCTION, L_CLOUD_WEIGHT_EXTINCTION
+*I ADB2F404.1533
+     &   , L_CLOUD_EXTINCTION
+!             CALCULATE EXTINCTION OF CLOUDS
+     &   , L_CLOUD_WEIGHT_EXTINCTION
+!             CALCULATE WEIGHT FOR EXTINCTION OF CLOUDS
+*I ADB2F404.1537
+     &   , CLOUD_EXTINCTION(NPD_FIELD, NCLDS)
+!             MEAN EXTINCTION COEFFICIENT IN CLOUDS WEIGHTED BY THE
+!             CLOUD AMOUNT AND THE CLEAR-SKY FLUX
+     &   , CLOUD_WEIGHT_EXTINCTION(NPD_FIELD, NCLDS)
+!             WEIGHTING FACTOR FOR EXTINCTION IN CLOUDS: THE PRODUCT
+!             OF THE CLOUD AMOUNT AND THE CLEAR-SKY DIRECT FLUX
+*I SWRAD3A.485
+     &   , CLOUD_EXTINCTION_G(NPD_PROFILE, NPD_LAYER)
+!             MEAN EXTINCTION COEFFICIENT IN CLOUDS WEIGHTED BY THE
+!             CLOUD AMOUNT AND THE CLEAR-SKY FLUX (GATHERED ARRAY)
+     &   , CLOUD_WEIGHT_EXTINCTION_G(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTING FACTOR FOR EXTINCTION IN CLOUDS: THE PRODUCT
+!             OF THE CLOUD AMOUNT AND THE CLEAR-SKY DIRECT FLUX
+!             (GATHERED ARRAY)
+*I SWRAD3A.627
+!     CLEAR-SKY FLUXES ARE REQUIRED TO WEIGHT SOME CLOUDY DIAGNOSTICS.
+*D SWRAD3A.630
+     &        L_CLEAR_HR.OR.
+     &        (L_CLOUD_EXTINCTION.AND.L_CLOUD_WEIGHT_EXTINCTION)
+*I SWRAD3A.657
+!
+!     CHECK THE CONSISTENCY OF CLOUD DIAGNOSTICS
+      IF (L_CLOUD_EXTINCTION) THEN
+         IF (.NOT.L_CLOUD_WEIGHT_EXTINCTION) THEN
+            WRITE(IU_ERR, '(/A, /A)')
+     &         '*** ERROR: THE CLOUDY EXTINCTION MAY BE DIAGNOSED.'
+     &         , 'ONLY IN CONJUNCTION WITH THE CORREPONDING WEIGHTS.'
+            IERR=I_ERR_FATAL
+            RETURN
+         ENDIF
+      ENDIF
+*I SWRAD3A.767
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION_G
+     &   , CLOUD_WEIGHT_EXTINCTION_G
+     &   , .FALSE., DUMMY, DUMMY
+*I ADB2F404.1685
+!
+!
+!     CLOUD EXTINCTION DIAGNOSTICS:
+!
+      IF (L_CLOUD_EXTINCTION) THEN
+!        SCATTER AND INVERT THE DIAGNOSTICS RETURNED FROM BELOW.
+         DO I=1, NCLDS
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_EXTINCTION(1, I))
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_WEIGHT_EXTINCTION(1, I))
+            DO L=1, NLIT
+               CLOUD_EXTINCTION(LIST(L), I)
+     &            =CLOUD_EXTINCTION_G(L, NLEVS+1-I)
+               CLOUD_WEIGHT_EXTINCTION(LIST(L), I)
+     &            =CLOUD_WEIGHT_EXTINCTION_G(L, NLEVS+1-I)
+            ENDDO
+         ENDDO
+      ENDIF
+*DECLARE LWRAD3A
+*B LWRAD3A.19
+!       4.3             24-02-97                Diagnostics of flux
+!                                               at the tropopause, of
+!                                               cloud absorptivity and
+!                                               of total cloud on model
+!                                               layers added.
+!                                               (J. M. Edwards)
+!
+*I ADB2F404.641
+     &   , CLOUD_ABSORPTIVITY, L_CLOUD_ABSORPTIVITY
+     &   , CLOUD_WEIGHT_ABSORPTIVITY, L_CLOUD_WEIGHT_ABSORPTIVITY
+     &   , TOTAL_CLOUD_ON_LEVELS, L_TOTAL_CLOUD_ON_LEVELS
+*I ADB2F404.660
+     &   , L_CLOUD_ABSORPTIVITY
+!             CALCULATE ABSORPTION COEFFICIENTS IN CLOUDS
+     &   , L_CLOUD_WEIGHT_ABSORPTIVITY
+!             CALCULATE WEIGHTING FOR ABSORPTION COEFFICIENTS IN CLOUDS
+     &   , L_TOTAL_CLOUD_ON_LEVELS
+!             CALCULATE THE TOTAL AMOUNT OF CLOUD ON MODEL LEVELS
+*I ADB2F404.664
+     &   , CLOUD_ABSORPTIVITY(NPD_FIELD, NCLDS)
+!             MEAN ABSORPTION COEFFICIENT IN CLOUDS WEIGHTED BY THE
+!             CLOUD AMOUNT AND THE CLEAR-SKY FLUX
+     &   , CLOUD_WEIGHT_ABSORPTIVITY(NPD_FIELD, NCLDS)
+!             WEIGHTING FACTOR FOR ABSORPTION IN CLOUDS: THE PRODUCT
+!             OF THE CLOUD AMOUNT AND THE CLEAR-SKY FLUX
+     &   , TOTAL_CLOUD_ON_LEVELS(NPD_FIELD, NCLDS)
+!             TOTAL CLOUD FRACTION ON MODEL LEVELS
+*I LWRAD3A.368
+!
+!     LOCAL FIELDS FOR CLOUD DIAGNOSTICS:
+      REAL
+     &     CLOUD_ABSORPTIVITY_G(NPD_PROFILE, NPD_LAYER)
+!             MEAN ABSORPTION COEFFICIENT IN CLOUDS WEIGHTED BY THE
+!             CLOUD AMOUNT AND THE CLEAR-SKY FLUX
+     &   , CLOUD_WEIGHT_ABSORPTIVITY_G(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTING FACTOR FOR ABSORPTION IN CLOUDS: THE PRODUCT
+!             OF THE CLOUD AMOUNT AND THE CLEAR-SKY FLUX
+*I LWRAD3A.510
+!     CLEAR-SKY FLUXES ARE REQUIRED TO WEIGHT SOME CLOUDY DIAGNOSTICS.
+*D LWRAD3A.513
+     &        L_CLEAR_HR.OR.
+     &        (L_CLOUD_ABSORPTIVITY.AND.L_CLOUD_WEIGHT_ABSORPTIVITY)
+*I LWRAD3A.540
+!
+!     CHECK THE CONSISTENCY OF CLOUD DIAGNOSTICS
+      IF (L_CLOUD_ABSORPTIVITY) THEN
+         IF (.NOT.L_CLOUD_WEIGHT_ABSORPTIVITY) THEN
+            WRITE(IU_ERR, '(/A, /A)')
+     &         '*** ERROR: THE CLOUDY ABSORPTIVITY MAY BE DIAGNOSED.'
+     &         , 'ONLY IN CONJUNCTION WITH THE CORREPONDING WEIGHTS.'
+            IERR=I_ERR_FATAL
+            RETURN
+         ENDIF
+      ENDIF
+*I LWRAD3A.634
+     &   , .FALSE., DUMMY, DUMMY
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY_G
+     &   , CLOUD_WEIGHT_ABSORPTIVITY_G
+*I ADB2F404.807
+!
+!
+!     CLOUD ABSORPTIVITY DIAGNOSTICS:
+!
+      IF (L_CLOUD_ABSORPTIVITY) THEN
+!        SCATTER AND INVERT THE DIAGNOSTICS RETURNED FROM BELOW.
+         DO I=1, NCLDS
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_ABSORPTIVITY(1, I))
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_WEIGHT_ABSORPTIVITY(1, I))
+            DO L=1, N_PROFILE
+               CLOUD_ABSORPTIVITY(L, I)
+     &            =CLOUD_ABSORPTIVITY_G(L, NLEVS+1-I)
+               CLOUD_WEIGHT_ABSORPTIVITY(L, I)
+     &            =CLOUD_WEIGHT_ABSORPTIVITY_G(L, NLEVS+1-I)
+            ENDDO
+         ENDDO
+      ENDIF
+!
+!
+!     TOTAL CLOUD FRACTION ON MODEL LEVELS.
+!
+      IF (L_TOTAL_CLOUD_ON_LEVELS) THEN
+         DO I=1, NCLDS
+            DO L=1, N_PROFILE
+               TOTAL_CLOUD_ON_LEVELS(L, I)=W_CLOUD(L, NLEVS+1-I)
+            ENDDO
+         ENDDO
+      ENDIF
+*DECLARE FXCA3A
+*I FXCA3A.87
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION
+     &   , CLOUD_WEIGHT_EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY
+     &   , CLOUD_WEIGHT_ABSORPTIVITY
+*I FXCA3A.456
+     &   , L_CLOUD_ABSORPTIVITY
+!             FLAG TO CALCULATE ABSORPTIVITY OF CLOUDS
+!             (ONLY INFRA-RED)
+     &   , L_CLOUD_EXTINCTION
+!             FLAG TO CALCULATE EXTINCTION OF CLOUDS
+!             (ONLY SOLAR)
+*I ADB1F401.450
+!
+!     DIAGNOSTICS FOR CLOUDS
+      REAL      !, INTENT(OUT)
+     &     CLOUD_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             ABSORPTIVITY OF CLOUD WEIGHTED BY CLOUD FRACTION
+!             AND UPWARD CLEAR-SKY INFRA-RED FLUX.
+     &   , CLOUD_WEIGHT_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTS TO BE APPLIED TO ABSORPTIVIES.
+     &   , CLOUD_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             ABSORPTIVITY OF CLOUD WEIGHTED BY CLOUD FRACTION
+!             AND DOWNWARD CLEAR-SKY SOLAR FLUX.
+     &   , CLOUD_WEIGHT_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTS TO BE APPLIED TO EXTINCTIONS.
+*I ADB1F401.454
+!
+!     SECONDARY ARRAYS FOR DIAGNOSTICS
+      REAL
+     &     CLOUD_ABSORPTIVITY_BAND(NPD_PROFILE, NPD_LAYER)
+!             ABSORPTIVITY OF CLOUD IN A PARTICULAR BAND
+     &   , CLOUD_EXTINCTION_BAND(NPD_PROFILE, NPD_LAYER)
+!             ABSORPTIVITY OF CLOUD IN A PARTICULAR BAND
+*I ADB1F401.462
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION
+     &   , CLOUD_WEIGHT_EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY
+     &   , CLOUD_WEIGHT_ABSORPTIVITY
+*D FXCA3A.874
+     &   , NPD_PROFILE, NPD_LAYER
+*I FXCA3A.1027
+     &      , FRAC_CLOUD
+     &      , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION_BAND
+     &      , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY_BAND
+*D FXCA3A.1515
+         CALL R2_COUPLE_DIAG(N_PROFILE, N_LAYER, L_NET, ISOLIR
+*D FXCA3A.1531
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION_BAND
+     &   , FLUX_DIRECT_CLEAR_BAND
+     &   , N_CLOUD_TOP, N_CLOUD_PROFILE, I_CLOUD_PROFILE
+     &   , W_CLOUD
+     &   , CLOUD_EXTINCTION, CLOUD_WEIGHT_EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY_BAND
+     &   , FLUX_TOTAL_CLEAR_BAND
+     &   , CLOUD_ABSORPTIVITY, CLOUD_WEIGHT_ABSORPTIVITY
+     &   , NPD_PROFILE, NPD_LAYER
+*DECLARE DIAG3A
+*I DIAG3A.76
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION
+     &   , CLOUD_WEIGHT_EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY
+     &   , CLOUD_WEIGHT_ABSORPTIVITY
+*D DIAG3A.77
+     &   , NPD_PROFILE, NPD_LAYER
+*I DIAG3A.90
+     &   , NPD_LAYER
+!             MAXIMUM NUMBER OF LAYERS
+*I DIAG3A.105
+      LOGICAL   !, INTENT(IN)
+     &     L_CLOUD_EXTINCTION
+!             FLAG TO CALCULATE CLOUDY EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY
+!             FLAG TO CALCULATE CLOUDY ABSORPTIVITY
+*I DIAG3A.118
+!
+      REAL      !, INTENT(OUT)
+     &     CLOUD_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             OVERALL EXTINCTION OF CLOUDS
+     &   , CLOUD_WEIGHT_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTING FOR CLOUD EXTINCTION
+     &   , CLOUD_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             OVERALL ABSORPTIVITY OF CLOUDS
+     &   , CLOUD_WEIGHT_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTING FOR CLOUD ABSORPTIVITY
+!
+!
+!
+!     LOCAL VARIABLES
+      INTEGER
+     &     I
+!             LOOP VARIABLE
+*I DIAG3A.138
+!
+      IF (L_CLOUD_EXTINCTION) THEN
+         DO I=1, NPD_LAYER
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_EXTINCTION(1, I))
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_WEIGHT_EXTINCTION(1, I))
+         ENDDO
+      ENDIF
+!
+      IF (L_CLOUD_ABSORPTIVITY) THEN
+         DO I=1, NPD_LAYER
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_ABSORPTIVITY(1, I))
+            CALL R2_ZERO_1D(N_PROFILE, CLOUD_WEIGHT_ABSORPTIVITY(1, I))
+         ENDDO
+      ENDIF
+*D DIAG3A.163
+      SUBROUTINE R2_COUPLE_DIAG(N_PROFILE, N_LAYER, L_NET, ISOLIR
+*D DIAG3A.175
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION_BAND
+     &   , FLUX_DIRECT_CLEAR_BAND
+     &   , N_CLOUD_TOP, N_CLOUD_PROFILE, I_CLOUD_PROFILE
+     &   , W_CLOUD
+     &   , CLOUD_EXTINCTION, CLOUD_WEIGHT_EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY_BAND
+     &   , FLUX_TOTAL_CLEAR_BAND
+     &   , CLOUD_ABSORPTIVITY, CLOUD_WEIGHT_ABSORPTIVITY
+     &   , NPD_PROFILE, NPD_LAYER
+*I DIAG3A.192
+     &   , NPD_LAYER
+!             MAXIMUM NUMBER OF ATMOSPHERIC LAYERS
+*I DIAG3A.196
+     &   , N_LAYER
+!             NUMBER OF LAYERS IN THE ATMOSPHERE
+*I DIAG3A.214
+     &   , L_CLOUD_EXTINCTION
+!             CALCULATE CLOUD EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY
+!             CALCULATE CLOUD ABSORPTIVITY
+*I DIAG3A.248
+!
+!
+!     PROPERTIES OF CLOUDS:
+!
+      INTEGER   !, INTENT(IN)
+     &     N_CLOUD_TOP
+!             TOPMOST CLOUDY LAYER
+     &   , N_CLOUD_PROFILE(NPD_LAYER)
+!             NUMBER OF CLOUDY PROFILES IN EACH LAYER
+     &   , I_CLOUD_PROFILE(NPD_PROFILE, NPD_LAYER)
+!             PROFILES CONTAINING CLOUDS
+!
+      REAL      !, INTENT(IN)
+     &     CLOUD_EXTINCTION_BAND(NPD_PROFILE, NPD_LAYER)
+!             EXTINCTION OF CLOUD IN THE CURRENT BAND
+     &   , CLOUD_ABSORPTIVITY_BAND(NPD_PROFILE, NPD_LAYER)
+!             ABSORPTIVITY OF CLOUD IN THE CURRENT BAND
+     &   , W_CLOUD(NPD_PROFILE, NPD_LAYER)
+!             TOTAL CLOUD FRACTION
+!
+!     FLUXES FOR WEIGHTING CLOUDY DIAGNOSTICS
+      REAL
+     &     FLUX_DIRECT_CLEAR_BAND(NPD_PROFILE, 0: NPD_LAYER)
+!             DIRECT CLEAR-SKY FLUX
+     &   , FLUX_TOTAL_CLEAR_BAND(NPD_PROFILE, 2*NPD_LAYER+2)
+!             TOTAL (DIFFERENTIAL) CLEAR-SKY FLUX
+!
+*I DIAG3A.262
+!
+!     INCREMENTED CLOUDY FIELDS:
+      REAL      !, INTENT(INOUT)
+     &     CLOUD_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             OVERALL EXTINCTION OF CLOUDS WEIGHTED WITH CLOUD AMOUNT
+!             AND CLEAR-SKY DIRECT FLUX.
+     &   , CLOUD_WEIGHT_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTING FOR CLOUD EXTINCTION
+     &   , CLOUD_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             OVERALL ABSORPTIVITY OF CLOUDS WEIGHTED WITH CLOUD AMOUNT
+!             AND CLEAR-SKY FLUX.
+     &   , CLOUD_WEIGHT_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             WEIGHTING FOR CLOUD ABSORPTIVITY
+*I DIAG3A.268
+     &   , I
+!             LOOP VARIABLE
+     &   , LL
+!             GATHERED LOOP VARIABLE
+*I DIAG3A.414
+!
+!
+!
+!     SPECTRAL DIAGNOSTICS FOR CLOUDS:
+!
+      IF (L_CLOUD_EXTINCTION) THEN
+!
+!        INCREMENT THE ARRAYS OF DIAGNOSTICS. THE EXTINCTION
+!        CALCULATED IN THIS BAND IS A MEAN VALUE WEIGHTED WITH THE
+!        FRACTIONS OF INDIVIDUAL TYPES OF CLOUD (WHICH SUM TO 1).
+!        HERE IT IS WEIGHTED WITH THE CLEAR-SKY DIRECT SOLAR
+!        FLUX IN THE BAND AT THE TOP OF THE CURRENT
+!        LAYER AND THE TOTAL AMOUNT OF CLOUD IN THE GRID-BOX.
+!        THIS DEFINITION HAS THE ADVANTAGE OF CONVENIENCE, BUT THERE
+!        APPEARS TO BE NO OPTIMAL DEFINITION OF AN AVERAGE EXTINCTION.
+!
+         DO I=N_CLOUD_TOP, N_LAYER
+            DO LL=1, N_CLOUD_PROFILE(I)
+               L=I_CLOUD_PROFILE(LL, I)
+               CLOUD_WEIGHT_EXTINCTION(L, I)
+     &            =CLOUD_WEIGHT_EXTINCTION(L, I)
+     &            +W_CLOUD(L, I)*FLUX_DIRECT_CLEAR_BAND(L, I-1)
+               CLOUD_EXTINCTION(L, I)
+     &            =CLOUD_EXTINCTION(L, I)
+     &            +W_CLOUD(L, I)*FLUX_DIRECT_CLEAR_BAND(L, I-1)
+     &            *CLOUD_EXTINCTION_BAND(L, I)
+            ENDDO
+         ENDDO
+!
+      ENDIF
+!
+      IF (L_CLOUD_ABSORPTIVITY) THEN
+!
+!        INCREMENT THE ARRAYS OF DIAGNOSTICS. THE ABSORPTIVITY
+!        CALCULATED IN THIS BAND IS A MEAN VALUE WEIGHTED WITH THE
+!        FRACTIONS OF INDIVIDUAL TYPES OF CLOUD (WHICH SUM TO 1).
+!        HERE IT IS WEIGHTED WITH THE MODULUS OF THE CLEAR_SKY
+!        DIFFERENTIAL FLUX IN THE BAND AT THE TOP OF THE CURRENT
+!        LAYER AND THE TOTAL AMOUNT OF CLOUD IN THE GRID-BOX AS THE
+!        DIAGNOSTIC IS A MEASURE OF THE EFFECT OF INTRODUCING AN
+!        INFINITESIMAL LAYER OF LAYER AT THE TOP OF THE CURRENT
+!        LAYER INTO A CLEAR ATMOSPHERE ON THE UPWARD FLUX AT THE
+!        TOP OF THE CLOUD.
+!
+         DO I=N_CLOUD_TOP, N_LAYER
+            DO LL=1, N_CLOUD_PROFILE(I)
+               L=I_CLOUD_PROFILE(LL, I)
+               CLOUD_WEIGHT_ABSORPTIVITY(L, I)
+     &            =CLOUD_WEIGHT_ABSORPTIVITY(L, I)
+     &            +W_CLOUD(L, I)*ABS(FLUX_TOTAL_CLEAR_BAND(L, 2*I-1))
+               CLOUD_ABSORPTIVITY(L, I)
+     &            =CLOUD_ABSORPTIVITY(L, I)
+     &            +W_CLOUD(L, I)*ABS(FLUX_TOTAL_CLEAR_BAND(L, 2*I-1))
+     &            *CLOUD_ABSORPTIVITY_BAND(L, I)
+            ENDDO
+         ENDDO
+!
+      ENDIF
+*DECLARE GREYK3A
+*I GREYK3A.45
+     &   , FRAC_CLOUD
+     &   , L_CLOUD_EXTINCTION, CLOUD_EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY, CLOUD_ABSORPTIVITY
+*I GREYK3A.225
+!
+!
+!     VARIABLES REQUIRED FOR EXTRA DIAGNOSTIC CALCULATIONS.
+!
+      LOGICAL   !, INTENT(IN)
+     &     L_CLOUD_EXTINCTION
+!             FLAG FOR EXPLICIT CALCULATION OF EXTINCTION
+     &   , L_CLOUD_ABSORPTIVITY
+!             FLAG FOR EXPLICIT CALCULATION OF ABSORPTIVITY
+!
+      REAL      !, INTENT(IN)
+     &     FRAC_CLOUD(NPD_PROFILE, NPD_LAYER, NPD_CLOUD_TYPE)
+!             FRACTIONS OF EACH TYPE OF CLOUD
+*I GREYK3A.247
+!
+      REAL      !, INTENT(OUT)
+     &     CLOUD_EXTINCTION(NPD_PROFILE, NPD_LAYER)
+!             MEAN CLOUD EXTINCTION
+     &   , CLOUD_ABSORPTIVITY(NPD_PROFILE, NPD_LAYER)
+!             MEAN CLOUD ABSORPTIVITY
+*I GREYK3A.484
+!
+!
+!     INITIALIZE ARRAYS FOR DIAGNOSTIC USE.
+!
+      IF (L_CLOUD_EXTINCTION) THEN
+         DO I=1, N_LAYER
+            DO L=1, N_PROFILE
+               CLOUD_EXTINCTION(L, I)=0.0E+00
+            ENDDO
+         ENDDO
+      ENDIF
+!
+      IF (L_CLOUD_ABSORPTIVITY) THEN
+         DO I=1, N_LAYER
+            DO L=1, N_PROFILE
+               CLOUD_ABSORPTIVITY(L, I)=0.0E+00
+            ENDDO
+         ENDDO
+      ENDIF
+*I GREYK3A.584
+!
+!
+!           EXTRA CALCULATIONS FOR DIAGNOSTICS.
+!
+            IF (L_CLOUD_EXTINCTION) THEN
+               DO I=N_CLOUD_TOP, N_LAYER
+                  DO LL=1, N_CLOUD_PROFILE(I)
+                     L=I_CLOUD_PROFILE(LL, I)
+                     CLOUD_EXTINCTION(L, I)
+     &                  =CLOUD_EXTINCTION(L, I)
+     &                  +K_EXT_TOT_CLOUD_COMP(L, I)
+     &                  *FRAC_CLOUD(L, I, I_CLOUD_TYPE(K))
+                  ENDDO
+               ENDDO
+            ENDIF
+!
+!
+            IF (L_CLOUD_ABSORPTIVITY) THEN
+               DO I=N_CLOUD_TOP, N_LAYER
+                  DO LL=1, N_CLOUD_PROFILE(I)
+                     L=I_CLOUD_PROFILE(LL, I)
+                     CLOUD_ABSORPTIVITY(L, I)
+     &                  =CLOUD_ABSORPTIVITY(L, I)
+     &                  +(K_EXT_TOT_CLOUD_COMP(L, I)
+     &                  -K_EXT_SCAT_CLOUD_COMP(L, I))
+     &                  *FRAC_CLOUD(L, I, I_CLOUD_TYPE(K))
+                  ENDDO
+               ENDDO
+            ENDIF
+*/
+*/ Contents of file= ftj1f405
+*/
+*ID FTJ1F405
+*/ User-diagnostic code in RAD_CTL1 to provide ozone as a full-field
+*/ diagnostic after LW radiation (radiation timesteps only).
+*/ The stashcode is 2,260 and 3D workspace in STASHWORK is required
+*/ only if the diagnostic is requested as output.
+*/
+*/ This mod should work against vn4.3 or vn4.4 or 4.5.
+*/   Author:   Tim Johns  30 Jan 1998.
+*/   Reviewer: William Ingram  ??
+*/
+*/ The user STASHmaster file to go with this is:
+*/
+*/ H1| SUBMODEL_NUMBER=1
+*/ H2| SUBMODEL_NAME=ATMOS
+*/ H3| UM_VERSION=4.4
+*/ #
+*/ #|Model |Sectn | Item |Name                                |
+*/ #|Space |Point | Time | Grid |LevelT|LevelF|LevelL|PseudT|PseudF|PseudL|LevCom|
+*/ #| Option Codes         | Version Mask         |
+*/ #|DataT |DumpP | PC1  PC2  PC3  PC4  PC5  PC6  PC7  PC8  PC9  PCA |
+*/ #|Rotate| PPFC | USER | LBVC | BLEV | TLEV |RBLEVV| CFLL | CFFF |
+*/ #
+*/ #===============================================================================
+*/ #
+*/ 1|    1 |    2 |  260 |OZONE CONCENTRATION AFTER LW        |
+*/ 2|    0 |    0 |    2 |    1 |    1 |    1 |    2 |    0 |    0 |    0 |    1 |
+*/ 3| 00000000000000000000 | 00000000000000000101 |
+*/ 4|    1 |    2 | -99  -99  -99  -99  -99  -99  -99  -99  -99  -99 |
+*/ 5|    0 |  453 |    0 |    9 |    0 |    0 |    0 |    0 |    0 |
+*/ #
+*/ .. NB: it sets upper and lower level range to theta levels
+*/        rather than available ozone levels, which didn't work.
+*/
+*DECLARE RAD_CTL1
+*I RAD_CTL1.1004
+
+        IF(SF(260,2)) THEN
+
+CL 2.4.3.1  Full field ozone (expanded from zonal as necessary)
+
+      CALL COPYDIAG_3D (STASHWORK(SI(260,2,im_index)),
+     &                  OZONE_1(1,1),
+     &         FIRST_POINT,LAST_POINT,P_FIELD,ROW_LENGTH,OZONE_LEVELS,
+     &         STLIST(1,STINDEX(1,260,2,im_index)),LEN_STLIST,
+     &         STASH_LEVELS,NUM_STASH_LEVELS+1,
+     &         im_ident,2,260,
+*CALL ARGPPX
+     &         ICODE,CMESSAGE)
+
+          IF(ICODE.GT.0) THEN
+            RETURN
+          END IF
+
+        END IF
+*/
+*/ Contents of file= gsm1f406
+*/
+*ID GSM1F406
+*/ U.M. 4.6 unix / source code change form / header   version 08/12/98
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/ SOC: Change TIMER call to prevent barrier hang.
+*/
+*/ Advised to use with Hydrology 5A (Section 8 Moses I, HadCM3 option)
+*/ Strictly only required if using TIMER (LTIMER = .TRUE. in CNTLALL
+*/ and CONTCNTL) but has no side effects if not.
+*/ Prevents failure when certain PEs have no landpoints (eg on 6x4 pes)
+*/ 26/11/98
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> Steve Mullerworth E-mail:-> sdmullerworth@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadCM3
+*/  TESTS RUN BY [PERSON]:-> Cyndy Bunton
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Forecast dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/ ......................................................................
+*/                ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE HEATCP5A
+*I ACB2F405.2
+!  4.5   11/12/98    TIMER calls changed. S.D.Mullerworth
+*D HEATCP5A.113
+        CALL TIMER('HEATCAP ',103)
+*D HEATCP5A.175
+        CALL TIMER('HEATCAP ',104)
+*DECLARE SFSNOW2A
+*I ARE2F404.490
+!  4.5   11/12/98    TIMER calls changed. S.D.Mullerworth
+*D AJS1F401.1519
+        CALL TIMER('SFSNOW  ',103)
+*D AJS1F401.1522
+        CALL TIMER('SFSNOW  ',104)
+*/
+*/ Contents of file= gsm4f406.PUM
+*/
+*IDENT GSM4F406
+*/ U.M. 4.6 unix / source code change form / header   version 08/12/98
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/ SOC: Add oneover_v call to CONVEC3C for T3E
+*/
+*/ Optimise calculation of reciprocal of PSTAR
+*/ S.D.Mullerworth 19/02/99
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> Steve Mullerworth E-mail:-> sdmullerworth@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadCM3,HadAM3,HadSM3
+*/  TESTS RUN BY [PERSON]:-> S.D.Mullerworth
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Forecast dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/ Y Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/  A05_3C
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED: T3E added to CONVEC3C
+*/ ......................................................................
+*/                ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE CONVEC3C
+*I ADR1F405.28
+!LL  4.6   19/02/99  Replace reciprocal with oneover_v. S.D.Mullerworth
+*D CONVEC3C.796
+     *         DQS_DTH,COR_ENGY,DD_CALL,CALC_3D_CCA,oneover_v
+*I CONVEC3C.814
+*IF DEF,VECTLIB
+      CALL oneover_v(NPNTS,PSTAR,RECIP_PSTAR)
+*ELSE
+*I CONVEC3C.817
+*ENDIF
+*/
+*/ Contents of file= h3dbqlim
+*/
+*/
+*/  copied from ~t20db/um_mods1/h3dbqlim  18/3/96
+*/  unchanged at vn4.4                    13/01/98
+*/  unchanged at vn4.5                    15/01/99
+*/ Lower limit on specific humidity.
+*/
+*DECLARE FILL3A
+*D FILL3A.150
+      PARAMETER(H2OLMN=2.5E-6)
+*D FILL3A.206
+            GAS_MIX_RATIO(L, I, IUMP_H2O)
+     &         =MAX(H2O(LG, NLEVS+1-I), H2OLMN)
+*/
+*/ Contents of file= nomsrest
+*/
+*ID NOMSREST
+*/
+*/  Modset to stop the total mass of the atmosphere being re-set for
+*/    use next time to the value it's just been corrected from !
+*/  Just deletes one unthinking line, & alters a comment to match.
+*/                                                        WJI 3/9/99
+*DECLARE ATMPHY1
+*D ATMPHY1.489
+C SWAP MODIFIED TOTAL DRY ENERGY OF ATMOSPHERE
+*D ATMPHY1.491
+*/
+*/ Contents of file= tjnowrit
+*/
+*ID TJNOWRIT
+*DC WRITDM1A
+*/
+*/ Do not write various statements when writing dumps (mod to 4.2)
+*/
+*/ Name(s) of Author(s):    Tim Johns
+*/ Name(s) of Reviewer(s):  Not applicable.
+*/
+*/       - Modules affected:  WRITDM1A, WRITHE1A
+*/
+*/       - Depends on the following mods for update:  GDG0F401, UDR1F401
+*/
+*I GDG0F401.1596
+!     4.2  19/12/96  Delete various write statements.   Tim Johns
+*D WRITDM1A.112,WRITDM1A.113
+!     WRITE(6,'(/,'' WRITING UNIFIED MODEL DUMP ON UNIT'',I3)')NFTOUT
+!     WRITE(6,'('' #####################################'',/)')
+*D WRITDM1A.208,WRITDM1A.214
+!      WRITE(6,'('' '')')
+!      IF (FIXHD(5).GE.6 .AND. FIXHD(5).LE.9) THEN ! AC/VarObs/Cx/Cov
+!        WRITE(6,'('' OBSERVATION DATA'')')
+!      ELSE
+!        WRITE(6,'('' MODEL DATA'')')
+!      ENDIF
+!      WRITE(6,'('' '',I8,'' words long'')')FIXHD(161)
+*D WRITDM1A.218
+!     WRITE(6,'('' '')')
+*DC WRITHE1A
+*I UDR1F401.2
+!     4.2    19/12/96  Delete various write statements.  Tim Johns
+*D WRITHE1A.294,WRITHE1A.296
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' LEVEL DEPENDENT CONSTANTS'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(111)*FIXHD(112)
+*D WRITHE1A.339,WRITHE1A.341
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' ROW DEPENDENT CONSTANTS'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(116)*FIXHD(117)
+*D WRITHE1A.383,WRITHE1A.385
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' COLUMN DEPENDENT CONSTANTS'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(121)*FIXHD(122)
+*D WRITHE1A.427,WRITHE1A.429
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' FIELD DEPENDENT CONSTANTS'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(126)*FIXHD(127)
+*D WRITHE1A.471,WRITHE1A.473
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' EXTRA CONSTANTS'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(131)
+*D WRITHE1A.515,WRITHE1A.517
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' TEMPORARY HISTORY BLOCK'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(136)
+*D WRITHE1A.560,WRITHE1A.562
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' COMPRESSED FIELD INDEX NO 1'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(141)
+*D WRITHE1A.603,WRITHE1A.605
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' COMPRESSED FIELD INDEX NO 2'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(143)
+*D WRITHE1A.646,WRITHE1A.648
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' COMPRESSED FIELD INDEX NO 3'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(145)
+*D WRITHE1A.696,WRITHE1A.698
+!      WRITE(6,'('' '')')
+!      WRITE(6,'('' LOOKUP TABLE'')')
+!      WRITE(6,'('' '',I8,'' 64-bit words long'')')FIXHD(151)*FIXHD(152)
+*/
+*/       - End of mod TJNOWRIT
+*/
+*/
+*/ Contents of file= gdr2f406
+*/
+*ID GDR2F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Remove flush of Unit 6 in U_MODEL.
+*/
+*/->: fuller description of mod.: purpose, relevant configurations,
+*/-> applicable previous releases, dependencies
+*/
+*/ At 4.5, code was added to flush Unit 6 at the end if each timestep.
+*/ It increases the timings in UM runs so is being removed.
+*/ This modset is recommended for use in all 4.5 runs.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]: Dave Robinson E-mail: drobinson@meto.gov.uk
+*/ Reviewer[s]: Steve Mullerworth E-mail: sdmullerworth@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> Global/Climate
+*/  TESTS RUN BY [PERSON]:-> D. Robinson/S Mullerworth
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/
+*/  U_MODEL1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/
+*/  None
+*/
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE U_MODEL1
+*B U_MODEL1.14
+!LL  4.6  14/07/99  Remove flush of Unit 6 at end of timestep.
+!LL                 D. Robinson
+*D GPB0F405.15,18
+*/
+*/ Contents of file= gdr3f406
+*/
+*ID GDR3F406
+*/
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Correct filenames of reinitialised boundary datasets.
+*/
+*/->: fuller description of mod.: purpose, relevant configurations,
+*/-> applicable previous releases, dependencies
+*/
+*/ The filenaming convention for boundary datasets was changed at
+*/ Vn 4.5 (in GDR2F405) and the filenaming for re-initialised boundary
+*/ datasets was set up incorrectly. This modset corrects this.
+*/ Required in atmos or ocean runs setting up reinitialised
+*/ boundary datasets. Not required in operational suite.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]: Dave Robinson E-mail:-> drobinson@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [Y|N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/
+*/  GET_NAM2
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/
+*/  None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/
+*/  None
+*/
+*////////////////////////////////////////////////////////////////////////
+*/
+*DECLARE GET_NAM2
+*B TJ080294.479
+!LL  4.6  19/07/99  Correct new filenaming convention for reinitialised
+!LL                 boundary files. D. Robinson.
+*D DR240293.600,GET_NAM2.247
+                  FILETYPE_2=LETTER_3
+*D GET_NAM2.255
+                  FILETYPE_2=LETTER_3
+*/
+*/ Contents of file= gsm2f406
+*/
+*ID GSM2F406
+*/ U.M. 4.6 unix / source code change form / header   version 08/12/98
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/ SOC: Remove most of LSMASK=.TRUE. lines from TSTMSK
+*/
+*/ This modset can be used in all configurations. It rejects requests
+*/ for some unavailable STASH items where before, the request was not
+*/ rejected.
+*/ TSTMSK initialises LSMASK to TRUE at top, so no other LSMASK=.TRUE.
+*/ are required. Some that were removed were bugs that reversed a
+*/ preceding setting to false (eg GSS3F401.1462 and ACN2F405.14)
+*/ others that were removed were superfluous and confusing - people
+*/ making changes were copying the logic and introducing bugs.
+*/ 15/01/99
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> Steve Mullerworth E-mail:-> sdmullerworth@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadCM3
+*/  TESTS RUN BY [PERSON]:-> S.D.Mullerworth
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Forecast dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/ ......................................................................
+*/                ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE TSTMSK1
+*I OOM1F405.12
+!  4.6  15/01/98  Get rid of all the LMASK=.TRUE. after the first.
+!                 S.D.Mullerworth
+*D GSS3F401.1419,GSS3F401.1424
+              END IF
+*D GSS3F401.1434,GSS3F401.1436
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1443,GSS3F401.1444
+*D GSS3F401.1449,GSS3F401.1451
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1456,GSS3F401.1457
+*D GSS3F401.1461,GSS3F401.1462
+*D ACN2F405.13,ACN2F405.14
+*D GSS3F401.1469,GSS3F401.1470
+*D GSS3F401.1476,GSS3F401.1477
+*D ASK1F405.36,ASK1F405.37
+*D GSS3F401.1481,GSS3F401.1483
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1487,GSS3F401.1488
+*D AWO0F405.59,AWO0F405.60
+*D AWO0F405.66,AWO0F405.67
+*D GSS3F401.1493,GSS3F401.1495
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1502,GSS3F401.1503
+*D GSS3F401.1507,GSS3F401.1509
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1597,GSS3F401.1601
+            END IF
+*D GSS3F401.1671,GSS3F401.1675
+              END IF
+*D GSS3F401.1679,GSS3F401.1682
+        IF (SUM_IOPN.NE.0) THEN
+          N2N1=MOD( IOPN(1),100)
+*D GSS3F401.1738,GSS3F401.1739
+*D GSS3F401.1744,GSS3F401.1746
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1763,GSS3F401.1764
+*D GSS3F401.1773,GSS3F401.1776
+          IF (SUM_IOPN.NE.0) THEN
+            N2N1=MOD( IOPN(1),100)
+*D GSS3F401.1834,GSS3F401.1835
+*D GSS3F401.1846,GSS3F401.1848
+        IF (SUM_IOPN.NE.0) THEN
+*D GSS3F401.1864,GSS3F401.1865
+*/
+*/ Contents of file= osy1f405_change
+*/
+*ID MJRADVCH
+*DECLARE ADVSRCE
+*D ADVSRCE.391,ADVSRCE.394
+          x_div(i,k)=(flux(i,k)-flux(i+1,k))*dxr(i)*recip_cos(j)
+          source(i,k)=x_div(i,k)
+*D ADVSRCE.536,ADVSRCE.542
+          y_div(i,k)=(fluxs(i,k)-fluxn(i,k))*dyr(j)
+          source(i,k)=source(i,k)+y_div(i,k)
+*D ADVSRCE.646,ADVSRCE.648
+          z_div(i,k)=(flux(i,k+1)-flux(i,k))/dz(k)
+          source(i,k)=source(i,k)+z_div(i,k)
+

@@ -1,0 +1,20 @@
+*IF DEF,A14_1A                                                             DIAENG1A.2     
+C                                                                          GTS2F400.2070  
+      SUBROUTINE DIAENGY                                                   DIAENG1A.3     
+C LENGTHS:                                                                 DIAENG1A.4     
+C                 NONE                                                     DIAENG1A.5     
+C PRIMARY DATA:                                                            DIAENG1A.6     
+C                 NONE                                                     DIAENG1A.7     
+C DIAGNOSTICS IN:                                                          DIAENG1A.8     
+C                 NONE                                                     DIAENG1A.9     
+C DIAGNOSTICS OUT:                                                         DIAENG1A.10    
+C                 NONE                                                     DIAENG1A.11    
+C DUMMY COMPONENT D318                                                     DIAENG1A.12    
+C DIAGNOSE TOTAL DIAENGY                                                   DIAENG1A.13    
+      RETURN                                                               DIAENG1A.14    
+      END                                                                  DIAENG1A.15    
+C  ATM_PHYS                                                                DIAENG1A.16    
+      SUBROUTINE ADJ_ENGY                                                  DIAENG1A.17    
+      RETURN                                                               DIAENG1A.18    
+      END                                                                  DIAENG1A.19    
+*ENDIF                                                                     DIAENG1A.20    

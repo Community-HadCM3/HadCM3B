@@ -1,0 +1,23 @@
+*IDENT dic_alk.mod
+*/set DIC and alk to sensible values if they go negative
+*/
+*DECLARE BIOLOGY
+*I BIOLOGY.614
+
+        if (TA(I,K,TCO2_TRACER).lt.1000.) then
+         TA(I,K,TCO2_TRACER)=1000.
+        end if
+
+        if (TA(I,K,TCO2_TRACER).gt.4000.) then
+         TA(I,K,TCO2_TRACER)=4000.
+        end if
+
+*I BIOLOGY.634
+
+        if (TA(I,K,ALK_TRACER).lt.1400.0) then
+         TA(I,K,ALK_TRACER)=1400.
+        end if
+
+        if (TA(I,K,ALK_TRACER).gt.4000.) then
+         TA(I,K,ALK_TRACER)=4000.
+        end if

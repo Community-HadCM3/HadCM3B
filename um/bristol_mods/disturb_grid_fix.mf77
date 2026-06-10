@@ -1,0 +1,38 @@
+*IDENT dist_upd
+*//
+*//
+*// Chris Jones. 5 Mar 2025. Fix to stop double from/to land compression
+*//              of DISTURB. Eventually would want to do this for all
+*//              land-fields being updated
+*//
+*//
+*//-------------
+*DECLARE GENSCT1A
+*//-------------
+*I GENSCT1A.53
+     &, I ! add loop counter
+*I GENSCT1A.139
+! test for DISTURB, and skip the FROM land points call
+      IF ((ADDR_INFO(d1_imodl) .EQ. 1) .AND.
+     &    (ADDR_INFO(d1_section) .EQ. 0) .AND.
+     &    (ADDR_INFO(d1_item) .EQ. 219)) THEN  ! this is DISTURB
+         WRITE(6,*)'***CDJ*** dont expand DISTURB, just copy'
+         DO I=1,glsize(1)*glsize(2)
+            buf_expand(I) = GLOBAL_FIELD(I)
+         ENDDO
+      ELSE ! call from-land as before
+*I GENSCT1A.142
+      ENDIF ! DISTURB fix
+
+*I GENSCT1A.159
+! also skip compression back to land poitns for DISTURB
+      IF ((ADDR_INFO(d1_imodl) .EQ. 1) .AND.
+     &    (ADDR_INFO(d1_section) .EQ. 0) .AND.
+     &    (ADDR_INFO(d1_item) .EQ. 219)) THEN  ! this is DISTURB
+         WRITE(6,*)'***CDJ*** dont compress DISTURB, just copy'
+         DO I=1,lasize(1)*lasize(2)
+            LOCAL_FIELD(I) = buf_expand_local(I)
+         ENDDO
+      ELSE ! call from-land as before
+*I GENSCT1A.167
+      ENDIF ! DISTURB fix

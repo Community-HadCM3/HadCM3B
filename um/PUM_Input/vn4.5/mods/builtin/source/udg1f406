@@ -1,0 +1,84 @@
+*ID PXDG1406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Corrections to reconfiguration for portable model
+*/->: Logic for adding perturbation to ThetaL in PERTURB1 corrected
+*/->  Non-T3E branch in QSAT_VARS corrected
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [  N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y  ]
+*/ .....................................................................
+*/   Author[s]:-> D.M. Goddard E-mail:-> dgoddard@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [  N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [  N]
+*/  USER INTERFACE ACTION REQUIRED?              [  N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [  N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [  N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [Y|N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> QSATVAR1
+*/    PERTURB1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE QSATVAR1
+*DELETE UIE2F404.1322,1323
+! 4.4      09/04/97  Comments about thetaL qT changed to theta and
+!                    in line with changes made in UMDP107 Ian Edmond
+! 4.5      14/09/98  Optimisation changes for T3E D.M. Goddard
+! 4.6      29/07/99  Correct compile error in non-T3E branch D.M. Goddard
+*BEFORE QSATVAR1.118
+         Do i=1,p_field
+*DECLARE PERTURB1
+*BEFORE PERTURB1.20
+!    4.6 29/07/99      Correct polar row adjustment for THETAL
+!                      Author D.M. Goddard
+*DELETE UDG3F405.408
+          IF(LPOLARCHK)THEN

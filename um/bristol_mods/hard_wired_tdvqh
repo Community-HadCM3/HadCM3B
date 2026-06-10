@@ -1,0 +1,174 @@
+*ID HWIRED_tdvqh
+*/
+*DECLARE C_LSPFRM
+*D CR190293.11
+     +CT=0.000269,      ! Reciprocal time constant for conversion of
+*D CR190293.18
+     +VF1=1.339,        ! Tunable speed in Heymsfield formula (m/s).
+*D ARN1F304.11
+     +CT=0.000269,      ! Reciprocal time constant for conversion of
+*D ARN1F304.18
+     +VF1=1.339,        ! Tunable speed in Heymsfield formula (m/s).
+*D AYY2F400.33
+     +CT=0.000269,      ! Reciprocal time constant for conversion of
+*D AYY2F400.35
+     +VF1=1.339,        ! Tunable speed in Heymsfield formula (m/s).
+*/
+*/ Added by David Sexton to include ENTCOEF 30/07/02
+*/ Adding commented out lines to set REAL ENTCOEF=3.0
+*/
+*DECLARE ENTCNST
+*D API2F400.407
+      PARAMETER (ENTCOEF = 2.789,SH_FAC=1.0)
+*/
+*DECLARE CAPECNST
+*D CAPECNST.6
+      PARAMETER(CAPE_TS = 7200.0                                   )
+*/
+*/ Added by David Sexton to include CHARNOCK 31/07/02
+*/
+*DECLARE C_CHARNK
+*D C_CHARNK.7
+      PARAMETER(CHARNOCK=0.012)
+*D ARN1F404.43
+      PARAMETER(CHARNOCK=0.012)
+*/
+*/ changed to include Z0MSEA_VAL from ctile_9_new, because mods clashed
+*/  CDJ 3/9/02
+*/
+*DECLARE C_ROUGH
+*D C_ROUGH.13
+      PARAMETER(Z0FSEA=1.3E-3,
+*/
+*/ Added by David Sexton  31/07/02
+*/
+*/
+*DECLARE FILL3A
+*I FILL3A.789
+      REAL ICE_SIZE
+      PARAMETER(ICE_SIZE=30.E-6)    ! default value ice particle size
+*D ADB2F404.89
+               CONDENSED_DIM_CHAR(L, I, IP_CLCMP_ST_ICE)=ICE_SIZE
+*D ADB2F404.122
+               CONDENSED_DIM_CHAR(L, I, IP_CLCMP_CNV_ICE)=ICE_SIZE
+*/
+*/ Added by David Sexton to include aysmptotic length scale lambda 31/07/02
+*/ This section assumes that C_SLBC21 has already been added to EXCOEF*.dk for G0
+*/      REAL ASYM_LAMBDA     ! New variable which can be set in CNTLATM
+*/                           ! for asymptotic length scale lambda
+*/
+*DECLARE EXCOEF3A
+*D EXCOEF3A.177
+        LAMBDAM = MAX ( LAMBDA_MIN , ASYM_LAMBDA*ZH(I) )
+*I EXCOEF3A.150
+      REAL ASYM_LAMBDA
+      ASYM_LAMBDA=0.15
+*DECLARE EXCOEF6A
+*D ARN0F405.803
+        LAMBDAM = MAX ( LAMBDA_MIN , ASYM_LAMBDA*ZH_LOCAL(I) )
+*I EXCOEF6A.168
+      REAL ASYM_LAMBDA
+      ASYM_LAMBDA=0.15
+*DECLARE EXCOEF7A
+*D EXCOEF7A.179
+        LAMBDAM = MAX ( LAMBDA_MIN , ASYM_LAMBDA*ZH(I) )
+*I EXCOEF7A.160
+      REAL ASYM_LAMBDA
+      ASYM_LAMBDA=0.15
+*/
+*/ Included EACF 31/07/02. David Sexton
+*/
+*/ To include EACF, we test if EACF=0.5. If so, use old code, if not then
+*/ then use adjusted QCN. Could have tried to have one bit of code that
+*/ does it all but tried this and it lost bit comparability.
+*/
+*/      David Sexton. 13/08/02
+*/
+*/
+*DECLARE LSCLD1A
+*I LSCLD1A.56
+      REAL EACF(LEVELS)
+*I LSCLD1A.118
+      DO K=1,LEVELS
+         EACF(K)=0.6108
+      END DO
+*D AYY2F400.127
+     &                  INDEX,QC_POINTS,POINTS,EACF(K))
+*D AYY2F400.131
+     &,INDEX,POINTS,POINTS_F,EACF)
+*I LSCLD1A.339
+     &,QN_ADJ              ! Adjusted value of QN
+*I LSCLD1A.323
+      REAL EACF
+      REAL RK1, RK2,QN2
+*D LSCLD1A.361,LSCLD1A.386
+*I AYY1F401.25
+!
+! if EACF is effectively 0.5 do old way, else use adjusted QCN
+!
+        IF (ABS(EACF-0.5).LT.1.0E-12) THEN
+          IF (RHCRIT .LT. 1.) THEN
+!----------------------------------------------------------------------
+!L 2. Calculate cloud fraction C, BS (ie. sigma*sqrt(6), where sigma is
+!L    as in P292.14) and normalised cloud water QCN=qc/BS, using eqs
+!L    P292.15 & 16 if RHcrit < 1.
+!  N.B. QN (input) is initially in QCN
+!  N.B. QN does not depend on AL and so CF and QCN can be calculated
+!       outside the iteration (which is performed in LS_CLD_C).
+!       QN is > -1 for all points processed so CF > 0.
+!----------------------------------------------------------------------
+!
+            BS(I) = (1.0 - RHCRIT) * AL * QSL_F(II)    ! P292.14
+            IF (QCN(I) .LE. 0.) THEN
+              CF_F(II)=0.5*(1.+QCN(I))*(1.+QCN(I))
+              QCN(I)=(1.+QCN(I))*(1.+QCN(I))*(1.+QCN(I))/6.
+            ELSEIF (QCN(I) .LT. 1.) THEN
+              CF_F(II)=1.-0.5*(1.-QCN(I))*(1.-QCN(I))
+              QCN(I)=QCN(I) + (1.-QCN(I))*(1.-QCN(I))*(1.-QCN(I))/6.
+            ELSE ! QN .GE. 1
+              CF_F(II)=1.
+            ENDIF ! Tests on QN
+          ELSE ! i.e. if RHcrit =1
+C-----------------------------------------------------------------------
+!L 3.a Set the cloud fraction to 1 if RHcrit = 1.
+C      For the case RHcrit =1, QN is > 0 for all points processed
+C      so CF =1.
+C-----------------------------------------------------------------------
+            BS(I) = AL
+            CF_F(II) = 1.
+          ENDIF ! Test on RHCRIT
+!
+	ELSE
+!
+	  IF (EACF.GT.0.5) THEN
+	    QN2=1.0 - SQRT( 2.0 * (1.0 - EACF) )
+	    RK2=QN2 / ( 1.0 + QN2 )
+            RK1=1.0 - RK2
+            QN_ADJ=(QCN(I)+RK2)/RK1
+	  ELSE
+	    QN2=SQRT( 2.0 * EACF ) -1.0
+	    RK2=QN2 /( 1.0 + QN2 )
+            RK1=1.0 - RK2
+            QN_ADJ=(QCN(I)+RK2)/RK1
+	  ENDIF
+!
+	  IF (RHCRIT .LT. 1.) THEN
+            BS(I) = (1.0 - RHCRIT) * AL * QSL_F(II)    ! P292.14
+            IF (QN_ADJ .LE. 0.) THEN
+              CF_F(II) = 0.5 * (1.0 + QN_ADJ) * (1.0 + QN_ADJ)
+            ELSEIF (QN_ADJ .LT. 1.) THEN
+              CF_F(II) = 1. - 0.5 * (1.0 - QN_ADJ) * (1.0 - QN_ADJ)
+            ELSE ! QN .GE. 1
+              CF_F(II) = 1.
+            END IF ! QCN_if
+          ELSE ! i.e. if RHcrit = 1
+            BS(I) = AL
+            CF_F(II) = 1.
+          END IF ! Rhcrit_if1
+
+          IF (QCN(I) .LE. 0.) THEN
+            QCN(I)=(1.+QCN(I))*(1.+QCN(I))*(1.+QCN(I))/6.
+          ELSEIF (QCN(I) .LT. 1.) THEN
+            QCN(I)=QCN(I) + (1.-QCN(I))*(1.-QCN(I))*(1.-QCN(I))/6.
+          ENDIF ! Tests on QN
+	ENDIF

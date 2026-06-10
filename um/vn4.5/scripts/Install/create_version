@@ -1,0 +1,70 @@
+#!/bin/sh
+#
+#  This script is needed because ksh is not on all machines
+#  In this case, we need to tell the main script where ksh exists.
+#  The default is /bin/ksh but it will be changed.
+#
+#  Also, extract descriptions from mach_defaults so that
+#  unpackmodel has the correct settings.
+#
+\rm -rf machine_options
+list_options=`cat mach_defaults | grep cat | cut -d\) -f1`
+for let in ${list_options} ; do
+    ./mach_defaults $let ./tmp.$$
+    DESC=`grep DESC= ./tmp.$$ | cut -d= -f2 | cut -d\" -f2`
+    line="echo \"${let}) $DESC\""
+    echo "$line" >> machine_options
+    \rm ./tmp.$$
+done
+chmod a+rx machine_options
+#
+if [ "$1" != "" ] ; then
+   ch="$1"
+else
+   . machine_options
+    echo "Enter machine option"
+   read ch
+fi
+#
+#  Now work out where is the ksh  
+#
+. ./mach_defaults $ch ./tmp.$$
+grep -B20 NPROC ./tmp.$$ > ./tmp1.$$
+chmod a+rx ./tmp1.$$
+. ./tmp1.$$
+\rm ./tmp.$$ ./tmp1.$$
+#
+echo "UM_KSH=$UM_KSH"
+#
+#  And now change the location
+#
+\cp unpackmodel_master unpackmodel
+sed -i -e "s?/bin/ksh?${UM_KSH}?" unpackmodel
+\cp pdksh_remove2_master pdksh_remove2
+sed -i -e "s?/bin/ksh?${UM_KSH}?" pdksh_remove2
+#
+#   Now add any compiler mods for building system
+#
+if [ "$EXEMODS" != "" ] ; then
+   echo "EXEMODS= $EXEMODS"
+   echo '*DECLARE configure_execs'     >> pdksh_remove2
+   echo '*I configure_execs.57'        >> pdksh_remove2
+   echo "  -femod "'\\'                >> pdksh_remove2
+   echo "$EXEMODS "'\\'                >> pdksh_remove2
+fi
+#
+if [ "$FCMODS" != "" ] ; then
+   echo "FCMODS= $FCMODS"              
+   echo '*DECLARE configure_all_sects' >> pdksh_remove2
+   echo '*I GNF3U403.55'               >> pdksh_remove2
+   echo "  -fsmod "'\\'                >> pdksh_remove2
+   echo "$FCMODS "'\\'                 >> pdksh_remove2
+fi
+#
+#  Add the changes needed for 
+#
+#
+#  Change in the merged_scripts files too
+#
+\cp ../../../bristol_mods/local_examples/scr/merged_scr02 ../../../bristol_mods/local_mods/scr/merged_scr02 
+sed -i -e "s?/bin/ksh?${UM_KSH}?" ../../../bristol_mods/local_mods/scr/merged_scr02 

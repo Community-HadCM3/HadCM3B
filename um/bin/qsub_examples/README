@@ -1,0 +1,9 @@
+By default, the umui jobs contain job queueing commands using the Cray qsub command. This is not very old so these perl scripts convert the qsub commands to other queuing systems.
+
+The examples are for:
+
+SLURM queuing system: qsub-um.bc5, qsub-um.is3 and qsub-um.bp1
+SGE queuing system: qsub-um.SGE - Old version similar to Cray qsub but with a few different arguments.
+PBS queuing system: qsub-um.pbs - Another queueing software.
+
+Please note that the SGE and PBS vresions are very old and not been updated to the same level of functionality as the SLURM versions.

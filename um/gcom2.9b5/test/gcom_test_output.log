@@ -1,0 +1,479 @@
+cpu-bind=MASK - bp1-compute003, task  0  0 [2765504]: mask 0xffffffffffff set
+bp1-compute003
+Fri Mar  6 14:17:56 GMT 2026
+[bp1-compute003:2765572] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765565] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765579] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765573] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765582] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765578] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765567] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765564] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765562] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765575] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765574] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765561] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765576] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765560] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765570] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765571] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765568] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765566] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765583] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765580] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765569] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765577] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+[bp1-compute003:2765563] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+[bp1-compute003:2765581] mca_base_component_repository_open: unable to open mca_accelerator_cuda: libcuda.so.1: cannot open shared object file: No such file or directory (ignored)
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+#0  0x7f6da081eb4f in ???
+#1  0x7f6da089be25 in ???
+#2  0x7f6da04cc86c in ???
+#3  0x7f6da149429b in ???
+#4  0x7f6da149e231 in ???
+#5  0x7f6da149ef82 in ???
+#6  0x7f6da1490eaa in ???
+#7  0x7f6da14c5edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f6da080ad84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7ff2244b5b4f in ???
+#0  0x7f060d4e1b4f in ???
+#1  0x7f060d55ee25 in ???
+#1  0x7ff224532e25 in ???
+#2  0x7ff22416386c in ???
+#2  0x7f060d18f86c in ???
+#3  0x7ff22512b29b in ???
+#4  0x7ff225135231 in ???
+#3  0x7f060e15729b in ???
+#4  0x7f060e161231 in ???
+#5  0x7f060e161f82 in ???
+#6  0x7f060e153eaa in ???
+#5  0x7ff225135f82 in ???
+#6  0x7ff225127eaa in ???
+#7  0x7ff22515cedc in ???
+#8  0x405961 in ???
+#7  0x7f060e188edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f060d4cdd84 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7ff2244a1d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7ff4daef0b4f in ???
+#1  0x7ff4daf6de25 in ???
+#2  0x7ff4dab9e86c in ???
+#3  0x7ff4dbb6629b in ???
+#4  0x7ff4dbb70231 in ???
+#5  0x7ff4dbb70f82 in ???
+#6  0x7ff4dbb62eaa in ???
+#7  0x7ff4dbb97edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7ff4daedcd84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f0d87085b4f in ???
+#1  0x7f0d87102e25 in ???
+#0  0x7f945c408b4f in ???
+#1  0x7f945c485e25 in ???
+#2  0x7f0d86d3386c in ???
+#3  0x7f0d87cfb29b in ???
+#4  0x7f0d87d05231 in ???
+#2  0x7f945c0b686c in ???
+#3  0x7f945d07e29b in ???
+#4  0x7f945d088231 in ???
+#0  0x7fb3bb268b4f in ???
+#1  0x7fb3bb2e5e25 in ???
+#2  0x7fb3baf1686c in ???
+#5  0x7f0d87d05f82 in ???
+#6  0x7f0d87cf7eaa in ???
+#7  0x7f0d87d2cedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f0d87071d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#5  0x7f945d088f82 in ???
+#6  0x7f945d07aeaa in ???
+#7  0x7f945d0afedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#3  0x7fb3bbede29b in ???
+#4  0x7fb3bbee8231 in ???
+#5  0x7fb3bbee8f82 in ???
+#6  0x7fb3bbedaeaa in ???
+#7  0x7fb3bbf0fedc in ???
+#12  0x7f945c3f4d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fb3bb254d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f59e3732b4f in ???
+#1  0x7f59e37afe25 in ???
+#2  0x7f59e33e086c in ???
+#3  0x7f59e43a829b in ???
+#4  0x7f59e43b2231 in ???
+#5  0x7f59e43b2f82 in ???
+#6  0x7f59e43a4eaa in ???
+#7  0x7f59e43d9edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f59e371ed84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f6760957b4f in ???
+#1  0x7f67609d4e25 in ???
+#2  0x7f676060586c in ???
+#3  0x7f67615cd29b in ???
+#4  0x7f67615d7231 in ???
+#5  0x7f67615d7f82 in ???
+#6  0x7f67615c9eaa in ???
+#7  0x7f67615feedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f6760943d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7fc0a8dddb4f in ???
+#1  0x7fc0a8e5ae25 in ???
+#2  0x7fc0a8a8b86c in ???
+#3  0x7fc0a9a5329b in ???
+#4  0x7fc0a9a5d231 in ???
+#5  0x7fc0a9a5df82 in ???
+#6  0x7fc0a9a4feaa in ???
+#7  0x7fc0a9a84edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fc0a8dc9d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f50cec35b4f in ???
+#1  0x7f50cecb2e25 in ???
+#2  0x7f50ce8e386c in ???
+#3  0x7f50cf8ab29b in ???
+#4  0x7f50cf8b5231 in ???
+#5  0x7f50cf8b5f82 in ???
+#6  0x7f50cf8a7eaa in ???
+#7  0x7f50cf8dcedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f50cec21d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7fb6d4db4b4f in ???
+#1  0x7fb6d4e31e25 in ???
+#2  0x7fb6d4a6286c in ???
+#3  0x7fb6d5a2a29b in ???
+#4  0x7fb6d5a34231 in ???
+#5  0x7fb6d5a34f82 in ???
+#6  0x7fb6d5a26eaa in ???
+#7  0x7fb6d5a5bedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fb6d4da0d84 in ???
+#13  0x4022dd in ???
+#0  0x7fab8abd4b4f in ???
+#1  0x7fab8ac51e25 in ???
+#14  0xffffffffffffffff in ???
+#2  0x7fab8a88286c in ???
+#3  0x7fab8b84a29b in ???
+#4  0x7fab8b854231 in ???
+#5  0x7fab8b854f82 in ???
+#6  0x7fab8b846eaa in ???
+#7  0x7fab8b87bedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fab8abc0d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f2e12461b4f in ???
+#1  0x7f2e124dee25 in ???
+#2  0x7f2e1210f86c in ???
+#3  0x7f2e130d729b in ???
+#4  0x7f2e130e1231 in ???
+#5  0x7f2e130e1f82 in ???
+#6  0x7f2e130d3eaa in ???
+#7  0x7f2e13108edc in ???
+#0  0x7fd5ef41ab4f in ???
+#1  0x7fd5ef497e25 in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f2e1244dd84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#2  0x7fd5ef0c886c in ???
+#3  0x7fd5f009029b in ???
+#4  0x7fd5f009a231 in ???
+#5  0x7fd5f009af82 in ???
+#6  0x7fd5f008ceaa in ???
+#7  0x7fd5f00c1edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#0  0x7f7020d6bb4f in ???
+#1  0x7f7020de8e25 in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fd5ef406d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#2  0x7f7020a1986c in ???
+#0  0x7fc97d467b4f in ???
+#1  0x7fc97d4e4e25 in ???
+#2  0x7fc97d11586c in ???
+#3  0x7f70219e129b in ???
+#4  0x7f70219eb231 in ???
+#5  0x7f70219ebf82 in ???
+#3  0x7fc97e0dd29b in ???
+#4  0x7fc97e0e7231 in ???
+#5  0x7fc97e0e7f82 in ???
+#6  0x7fc97e0d9eaa in ???
+#6  0x7f70219ddeaa in ???
+#7  0x7f7021a12edc in ???
+#8  0x405961 in ???
+#7  0x7fc97e10eedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fc97d453d84 in ???
+#13  0x4022dd in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f7020d57d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f5592675b4f in ???
+#1  0x7f55926f2e25 in ???
+#2  0x7f559232386c in ???
+#3  0x7f55932eb29b in ???
+#4  0x7f55932f5231 in ???
+#5  0x7f55932f5f82 in ???
+#6  0x7f55932e7eaa in ???
+#7  0x7f559331cedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f5592661d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7fee808c6b4f in ???
+#1  0x7fee80943e25 in ???
+#2  0x7fee8057486c in ???
+#3  0x7fee8153c29b in ???
+#4  0x7fee81546231 in ???
+#5  0x7fee81546f82 in ???
+#6  0x7fee81538eaa in ???
+#7  0x7fee8156dedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fee808b2d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7fbcf44a4b4f in ???
+#1  0x7fbcf4521e25 in ???
+#2  0x7fbcf415286c in ???
+#3  0x7fbcf511a29b in ???
+#4  0x7fbcf5124231 in ???
+#5  0x7fbcf5124f82 in ???
+#6  0x7fbcf5116eaa in ???
+#7  0x7fbcf514bedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fbcf4490d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7fd1309eab4f in ???
+#1  0x7fd130a67e25 in ???
+#2  0x7fd13069886c in ???
+#3  0x7fd13166029b in ???
+#4  0x7fd13166a231 in ???
+#5  0x7fd13166af82 in ???
+#6  0x7fd13165ceaa in ???
+#7  0x7fd131691edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fd1309d6d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7fbb32935b4f in ???
+#1  0x7fbb329b2e25 in ???
+#2  0x7fbb325e386c in ???
+#3  0x7fbb335ab29b in ???
+#4  0x7fbb335b5231 in ???
+#5  0x7fbb335b5f82 in ???
+#6  0x7fbb335a7eaa in ???
+#7  0x7fbb335dcedc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7fbb32921d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+#0  0x7f7e0846cb4f in ???
+#1  0x7f7e084e9e25 in ???
+#2  0x7f7e0811a86c in ???
+#3  0x7f7e090e229b in ???
+#4  0x7f7e090ec231 in ???
+#5  0x7f7e090ecf82 in ???
+#6  0x7f7e090deeaa in ???
+#7  0x7f7e09113edc in ???
+#8  0x405961 in ???
+#9  0x404edf in ???
+#10  0x40465c in ???
+#11  0x40229c in ???
+#12  0x7f7e08458d84 in ???
+#13  0x4022dd in ???
+#14  0xffffffffffffffff in ???
+--------------------------------------------------------------------------
+
+prterun noticed that process rank 3 with PID 2765563 on node bp1-compute003 exited on
+signal 11 (Segmentation fault).
+
+--------------------------------------------------------------------------
+
+real	0m0.255s
+user	0m1.212s
+sys	0m0.662s
+Fri Mar  6 14:17:56 GMT 2026

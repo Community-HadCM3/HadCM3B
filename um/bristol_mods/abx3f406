@@ -1,0 +1,131 @@
+*ID ABX3F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> use PHENOL_PERIOD and TRIFFID_PERIOD in atmos tsteps in PRELIM1
+*/ Creates copies of PHENOL_PERIOD and TRIFFID_PERIOD in atmosphere
+*/ timesteps for use in setting start time and frequency in STASH.
+*/ Requires the calculation of the number of seconds per atmosphere
+*/ timestep, which is already done elsewhere in the model but not
+*/ until after PRELIM has been called.  A neater solution may be to
+*/ pass A_PHENOL_STEP and A_TRIFFID_STEP directly in from the namelist
+*/ NLSTATM instead of PHENOL_PERIOD and TRIFFID_PERIOD, but this would
+*/ require changes throughout the code and UMUI changes as well.
+*/ This latter solution will be considered as an alternative at a later
+*/ date.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> rabetts@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> pmselwood@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadAM3C
+*/  TESTS RUN BY [PERSON]:-> Richard Betts
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED: Control
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below: None
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> PRELIM1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/--------------
+*DECLARE PRELIM1
+*/--------------
+*I ABX1F405.2
+!   4.6    19/01/99    Use vegetation sampling frequencies in
+!                      atmosphere timesteps, and set start times to
+!                      first phenology or TRIFFID timestep.  Requires
+!                      call to CNTLGEN to provide information on
+!                      timestep length.  Richard Betts
+*I GSS3F401.804
+*CALL CNTLGEN
+*I PRELIM1.95
+! Local vectors:
+      INTEGER SECS_PER_ASTEP ! Number of seconds in atmos timestep
+      INTEGER A_PHENOL_STEP  ! Leaf phenology period in atmos timesteps
+      INTEGER A_TRIFFID_STEP ! TRIFFID period in atmos timesteps
+
+*I PRELIM1.102
+! 0.1  Convert PHENOL_PERIOD and TRIFFID_PERIOD to atmosphere timesteps.
+
+      SECS_PER_ASTEP = FLOAT(SECS_PER_PERIODim(atmos_sm))/
+     &                 FLOAT(STEPS_PER_PERIODim(atmos_sm))
+
+      A_PHENOL_STEP = PHENOL_PERIOD*(86400.0/SECS_PER_ASTEP)
+      A_TRIFFID_STEP = TRIFFID_PERIOD*(86400.0/SECS_PER_ASTEP)
+
+*D ABX1F405.5,ABX1F405.14
+          ELSE IF((ITIMA.EQ.14).AND.(A_PHENOL_STEP.NE.1)) THEN
+            IMD=MOD(LIST_S(st_start_time_code,NRECS),A_PHENOL_STEP)
+            LIST_S(st_start_time_code,NRECS)=
+     &      LIST_S(st_start_time_code,NRECS)+A_PHENOL_STEP-IMD
+            LOFFSET=.TRUE.
+          ELSE IF((ITIMA.EQ.15).AND.(A_TRIFFID_STEP.NE.1)) THEN
+            IMD=MOD(LIST_S(st_start_time_code,NRECS),A_TRIFFID_STEP)
+            LIST_S(st_start_time_code,NRECS)=
+     &      LIST_S(st_start_time_code,NRECS)+A_TRIFFID_STEP-IMD
+            LOFFSET=.TRUE.
+*D ABX1F405.19
+              LIST_S(st_freq_code,NRECS)=A_PHENOL_STEP
+*D ABX1F405.21
+     &      (MOD(LIST_S(st_freq_code,NRECS),A_PHENOL_STEP).NE.0) THEN
+*D ABX1F405.23
+     &       'PRELIM: INCORRECT SAMPLING FOR A_PHENOL_STEP . FREQ=',
+*D ABX1F405.32
+              LIST_S(st_freq_code,NRECS)=A_TRIFFID_STEP
+*D ABX1F405.34
+     &      (MOD(LIST_S(st_freq_code,NRECS),A_TRIFFID_STEP).NE.0) THEN
+*D ABX1F405.36
+     &       'PRELIM: INCORRECT SAMPLING FOR A_TRIFFID_STEP . FREQ=',
+*D ABX1F405.46
+              LIST_S(st_freq_code,NRECS)=A_PHENOL_STEP
+*D ABX1F405.48
+              LIST_S(st_freq_code,NRECS)=A_TRIFFID_STEP
+*/

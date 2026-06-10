@@ -1,0 +1,46 @@
+*IF DEF,FLUXPROC                                                           FPRDHK.2     
+C                                                                          FPRDHK.20    
+C Programming standard: Unified Model Documentation Paper No 3             FPRDHK.21    
+C                       Version No 1 15/1/90                               FPRDHK.22    
+C History:                                                                 FPRDHK.23    
+C version  date         change                                             FPRDHK.24    
+C 4.5      03/09/98     New code                                           FPRDHK.25    
+C                                                                          FPRDHK.26    
+! Author:     J. O. S. Alves                                               FPRDHK.27    
+!----------------------------------------------------------------------    FPRDHK.28    
+! contains routines: readhk                                                FPRDHK.29    
+!                                                                          FPRDHK.30    
+! Purpose: Flux processing routine.                                        FPRDHK.31    
+!          Reads housekeeping file                                         FPRDHK.32    
+!----------------------------------------------------------------------    FPRDHK.33    
+C*********************************************************************     FPRDHK.34    
+C**  SUBROUTINE: READHK                                                    FPRDHK.35    
+C**                                                                        FPRDHK.36    
+C**  AUTHOR:  Oscar Alves                 DATE: 05/11/93                   FPRDHK.37    
+C**                                                                        FPRDHK.38    
+C**  PURPOSE: Reads the date and time from the house keeping file          FPRDHK.39    
+C**                                                                        FPRDHK.40    
+C*********************************************************************     FPRDHK.41    
+        subroutine readhk(iunit,hour,day,month,year,icode)                 FPRDHK.42    
+                                                                           FPRDHK.43    
+        implicit none                                                      FPRDHK.44    
+                                                                           FPRDHK.45    
+! argument list: intent IN                                                 FPRDHK.46    
+        integer iunit   ! unit to read                                     FPRDHK.47    
+                                                                           FPRDHK.48    
+!              intent OUT                                                  FPRDHK.49    
+        integer hour,day,month,year  ! house keeping time                  FPRDHK.50    
+        integer icode                ! error code                          FPRDHK.51    
+                                                                           FPRDHK.52    
+        read (iunit,901,iostat=icode) year,month,day,hour                  FPRDHK.53    
+                                                                           FPRDHK.54    
+        if (icode .ne. 0) then                                             FPRDHK.55    
+          icode = 7                                                        FPRDHK.56    
+        endif                                                              FPRDHK.57    
+                                                                           FPRDHK.58    
+901     format (i4,3i2)                                                    FPRDHK.59    
+                                                                           FPRDHK.60    
+        return                                                             FPRDHK.61    
+        end                                                                FPRDHK.62    
+!----------------------------------------------------------------------    FPRDHK.63    
+*ENDIF                                                                     FPRDHK.64    

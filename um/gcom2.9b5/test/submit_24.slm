@@ -1,0 +1,13 @@
+#!/bin/bash -login
+
+#SBATCH --account=admins
+#SBATCH --output=gcom_test_output.log
+#SBATCH --partition=test
+#SBATCH --exclusive
+#SBATCH -N 1
+
+echo $HOSTNAME
+date
+#time srun --mpi=pmi2 -n 24 ./test.exe
+time mpirun -np 24 ./test.exe
+date

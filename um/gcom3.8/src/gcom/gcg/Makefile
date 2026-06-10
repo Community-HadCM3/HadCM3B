@@ -1,0 +1,32 @@
+#                         GCG - GCOM Makefile
+# "user_inc.mk" contains all the macro definitions and anything user-editable
+# There should be no need to edit this Makefile itself.
+
+
+include ${GC_TOPDIR}/make_inc/user_inc.mk
+include ${GC_TOPDIR}/make_inc/sys_inc.mk
+include ${GC_TOPDIR}/make_inc/files.mk
+include ${GC_TOPDIR}/make_inc/rules.mk
+
+COMPONENT=GCG
+
+all : 
+	@${ECHO} "========================================================="
+	@${ECHO} \*\*\* Compiling ${UPACKAGE}-${COMPONENT}
+	@${ECHO}
+	@${MAKE} gcom-gcg GC_VERSION=${GC_VERSION} \
+                          GC_TOPDIR=${GC_TOPDIR} \
+                          GC_BUILD_DATE="${GC_BUILD_DATE}"
+	@${ECHO}
+	@${ECHO} "========================================================="
+	@${ECHO}
+
+gcom-gcg : ${GC_LIB}
+
+${GC_LIB} : ${GCG_OBJ}
+
+include ${GC_TOPDIR}/make_inc/gcg_depend.mk
+
+clean:
+	@${ECHO} \*\*\* Deleting files from ${UPACKAGE}-${COMPONENT}
+	${DELETE} ${GCG_OBJ} *.f90

@@ -1,0 +1,14 @@
+*ID BUGFIX_TIMER
+*/
+*/  ACTION is a subroutine function argument but is being modified
+*/  within the routine.
+*/  But often timer is called as a number and hence memory problem.
+*/
+*DECLARE TIMER3A
+*D TIMER3A.63
+      SUBROUTINE TIMER(section_name,action_in)
+*D TIMER3A.69
+      INTEGER action_in         ! IN what action to take
+      INTEGER action
+*I TIMER3A.173
+      action=action_in

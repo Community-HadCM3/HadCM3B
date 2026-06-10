@@ -1,0 +1,19 @@
+*ID RSRECON1
+*/   Mod for AMIPII       R A Stratton
+*/   Fix time interpolation for reconfiguration
+*/
+*//
+*//Built by  R Stratton (hadas) on Fri Aug 29 13:17:33 BST 1997
+*//
+*//--------------
+*DECLARE RPANCA1A
+*//--------------
+*I UDG4F402.253
+!LL   4.3+  29/08/97  Correction to time interpolation for reconfig
+!LL                   to do deep soil temperatures. R A Stratton.
+*D GDR4F400.3
+! Correction to do deep soil temperatures as well
+        IF (FIELD.GT.10 .AND. FIELD.LT.27) THEN
+!        IF (FIELD.GT.9 .AND. FIELD.LT.27) THEN
+*D GRB1F304.120
+*D GRB1F304.124

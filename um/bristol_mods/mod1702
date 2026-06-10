@@ -1,0 +1,307 @@
+*IDENT mod1702
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:14 GMT 1999
+*//
+*//-------------
+*DECLARE BL_CTL1
+*//-------------
+*I ARE1F404.93
+     & A_INTHD(23),
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:15 GMT 1999
+*//
+*//-------------
+*DECLARE BL_IC7A
+*//-------------
+*I BL_IC7A.107
+     & ASTEPS_SINCE_TRIFFID,
+*I BL_IC7A.186
+     &,ASTEPS_SINCE_TRIFFID      ! IN Number of atmospheric
+!                                !    timesteps since last call
+!                                !    to TRIFFID.
+*I BL_IC7A.668
+
+!----------------------------------------------------------------------
+! If TRIFFID is being used apply any correction to the land-atmosphere
+! fluxes on the first timestep after the last TRIFFID call. Such a
+! correction will typically be associated with a total depletion of
+! carbon or with maintanence of the seed fraction. The corrections
+! are stored in the accumulation variables after the call to TRIFFID.
+! The correction is added to the instantaneous land-atmosphere fluxes
+! (so that the atmospheric carbon budget is corrected) but is not
+! included in the accumulation variables which drive TRIFFID, since
+! this has already been dealt with during the last TRIFFID call.
+!----------------------------------------------------------------------
+      IF (L_TRIFFID.AND.(ASTEPS_SINCE_TRIFFID.EQ.1)) THEN
+        DO N=1,NPFT
+          DO L=LAND1,LAND1+LAND_PTS-1
+            NPP_FT(L,N)=NPP_FT(L,N)+NPP_FT_ACC(L,N)/TIMESTEP
+            RESP_P_FT(L,N)=RESP_P_FT(L,N)-NPP_FT_ACC(L,N)/TIMESTEP
+            NPP_FT_ACC(L,N)=-NPP_FT_ACC(L,N)
+          ENDDO
+        ENDDO
+        DO L=LAND1,LAND1+LAND_PTS-1
+          RESP_S(L)=RESP_S(L)+RESP_S_ACC(L)/TIMESTEP
+          RESP_S_ACC(L)=-RESP_S_ACC(L)
+        ENDDO
+      ENDIF
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:17 GMT 1999
+*//
+*//-------------
+*DECLARE COMPT2A
+*//-------------
+*D COMPT2A.62,COMPT2A.66
+     &,FRACN,FRACM                ! WORK Fractions used in the spreading
+C                                 !      calculation.
+*D COMPT2A.96,COMPT2A.97
+
+        FRACN=FRAC(L,N)
+        FRACN=MAX(FRACN,FRAC_SEED)
+
+        FRACM=FRAC(L,M)
+        FRACM=MAX(FRACM,FRAC_SEED)
+
+        P1 = GAMMA/FRACN-FORW*DB_DFRAC(L,N,N)
+        P2 = GAMMA/FRACM-FORW*DB_DFRAC(L,M,M)
+*D COMPT2A.109
+*D COMPT2A.126
+*D COMPT2A.148,COMPT2A.149
+
+        FRACN=FRAC(L,N)
+        FRACN=MAX(FRACN,FRAC_SEED)
+
+        DENOM = GAMMA/FRACN-FORW*DB_DFRAC(L,N,N)
+*D COMPT2A.178,COMPT2A.179
+
+        FRACN=FRAC(L,N)
+        FRACN=MAX(FRACN,FRAC_SEED)
+
+        FRACM=FRAC(L,M)
+        FRACM=MAX(FRACM,FRAC_SEED)
+
+        P1 = GAMMA/FRACN-FORW*DB_DFRAC(L,N,N)
+        P2 = GAMMA/FRACM-FORW*DB_DFRAC(L,M,M)
+*D COMPT2A.191
+*D COMPT2A.208
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:18 GMT 1999
+*//
+*//-----------
+*DECLARE CSMIN
+*//-----------
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:19 GMT 1999
+*//
+*//-------------
+*DECLARE GROWT2A
+*//-------------
+*D ABX1F405.1629
+*D GROWT2A.58,GROWT2A.62
+*D GROWT2A.92
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:21 GMT 1999
+*//
+*//-------------
+*DECLARE LOTKA2A
+*//-------------
+*D ABX1F405.1644
+     &,                 C_VEG,FORW,FRAC_VS,FRAC_AGRIC,GAMMA,LAI,PC_S
+*I ABX1F405.1655
+     &,FRAC_AGRIC(LAND_FIELD)     ! IN Fraction of agriculture.
+*D LOTKA2A.53,ABX1F405.1651
+*I LOTKA2A.153
+C----------------------------------------------------------------------
+C Exclude non-crop types from agricultural regions
+C----------------------------------------------------------------------
+*D LOTKA2A.157
+          SPACE(L,N)=1.0-NOSOIL(L)-FRAC_AGRIC(L)*(1-CROP(N))
+     &                            -FRAC_MIN*(NPFT-K)
+*D LOTKA2A.176,LOTKA2A.177
+          B(L,N) = PC_S(L,N)*SPACE(L,N)/C_VEG(L,N)-G_AREA(N)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:22 GMT 1999
+*//
+*//----------
+*DECLARE SEED
+*//----------
+*D SEED.4,SEED.5
+     + FRAC_MIN                   ! Minimum areal fraction for PFTs.
+     +,FRAC_SEED                  ! "Seed" fraction for PFTs.
+      PARAMETER(FRAC_MIN = 1.0E-6, FRAC_SEED = 0.01)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:23 GMT 1999
+*//
+*//----------
+*DECLARE TRIF
+*//----------
+*I TRIF.7
+     +,CROP(NPFT)                 ! 1 for crop type, 0 for non-crop.
+*I TRIF.67
+      DATA CROP    /      0,     0,     1,     1,     0 /
+*D ABX1F405.1732,TRIF.73
+      DATA DGL_DM  /    0.0,   0.0,   0.0,   0.0,   0.0 /
+      DATA DGL_DT  /    9.0,   9.0,   0.0,   0.0,   9.0 /
+*D ABX1F405.1733
+      DATA FSMC_OF /   0.00,  0.00,  0.00,  0.00,  0.00 /
+*D ABX1F405.1734,TRIF.82
+      DATA G_LEAF_0/   0.25,  0.25,  0.25,  0.25,  0.25 /
+      DATA G_ROOT  /   0.25,  0.25,  0.25,  0.25,  0.25 /
+*D TRIF.85,TRIF.87
+      DATA LAI_MAX /   9.00,  9.00,  4.00,  4.00,  4.00 /
+      DATA LAI_MIN /   3.00,  3.00,  1.00,  1.00,  1.00 /
+      DATA NL0     /  0.040, 0.030, 0.060, 0.030, 0.030 /
+*D TRIF.92,ABX1F405.1737
+      DATA SIGL    / 0.0375,0.1000,0.0250,0.0500,0.0500 /
+      DATA TLEAF_OF/ 273.15,243.15,258.15,258.15,243.15 /
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:24 GMT 1999
+*//
+*//-------------
+*DECLARE TRIFD2A
+*//-------------
+*D ABX1F405.1591
+     &,                   FRAC_VS,FRAC_AGRIC,G_LEAF,NPP,RESP_S,RESP_W
+*D TRIFD2A.61,ABX1F405.1600
+     &,FRAC_AGRIC(LAND_FIELD)     ! IN Fraction of agriculture.
+*I TRIFD2A.89
+     &,FRAC_FLUX                  ! WORK PFT fraction to be used
+C                                 !      in the calculation of
+C                                 !      the gridbox mean fluxes.
+*D ABX1F405.1618
+     &,           C_VEG,FORW,FRAC_VS,FRAC_AGRIC,GAMMA,LAI_BAL,PC_S
+*D TRIFD2A.165
+C type
+*D TRIFD2A.172,TRIFD2A.174
+          FRAC_FLUX=FRAC(L,N)-(1.0-FORW)*DFRAC(L,N)
+          LIT_C(L,N) = NPP(L,N)-GAMMA/FRAC_FLUX*(C_VEG(L,N)*FRAC(L,N)
+     &               -(C_VEG(L,N)-DCVEG(L,N))*(FRAC(L,N)-DFRAC(L,N)))
+          LIT_C_T(L) = LIT_C_T(L)+FRAC_FLUX*LIT_C(L,N)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:26 GMT 1999
+*//
+*//-----------
+*DECLARE VEG2A
+*//-----------
+*D VEG2A.29
+     &,              ALB_SOIL,ATIMESTEP,FRACA
+*D VEG2A.96,VEG2A.97
+     &,FRACA(LAND_FIELD)            ! IN Fraction of agriculture.
+*D VEG2A.150,ABX1F405.1445
+     &,RATIO                        ! WORK Ratio of fractional
+!                                   !      coverage before to that
+!                                   !      after TRIFFID.
+     &,DCS(LAND_FIELD)              ! WORK Change in soil carbon
+!                                   !      (kg C/m2).
+     &,FRAC_AGRIC(LAND_FIELD)       ! WORK Fraction of agriculture as
+!                                   !      seen by TRIFFID.
+     &,FRAC_OLD(LAND_FIELD,NTYPE)   ! WORK Fractions of surface types
+!                                   !      before the call to TRIFFID.
+     &,FRAC_VS(LAND_FIELD)          ! WORK Total fraction of gridbox
+!                                   !      covered by veg or soil.
+*D ABX1F405.1454,ABX1F405.1455
+*D VEG2A.170,VEG2A.173
+*I VEG2A.174
+      LOGICAL
+     & AGRIC                        ! .T. for TRIFFID to see agriculture
+!                                   ! .F. for natural vegetation.
+      PARAMETER (AGRIC=.TRUE.)
+
+*D VEG2A.205
+*I ABX1F405.1462
+        FRAC_AGRIC(L) = 0.0
+*D ABX3F405.113
+      CALL SWAPB_LAND(FRACA,LAND_FIELD,P_FIELD,
+*D VEG2A.313
+C Define the agricultural regions.
+*I VEG2A.314
+        IF (AGRIC) THEN
+*D VEG2A.316
+            FRAC_AGRIC(L)=FRACA(L)
+*I VEG2A.317
+        ENDIF
+*D ABX1F405.1490,ABX1F405.1492
+C-----------------------------------------------------------------------
+C Take copies of TRIFFID input variables for output as diagnostics.
+C-----------------------------------------------------------------------
+*I ABX1F405.1497
+            FRAC_OLD(L,N)=FRAC(L,N)
+*I ABX1F405.1501
+          DCS(L)=CS(L)
+*D VEG2A.327
+          FORW=0.0
+*D ABX1F405.1511
+     &,                 FRAC_VS,FRAC_AGRIC,G_LEAF_DR,NPP_DR,RESP_S_DR
+*I ABX1F405.1522
+
+*D VEG2A.337
+C Reset the accumulation fluxes to zero in equilibrium mode.
+*I VEG2A.338
+        IF (L_TRIF_EQ) THEN
+
+*D VEG2A.346
+              RESP_W_AC(L,N)=0.0
+*I VEG2A.349
+C-----------------------------------------------------------------------
+C Reset the accumulation fluxes to the TRIFFID-diagnosed corrections
+C in dynamic mode. Such corrections will be typically associated with
+C the total depletion of a carbon reservoir or with the maintenance
+C of the plant seed fraction.
+C-----------------------------------------------------------------------
+        ELSE
+
+          DO L=LAND1,LAND1+LAND_PTS-1
+            DCS(L)=CS(L)-DCS(L)
+            RESP_S_DR(L)=LIT_C_MN(L)-GAMMA*DCS(L)
+            RESP_S_AC(L)=(RESP_S_DR(L)-RESP_S_DR_OUT(L))/GAM_TRIF
+          ENDDO
+
+          DO N=1,NPFT
+            DO J=1,TILE_PTS(N)
+              L=TILE_INDEX(J,N)
+              RATIO=FRAC_OLD(L,N)/FRAC(L,N)
+              NPP_AC(L,N)=RATIO*(NPP_DR(L,N)-NPP_DR_OUT(L,N))/GAM_TRIF
+              RESP_W_AC(L,N)=RATIO*(RESP_W_DR(L,N)-RESP_W_DR_OUT(L,N))
+     &                             /GAM_TRIF
+            ENDDO
+          ENDDO
+
+        ENDIF
+
+C-----------------------------------------------------------------------
+C Reset the accumulated leaf turnover rates to zero.
+C-----------------------------------------------------------------------
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:27 GMT 1999
+*//
+*//-------------
+*DECLARE DESCENT
+*//-------------
+*D DESCENT.4
+     + DENOM_MIN                  ! Minimum value for the denominator
+C                                 ! of the update equation. Ensures
+C                                 ! that gradient descent does not
+C                                 ! lead to an unstable solution.
+     +,GAMMA_EQ                   ! Inverse timestep for gradient
+*D ABX1F405.1722
+      PARAMETER(DENOM_MIN=1.0E-6, GAMMA_EQ = 1.0E-1, ITER_EQ = 10)
+*//
+*//
+*//Built by  Peter Cox (hadpa) on Wed Feb 17 16:25:28 GMT 1999
+*//
+*//-------------
+*DECLARE DECAY2A
+*//-------------
+*D DECAY2A.52,DECAY2A.56
+*D DECAY2A.69

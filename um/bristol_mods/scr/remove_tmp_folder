@@ -1,0 +1,11 @@
+*ID rm_tmp
+*DECLARE submitchk
+*I GWRAU405.57
+#
+# remove $TEMP directory and all its files
+#
+echo "TEMP directory = $TEMP"
+if [ -d $TEMP ]
+then
+   rm -rf $TEMP
+fi

@@ -1,0 +1,6 @@
+*ID WOSULFIX
+*/ This mod corrects the calculation of RHO_AIR in SULPH1A
+*DECLARE SULPH1A
+*D AWO1F404.21
+      RHO_AIR = P(K)/(R*T(K))
+*/

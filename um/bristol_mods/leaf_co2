@@ -1,0 +1,83 @@
+*IDENT LEAF_CO2
+*DECLARE LEAF7A
+*I LEAF7A.184
+        TAU(L) = 2600.0 * (0.57 ** (0.1 * (TDEGC(L) - 25.0)))
+        CCP(L) = 0.5 * OA(L) / TAU(L)
+*I LEAF7A.211
+      DO J=1,CLOS_PTS
+        L = VEG_INDEX(CLOS_INDEX(J))
+
+        CI(L) = (CA(L) - CCP(L)) * F0(FT)
+     &        * (1 - DQ(L) / DQCRIT(FT)) + CCP(L)
+
+      ENDDO
+
+*D LEAF7A.295
+*D LEAF7A.310
+*I LEAF7A.474
+        CCP(L) = 0.0
+
+*I LEAF7A.503
+      DO J=1,CLOS_PTS
+        L = VEG_INDEX(CLOS_INDEX(J))
+
+        CI(L) = (CA(L) - CCP(L)) * F0(FT)
+     &        * (1 - DQ(L) / DQCRIT(FT)) + CCP(L)
+
+      ENDDO
+
+*D LEAF7A.581
+*D LEAF7A.596
+*DECLARE BL_IC7A
+*B BL_IC7A.86
+     & CI_FT,
+*B BL_IC7A.357
+     &,CI_FT(LAND_FIELD,NPFT) ! Leaf internal CO2
+*D ABX1F405.802
+     & RESP_P,RESP_P_FT,RESP_S,RESP_W_FT,SMC,WT_EXT,CI_FT
+*DECLARE PHYSIO7A
+*D ABX1F405.839
+     &,                   RESP_P,RESP_P_FT,RESP_S,RESP_W_FT,SMCT,WT_EXT
+     &,                   CI_FT)
+*I ABX1F405.840
+     &,CI_FT(LAND_FIELD,NPFT) ! Leaf internal CO2
+*I PHYSIO7A.171
+!     Initialise
+      DO N=1,NPFT
+        DO L=LAND1,LAND1+LAND_PTS-1
+          CI_FT(L,N) = 0
+        ENDDO
+      ENDDO
+*D PHYSIO7A.210
+     &,               RESP_W_FT(1,N),GS_TILE(1,N)
+     &,               CI_FT(1,N))
+*DECLARE SFSTOM7A
+*D SFSTOM7A.31
+     &,                    GPP,NPP,RESP_P,RESP_W,GC,CI)
+*DECLARE BL_CTL1
+*I ARE1F404.79
+     &       CI_FT(TILE_FIELDDA,NPFT),
+*B ANG1F405.2
+     & CI_FT,
+*I ABX1F405.677
+CL ITEM 344: Leaf internal CO2 partial pressure
+
+      IF (SF(344,3)) THEN
+        CALL SET_PSEUDO_LIST(NPFT,LEN_STLIST,
+     &       STLIST(1,STINDEX(1,344,3,im_index)),
+     &       PLLNIT,STASH_PSEUDO_LEVELS,NUM_STASH_PSEUDO,
+     &       ICODE,CMESSAGE)
+        IF (ICODE.GT.0) THEN
+          RETURN
+        END IF
+        PSLEVEL_OUT=0
+        DO PSLEVEL=1,NPFT
+          IF (PLLNIT(PSLEVEL)) THEN
+            PSLEVEL_OUT=PSLEVEL_OUT+1
+            CALL FROM_LAND_POINTS (
+     &          STASHWORK(SI(344,3,im_index)+(PSLEVEL_OUT-1)
+     &           *P_FIELD),CI_FT(1,PSLEVEL),
+     &           D1(JLAND),P_FIELD,LAND_FIELD)
+          END IF
+        END DO
+      END IF

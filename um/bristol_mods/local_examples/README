@@ -1,0 +1,11 @@
+This folder contains examples of modifications to the scripts (scr) overrides (overrides) and code (mods) which might be model specific. In particular, the mpirun scripts control the use of message passing and will likely depend on the machine and compiler.
+
+We recommend that you create a version in this folder for your machine. Then, in the local_mods folder, create symlinks.
+
+For example, for the overrides, in local_mods/overrides, create a file:
+
+ln -s ../../local_examples/overrides/your_override_file compiler
+
+Similarly, in local_mods/scr
+
+ln -s ../../local_examples/scr/mpirun-xxx mpirun-mod

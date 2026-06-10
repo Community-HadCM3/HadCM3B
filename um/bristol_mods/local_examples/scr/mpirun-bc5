@@ -1,0 +1,66 @@
+*ID MPIRUN
+*/
+*/ GGDAGW -- mods to work with SLURM (BC4)
+*/
+*/ NB: this mod makes use of the the modified "env" which
+*/     reads environment from a file
+*/
+*/ Alan Iwi
+*/
+*DECLARE qsmain
+*I GLW1U401.1010
+  if [ ! -d $HOME/.infin ]
+  then
+     \mkdir $HOME/.infin
+  fi
+  envfile=$HOME/.infin/environ.$SLURM_JOB_ID
+  nnodes=$UM_NPES
+  nnodes=$UM_NPES
+  echo "Time requested for NRUN = $NRUN_TIME_LIMIT"
+  echo "Time requested for CRUN = $CRUN_TIME_LIMIT"
+  echo "Number of cores NS= $UM_ATM_NPROCY"
+  echo "Number of cores WE= $UM_ATM_NPROCX"
+  echo "Number of cores TOTAL= $UM_NPES"
+  echo "List of nodes = $SLURM_JOB_NODELIST"
+  echo "Number nodes = $SLURM_CPUS_ON_NODE"
+  echo "SLURM Memory = $SLURM_MEM_PER_NODE"
+  echo "Slurm_nnodes = $SLURM_NNODES Slurm_ntasks = $SLURM_NTASKS"
+  echo "Partition = $SLURM_JOB_PARTITION"
+  mpiopts="-np $nnodes"
+  echo "mpiopts = $mpiopts"
+  mpirun="mpirun"
+  #
+  # find out current "nice" level, so that all jobs run with the same
+  # nice level
+  #
+  nice=`awk '{print $19}' /proc/$$/stat`
+*D GPB0U304.11,GPB0U304.16
+  echo "#!/bin/sh" > $PAREXE
+  echo "ulimit -c unlimited" >> $PAREXE
+  echo "ulimit -s unlimited" >> $PAREXE
+  echo "renice $nice \$\$" >> $PAREXE
+  echo "$LOADMODULE" '"$@"' >> $PAREXE
+*D GPB0U305.7
+#  env > $envfile
+  echo "GW here: debug"
+  echo "$mpirun $mpiopts $PAREXE"
+  eval time $mpirun $mpiopts $PAREXE
+  CC=$?
+  rm -f $envfile
+  rm -f $machfile
+*D qsmain.665
+*D GPB0U304.28,GPB0U304.33
+  echo "#!/bin/sh" > $PAREXE
+  echo "ulimit -c unlimited" >> $PAREXE
+  echo "ulimit -s unlimited" >> $PAREXE
+  echo "renice $nice \$\$" >> $PAREXE
+  echo "$LOADMODULE" '"$@"' >> $PAREXE
+*D GLW1U404.249
+#  env > $envfile
+  echo "GW here: debug"
+  echo "$mpirun $mpiopts $PAREXE"
+  eval time $mpirun $mpiopts $PAREXE
+  CC=$?
+  rm -f $envfile
+  rm -f $machfile
+*D qsmain.677

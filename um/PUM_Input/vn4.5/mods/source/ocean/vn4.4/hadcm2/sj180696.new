@@ -1,0 +1,36 @@
+*IDENT ADH1F404
+*/ HADCM2-specific mod, copied from ~t20ba/mods/vn4.4/hadcm2/sj180696 on 03.07.98.
+*/
+*/ ORIGINAL COMMENTS:
+*/ The original mod reverts A03_3A back to a meteorologically-equivalent form of
+*/ A03_2C provided the rapidly mixing option is chosen and orographic
+*/ roughness is omitted.  A03_2C was dropped at vn4.1.
+*/ It is known that A03_3A with this mod is NOT bit comparable with
+*/ A03_2C, but this is thought to be due to roundoff differences rather
+*/ than systematic.
+*/ Note: this mod needs to be maintained and updated to 4.2+ for HADCM2.
+*/
+*/ MY COMMENTS:
+*/ The original included an erroneous change to revert the indexing of CDR10M after
+*/ interpolation to the UV wind grid. This change has simply been dropped.
+*/
+*/                                              David Hassell 03/06/98
+*/
+*/
+*DECLARE SFEXCH3A
+*/
+*D SFEXCH3A.978
+          RIB(I) = G * ( Z1(I)+Z0M_EFF(I) ) *
+*D SFEXCH3A.990
+          RIB_LEAD(I) = G * ( Z1(I)+Z0MSEA(I) ) *
+*D SFEXCH3A.999
+          RIB(I) = G * ( Z1(I)+Z0M_EFF(I) ) *
+*D SFEXCH3A.1007
+          RIB_LEAD(I) = G * ( Z1(I)+Z0MSEA(I) ) *
+*/
+*DECLARE FCDCH3A
+*/
+*D ARN1F400.157
+        PRANDTL = 1.0
+*D FCDCH3A.146
+          RFZ = CZ * SQRT ( (Z1(I)+Z0M(I)) / Z0F(I) )

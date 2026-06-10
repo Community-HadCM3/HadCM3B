@@ -1,0 +1,4129 @@
+*/
+*/ Contents of file= ask1f406
+*/
+*ID ASK1F406
+*/ U.M. 4.6 unix / source code change form / header   version 04/01/99
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> prevent bit-negative arguments to SQRT in new deck at 4.5
+*/
+*/->: fuller description of mod.: purpose, relevant configurations,
+*/-> applicable previous releases, dependencies
+*/   At vn4.5 a new parametrization of RHcrit was built into the UM.
+*/   The subroutine which calculates the value of RHcrit uses the SQRT
+*/   function four times. The argument to the SQRT function should never
+*/   be less than zero, but at the bit level, on very rare occasions,the
+*/   argument may become negative and cause a model crash. This mod
+*/   ensures the argument to the SQRT calls are always greater than or
+*/   equal to zero.
+*/   THIS MOD IS ONLY REQUIRED FOR 4.5 JOBS WHICH USE THE RHcrit
+*/   PARAMETRIZATION
+*/
+*/ Has an entry been lodged in the Problem Reporting System? Y - number 410
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      Y
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> scusack@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> abushell@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         N
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? N
+*/  USER INTERFACE ACTION REQUIRED?              N
+*/
+*/  TESTED IN CONFIGURATIONS:-> CLIMATE
+*/  TESTS RUN BY [PERSON]:-> S Cusack
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        N
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    N
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/
+*/                    ***** Bit-Comparable (unless failure is occurring)
+*/
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY?  N
+*/
+*/  SECTIONS (TO BE) CHANGED: Section 9, version 2B
+*/
+*/  SECTIONS (TO BE) DELETED? None
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED: None
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ -> CALRHC2B
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ -> None
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->    NONE
+*/
+*//--------------
+*DECLARE CALRHC2B
+*//--------------
+*I CALRHC2B.59
+!  4.6    06/01/99   Ensure arguments to SQRT function never negative.
+!                                                    S. Cusack
+*I CALRHC2B.266
+!
+          TOT_VAR=ABS(TOT_VAR)
+*I CALRHC2B.327
+            TOT_VAR=ABS(TOT_VAR)
+*I CALRHC2B.386
+!
+            TOT_VAR=ABS(TOT_VAR)
+*I CALRHC2B.443
+              TOT_VAR=ABS(TOT_VAR)
+*/
+*////////////////////////////////////////////////////////////////////////
+*/
+*/ Contents of file= ask6f406
+*/
+*ID ASK6F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> Fix a bug in tracer advection.
+*/->: A mod introduced at vn4.5 to optimise tracer advection used an unset
+*/->  array in TRAVAD1A.dk - -this is now set.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y|N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y|N]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> scusack@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> pmburton@meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> mesoscale
+*/  TESTS RUN BY [PERSON]:-> S. Cusack
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ ->
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE ATMDYN1
+*I GPB7F405.18
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.37
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.53
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.70
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I AWO2F405.29
+!
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.87
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.103
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.120
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I GPB7F405.135
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I AWO2F405.105
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I AWO2F405.180
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I AWO2F405.255
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*I ACN2F405.168
+!
+         DO I=1,P_FIELD
+           WORK2(I)=0.0
+         END DO
+*/ END OF MOD
+*/
+*/ Contents of file= ganbf407.mf77
+*/
+*ID AICE_FIX
+*/ Check for zero elements in aice array
+*DECLARE ICEUPDT
+*D ICEUPDT.281,ICEUPDT.283
+        IF ( dela(i,j) .GT. 0.0 .AND.
+     &    aice(i,j) .ne. 0.0 ) THEN
+            hsnow(i,j) = (hsnow(i,j)*(aice(i,j)-dela(i,j)))/aice(i,j)
+        ENDIF
+
+*/
+*/ Contents of file= gancf407.mf77.pjv
+*/
+*ID COUPLED
+*/isopyc_a.F
+*DECLARE ISOPYC_A
+*D ISOPYC_A.543,ISOPYC_A.544
+            rhotmp=(((ste(i,k)+ste(i-1,k))/2.)**2+
+     &               ((stn(i,k,1)+stn(i,k,0))/2.)**2)
+
+*/osetcon.F
+*DECLARE OSETCON
+*B OSETCON.20
+!LL   5.1  19/04/00  Correct global minimum calculation of FI1 for
+!LL                   rotated grid purposes.      R. Hill
+*D ORH0F405.31
+         CALL GC_RMIN (1,O_NPROC,INFO,FI1)
+
+*/
+*/ Contents of file= gbc0f406
+*/
+*ID GBC0F406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Fix TIMER so that CPU Times are correct with SHMEM_NAM
+*/Applies also to vn4.4
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> bcarruthers@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:->
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS: Global, Meso-scale
+*/  TESTS RUN BY [PERSON]: Bob Carruthers
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/
+*/  TIMER3A
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DC TIMER3A
+*I GPB3F403.124
+!LL   4.6       06/04/99  Moved the initial synchronisation in
+!LL                       TIMER_OUTPUT to make sure that the
+!LL                       data is not overwritten, if PE 0 is getting
+!LL                       from the other PE's.
+!LL                         Author: Bob Carruthers
+*I TIMER3A.913
+!
+! Ensure that we do not change the output data area on the
+! T3E before PE 0 has had a chance to get the data, if that is the
+! protocol being used
+!
+          CALL GC_GSYNC (nproc,info)
+*D TIMER3A.933,TIMER3A.934
+
+*/
+*/ Contents of file= gbccf406_co2_meto_nupdate
+*/
+*ID GBCCF406
+*/
+*/  TAKE MY OWN COPY OF THIS MOD AND ADD LINE TO
+*/  INCLUDE L_CO2_INTERACTIVE IN THE LOGICAL SET UP
+*/  OF USING THIS ROUTINE - courtesy of Steve M.
+*/
+*/   CDJ, 14/2/01
+*/
+*/
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Introduce Load Balancing into the Tracer Advection Code
+*/
+*/ The modset redistributes rows amongst the processors to improve
+*/ the load balaning during Tracer Advection.  The modset is only
+*/ applicable for Global Models.  This modset only works with
+*/ ADVCTL1E, not the original version.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> bcarruthers@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> Global Climate and High Resolution
+*/  TESTS RUN BY [PERSON]:-> Bob Carruthers
+*/gbccf406
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [Y]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ ->
+*/   TRACAD1A
+*/   ADVCTL1E
+*/   ATMDYN1
+*/   SETTRA1A
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/  TRACMAP
+*/  ALL_RW1A
+*/  SRT_SW1A
+*/  C_L_U1A
+*/......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*DC TRACAD1A
+*B TRACAD1A.33
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+      SUBROUTINE TRAC_ADV_L(
+     &                    first_level, last_level,
+     &                    send_map,
+     &                    recv_map,
+     &                    n_send, n_recv,
+     &                    last_row, global_row,
+     &                    max_advected_rows,
+     &                    send_dim1, send_dim2,
+     &                    recv_dim1, recv_dim2,
+     &                    FIELD,N_SWEEP,U_MEAN,V_MEAN,U_FIELD,P_FIELD,
+*ELSE
+*I ARB1F402.378
+*ENDIF
+*I ARB1F402.385
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     &,first_level         !IN First level over which to advect
+     &,last_level          !IN Last level over which to advect
+     &,send_dim1           !IN First dimension of send map
+     &,send_dim2           !IN Second dimension of send map
+     &,recv_dim1           !IN First dimension of recv map
+     &,recv_dim2           !IN Second dimension of recv map
+     &,send_map(send_dim1, send_dim2)
+                           !IN The calculated send map
+     &,recv_map(recv_dim1, recv_dim2)
+                           !IN The calculated receive map
+     &,n_send              !IN The number of send entries found
+     &,n_recv              !IN The number of receive entries
+                           !   found
+     &,last_row            !IN The Maximum number of rows for
+                           !   this PE
+     &,global_row((glsize(2)-2)*last_level)
+     &                     !IN The global index to the
+                           !   rows on this PE
+     &,max_advected_rows   !IN Maximum number of rows to be
+                           !   advected on this processor
+     &,N_SWEEP((glsize(2)-2)*(last_level-first_level+1))
+                           !IN Number of sweeps to be done
+                           !   East-West for each row in full
+                           !   domain
+*ELSE
+*I ARB1F402.387
+*ENDIF
+*I TRACAD1A.55
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & U_MEAN(U_FIELD, first_level:last_level)
+                           !IN ADVECTING U FIELD, MASS-WEIGHTED.
+     &,V_MEAN(U_FIELD, first_level:last_level)
+                           !IN ADVECTING V FIELD, MASS-WEIGHTED.
+     &,FIELD(P_FIELD, first_level:last_level)
+                           !IN FIELD TO BE ADVECTED.
+*ELSE
+*I TRACAD1A.58
+*ENDIF
+*D TRACAD1A.66
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     &,RS(P_FIELD, first_level:last_level)       !IN RS_FIELD
+*ELSE
+     &,RS(P_FIELD)                                        !IN RS_FIELD
+*ENDIF
+*B TRACAD1A.68
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     &,DELTA_AK(first_level:last_level)
+                           !IN
+     &,DELTA_BK(first_level:last_level)
+                           !IN
+*ELSE
+*I TRACAD1A.69
+*ENDIF
+*I TRACAD1A.76
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & FLUX_DELTA_T(P_FIELD, first_level:last_level)
+                           ! FLUX * ADVECTION TIMESTEP
+     &,B1(P_FIELD, first_level:last_level)
+                           ! ARGUMENT OF B_TERM
+     &,B2(P_FIELD, first_level:last_level)
+                           ! ARGUMENT OF B_TERM
+     &,B_TERM(P_FIELD, first_level:last_level)!
+     &,COURANT(P_FIELD, first_level:last_level)
+                           ! COURANT NUMBER
+     &,ABS_COURANT(P_FIELD, first_level:last_level)
+                           ! ABSOLUTE VALUE OF COURANT NUMBER
+     &,COURANT_MW(P_FIELD, first_level:last_level)
+                           ! MASS WEIGHTED COURANT NUMBER
+     &,RS_SQUARED_DELTAP(P_FIELD, first_level:last_level)
+                           ! MASS * RADIUS OF EARTH
+     &,MW(P_FIELD, first_level:last_level)
+                           ! MASS WEIGHTING ASSOCIATED WITH
+     &                     ! GRID BOX BOUNDARY FLUXES
+     &,MW_RECIP(P_FIELD, first_level:last_level)
+                           ! 1./MW
+     &,RS_SQUARED_DELTAP_RECIP(P_FIELD, first_level:last_level)
+                           ! HOLDS 1./RS_SQUARED_DELTAP
+     &,FIELD_INC(P_FIELD, first_level:last_level)
+                           ! HOLDS INCREMENT TO FIELD.
+     &,WORK(P_FIELD)       ! General work-space.
+     &,B_SWITCH(P_FIELD, first_level:last_level)
+                           ! Entropy condition switch.
+     &,SHIFT_N(ROW_LENGTH, 2, first_level:last_level)
+                           ! Local copy of polar rows for 180 deg
+     &,B2_SHIFT_N(ROW_LENGTH, first_level:last_level)
+                           ! rotational shift by GCG_RVECSHIFT
+     &,SHIFT_S(ROW_LENGTH, 2, first_level:last_level)
+                           ! Local copy of polar rows for 180 deg
+     &,B2_SHIFT_S(ROW_LENGTH, first_level:last_level)
+                           ! rotational shift by GCG_RVECSHIFT
+*ELSE
+*I ARB1F402.395
+*ENDIF
+*B TRACAD1A.104
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & ,START_P(2, first_level:last_level)
+                        ! Start point for loop with I_CNTL =1 or 2
+     & ,END_P(2, first_level:last_level)
+                        ! End point for loop with I_CNTL=1 or 2
+*ELSE
+*I TRACAD1A.105
+*ENDIF
+*D TRACAD1A.107
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & ,N_HEMI(first_level:last_level)
+                        ! Number of hemispheres east-west advection
+     &                  ! being performed in.
+*ELSE
+     & ,N_HEMI          ! Number of hemispheres east-west advection
+*ENDIF
+*I ARB1F402.399
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & ,k               ! Loop index over levels
+     & ,kl              ! Offset for level K
+*ENDIF
+*B TRACAD1A.111
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & NORTH_POLE_INC(first_level:last_level)
+     &,SOUTH_POLE_INC(first_level:last_level)
+*ELSE
+*I TRACAD1A.112
+*ENDIF
+*I ARB1F402.401
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+C
+C----------------------------------------------------------------------
+C      NEW VARIABLES NEEDED FOR LOAD BALANCING CODE.
+
+
+      INTEGER OFF,SWEEP
+
+      INTEGER ISTAT,FLAG
+
+*CALL GCCOM
+
+! 2d arrays needed for communication.
+
+      REAL RE_FIELD(GLOBAL_ROW_LENGTH,max_advected_rows)
+      REAL RE_RS_SQUARED_DELTAP(GLOBAL_ROW_LENGTH,max_advected_rows)
+      REAL RE_RS_SQUARED_DELTAP_RECIP(GLOBAL_ROW_LENGTH,
+     &     max_advected_rows)
+      REAL RE_COURANT_MW(GLOBAL_ROW_LENGTH,max_advected_rows)
+
+      INTEGER slen,rlen
+
+! 1d arrays
+
+      real re_mw(global_row_length)
+      real re_courant(global_row_length)
+      real re_abs_courant(global_row_length)
+      real re_mw_recip(global_row_length)
+      real re_work(global_row_length)
+      real re_b1(global_row_length)
+      real re_b2(global_row_length)
+      real re_b_term(global_row_length)
+      real re_flux_delta_t(global_row_length)
+      real re_b_switch(global_row_length)
+      real re_field_inc(global_row_length)
+*ENDIF
+*I TRACAD1A.129
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+      flag = GC_NONE
+
+      rlen = GLOBAL_ROW_LENGTH*LAST_ROW
+      slen = P_FIELD*(last_level-first_level+1)
+*ENDIF
+*D ARB1F402.407
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+      max_sweeps=0
+      do k=first_level, last_level
+        max_sweeps = max(max_sweeps,
+     &                   n_sweep((k-first_level  )*(glsize(2)-2)+1),
+     &                   n_sweep((k-first_level+1)*(glsize(2)-2)))
+      end do
+*ELSE
+      MAX_SWEEPS       = MAX(N_SWEEP(2),N_SWEEP(glsize(2)-1))
+*ENDIF
+*I TRACAD1A.142
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+C----------------------------------------------------------------------
+CL    SECTION 1.1    CALCULATE COURANT NUMBER
+C----------------------------------------------------------------------
+
+      do k=first_level, last_level
+        do  j = datastart(2)+first_row-1,datastart(2)+p_last_row-1
+          j1 = (j-datastart(2))*row_length
+! Because of unused 1st and last rows of while doing tracer advection
+          if(j-1.lt.2 .or. j-1.ge.glsize(2)) then
+            write(0,*)'TRAC_ADV_L: J is out of Range ',2,j-1,glsize(2)-1
+            call abort()
+          endif
+          r_sweep = 1.0/n_sweep((k-1)*(glsize(2)-2)+j-2)
+          do i = 1,row_length
+            courant_mw(j1+i, k) =
+     &       ((0.5*(u_mean(j1+i-row_length, k) + u_mean(j1+i, k))) *
+     &         sec_p_latitude(j1+i)) *
+     &       ((advection_timestep * longitude_step_inverse) * r_sweep)
+          end do ! loop over one row
+        end do ! loop over j - rows
+
+        do i=start_p_update-row_length,end_p_update+row_length
+          rs_squared_deltap(i, k) = rs(i, k)*(rs(i, k)*
+     &                             (delta_ak(k)+delta_bk(k)*pstar(i)))
+        end do
+!
+! Put some data (not updated by advection) into the haloes, polar row
+! if present, and the first row of data which is not updated here
+!
+        do i=first_fld_pt, first_row*row_length
+          rs_squared_deltap_recip(i, k) = 1.0/rs_squared_deltap(i, k)
+        end do
+
+!
+! Put some data (not updated by advection) into the haloes, polar row
+! if present, and the last row of data which is not updated here
+!
+        do i=(p_last_row-1)*row_length+1, end_p_update+row_length
+          rs_squared_deltap_recip(i, k) = 1.0/rs_squared_deltap(i, k)
+        end do
+
+      end do ! end of loop over levels
+
+! Redistribute the arrays to the processors
+
+      flag=0  ! This is currently ignored at GCG v1.1
+
+      CALL GC_SETOPT(GC_SHM_DIR,GC_SHM_PUT,info)  ! gather operation
+      istat=GC_NONE
+
+      CALL GCG_RALLTOALLE(
+     &       FIELD(1,first_level),SEND_MAP(1,1),N_SEND,slen,
+     &       RE_FIELD,RECV_MAP(1,1),N_RECV,rlen,
+     &       gc_all_proc_group,flag,istat)
+      IF(istat.ne.0) THEN
+         CALL GC_ABORT(mype,nproc,'failed in data reordering')
+      endif
+
+      CALL GCG_RALLTOALLE(
+     &       RS_SQUARED_DELTAP(1,first_level),SEND_MAP(1,1),N_SEND,slen,
+     &       RE_RS_SQUARED_DELTAP,RECV_MAP(1,1),N_RECV,rlen,
+     &       gc_all_proc_group,flag,istat)
+      IF(istat.ne.0) THEN
+         CALL GC_ABORT(mype,nproc,'failed in data reordering')
+      endif
+
+
+      CALL GCG_RALLTOALLE(
+     &       COURANT_MW(1,first_level),SEND_MAP(1,1),N_SEND,slen,
+     &       RE_COURANT_MW,RECV_MAP(1,1),N_RECV,rlen,
+     &       gc_all_proc_group,flag,istat)
+      IF(istat.ne.0) THEN
+         CALL GC_ABORT(mype,nproc,'failed in data reordering')
+      endif
+
+! End of redistribution.
+
+!
+! Complete the calculation of 'rs_squared_deltap_recip' and
+! The Courant Number
+!
+      do j=1,last_row
+        do i=1,global_row_length
+          re_rs_squared_deltap_recip(i, j)=1.0/
+     &     re_rs_squared_deltap(i, j)
+        end do
+
+        do i=1,global_row_length -1
+          re_mw(i) = 0.5*(re_rs_squared_deltap(i, j) +
+     &                    re_rs_squared_deltap(i+1, j))
+          ii=min(0.0,sign(1.0, re_courant_mw(i, j)))
+          re_courant(i) = re_courant_mw(i, j)*
+     &                    re_rs_squared_deltap_recip(i-ii, j)
+        end do
+
+C End Points
+        re_mw(global_row_length) =
+     &   0.5*(re_rs_squared_deltap(global_row_length, j) +
+     &        re_rs_squared_deltap(1, j))
+
+C End Points
+        re_courant(global_row_length) =
+     &   re_courant_mw(global_row_length, j)*
+     &   re_rs_squared_deltap_recip(global_row_length, j)
+        if(re_courant_mw(global_row_length, j).lt.0)
+     &   re_courant(global_row_length) =
+     &   re_courant_mw(global_row_length, j)*
+     &   re_rs_squared_deltap_recip(1, j)
+
+
+C SET ABSOLUTE VALUE OF COURANT NUMBER. THIS LOOP IS SEPARATE
+C TO LOOPS CALCULATING COURANT NUMBER SINCE INCLUDING IT THERE
+C PREVENTS TOTAL OPTIMISATION.
+
+        do i=1,global_row_length
+          re_abs_courant(i) = abs(re_courant(i))
+          re_mw_recip(i) = 1.0/re_mw(i)
+        end do
+
+C----------------------------------------------------------------------
+CL END OF INITIALISATIONS
+C----------------------------------------------------------------------
+
+CL    PERFORM N_SWEEPS OF ADVECTION ON EACH ROW.
+CL    LOOP OVER NUMBER OF SWEEPS REQUIRED.
+
+        do sweep=1,n_sweep(global_row(j))
+
+C----------------------------------------------------------------------
+CL    SECTION 1.2    CALCULATE FLUX_DELTA_T AND B1
+C----------------------------------------------------------------------
+
+C CALCULATE TERM AT ALL POINTS
+
+          do i=1,global_row_length-1
+            re_flux_delta_t(i) = (re_field(i+1, j)-re_field(i, j))*
+     &                            re_courant_mw(i, j)
+            re_field_inc(i) = 0.0
+            re_b1(i)=re_flux_delta_t(i)*(0.5*(1.0-re_abs_courant(i)))
+          end do
+
+C RECALULATE LAST VALUES ON EACH ROW
+
+          re_flux_delta_t(global_row_length) = (re_field(1, j) -
+     &     re_field(global_row_length, j)) *
+     &     re_courant_mw(global_row_length, j)
+          re_b1(global_row_length)=re_flux_delta_t(global_row_length)*
+     &     (0.5*(1.0-re_abs_courant(global_row_length)))
+
+
+C----------------------------------------------------------------------
+CL    SECTION 1.3    CALCULATE B1 AND B2
+C----------------------------------------------------------------------
+
+
+C Global Model
+C Loop over all Points
+
+          off = sign(1.0,re_courant_mw(1, j))
+          if(off.eq.-1) then
+            re_b2(1)= re_flux_delta_t(global_row_length)*(0.5*
+     &       (re_mw(1)*re_mw_recip(global_row_length)-
+     &       re_abs_courant(global_row_length)))
+            re_b_switch(1) = sign(1.0,re_courant(1)*
+     &       re_courant(global_row_length))
+          else
+            re_b2(1) = re_flux_delta_t(2)*(0.5*
+     &       (re_mw(1)*re_mw_recip(2)-re_abs_courant(2)))
+            re_b_switch(1) = sign(1.0, re_courant(1)*re_courant(2))
+          endif
+
+          do i=2,global_row_length-1
+            off = sign(1.0,re_courant_mw(i, j))
+            re_b2(i) = re_flux_delta_t(i+off)*(0.5*
+     &       (re_mw(i)*re_mw_recip(i+off)-re_abs_courant(i+off)))
+            re_b_switch(i) = sign(1.0, re_courant(i)*re_courant(i+off))
+          end do
+
+          off = sign(1.0,re_courant_mw(global_row_length, j))
+
+          if(off.eq.-1) then
+            re_b2(global_row_length) =
+     &       re_flux_delta_t(global_row_length-1)*
+     &       (0.5*(re_mw(global_row_length)*
+     &       re_mw_recip(global_row_length-1)-
+     &       re_abs_courant(global_row_length-1)))
+
+            re_b_switch(global_row_length) =
+     &       sign(1.0,re_courant(global_row_length)*
+     &       re_courant(global_row_length-1))
+          else
+            re_b2(global_row_length) =
+     &       re_flux_delta_t(1) * (0.5*(re_mw(global_row_length)*
+     &       re_mw_recip(1) - re_abs_courant(1)))
+
+            re_b_switch(global_row_length) =
+     &       sign(1.0,re_courant(global_row_length)*re_courant(1))
+          endif
+
+
+C----------------------------------------------------------------------
+CL    SECTION 1.4    CALCULATE B_TERM
+C----------------------------------------------------------------------
+
+          if(l_superbee) then
+            do i=1, global_row_length
+              if(abs(re_b2(i)).GT.1E-8) then
+                re_b_switch(i) = re_b_switch(i)*(re_b1(i)/re_b2(i))
+                if(re_b_switch(i).gt.0.5 .and.
+     &           re_b_switch(i).lt.2.0) then
+                  re_b_term(i) = re_b2(i)*
+     &             max(re_b_switch(i),1.0)
+                else if(re_b_switch(i).le.0.0) then
+                  re_b_term(i) = 0.0
+                else
+                  re_b_term(i) = 2.0*(re_b2(i)*min(re_b_switch(i),1.0))
+                endif
+              else
+                re_b_switch(i) = 0.0
+                re_b_term(i) = 0.0
+              endif
+            end do
+          else
+            do i=1, global_row_length
+              re_b_term(i) = 0.0
+              if(re_b1(i)*(re_b2(i)*re_b_switch(i)).gt.0.0)
+     &         re_b_term(i) = 2.0*(re_b1(i)*(re_b2(i)*
+     &         (re_b_switch(i)/(re_b1(i)+(re_b2(i)*re_b_switch(i))))))
+            end do
+          endif
+
+C----------------------------------------------------------------------
+CL    SECTION 1.5    CALCULATE INCREMENTS TO FIELD
+C----------------------------------------------------------------------
+
+          do i=1, global_row_length
+            re_field_inc(i) = - re_b_term(i)
+            if(re_courant_mw(i, j).ge.0.0)
+     &       re_field_inc(i) = re_field_inc(i)+
+     &       (2.0*re_b_term(i)-re_flux_delta_t(i))
+          end do
+
+          do i=2,global_row_length
+            re_field_inc(i) = re_field_inc(i) - re_b_term(i-1)
+            if(re_courant_mw(i-1, j).lt.0.0)
+     &       re_field_inc(i) = re_field_inc(i)+
+     &       (2.0*re_b_term(i-1)-re_flux_delta_t(i-1))
+          end do
+
+          re_field_inc(1) = - re_b_term(1)
+          if(re_courant_mw(1, j).ge.0.0)
+     &     re_field_inc(1) = re_field_inc(1)+
+     &     (2.0*re_b_term(1)-re_flux_delta_t(1))
+          re_field_inc(1) = re_field_inc(1) -
+     &     re_b_term(global_row_length)
+          if(re_courant_mw(global_row_length, j).lt.0.0)
+     &     re_field_inc(1) = re_field_inc(1) +
+     &     (2.0*re_b_term(global_row_length)-
+     &     re_flux_delta_t(global_row_length))
+
+
+C----------------------------------------------------------------------
+CL    SECTION 1.6    UPDATE FIELD
+C----------------------------------------------------------------------
+
+C UPDATE MASS WEIGHTING FIELDS
+
+          re_work(1) = re_courant_mw(global_row_length, j) -
+     &     re_courant_mw(1, j)
+          do i=2,global_row_length
+            re_work(i) = re_courant_mw(i-1, j) - re_courant_mw(i, j)
+          end do
+
+          do i=1, global_row_length
+            re_rs_squared_deltap(i, j) = re_rs_squared_deltap(i, j)+
+     &       re_work(i)
+            re_rs_squared_deltap_recip(i, j) = 1.0/
+     &       re_rs_squared_deltap(i, j)
+          end do
+
+          do i=1, global_row_length
+            re_field(i, j) = re_field(i, j) + re_field_inc(i)*
+     &       re_rs_squared_deltap_recip(i, j)
+          end do
+
+! END LOOP OVER SWEEPS
+        end do
+! END LOOP OVER ROWS
+      end do
+
+      flag=0  ! This is currently ignored at GCG v1.1
+
+      CALL GC_SETOPT(GC_SHM_DIR,GC_SHM_PUT,info)  ! gather operation
+      istat=GC_NONE
+
+      CALL GCG_RALLTOALLE(
+     &     RE_RS_SQUARED_DELTAP,RECV_MAP(1,1),N_RECV,rlen,
+     &     RS_SQUARED_DELTAP(1,first_level),SEND_MAP(1,1),
+     &     N_SEND,slen, gc_all_proc_group,flag,istat)
+
+      IF(istat.ne.0) THEN
+         CALL GC_ABORT(mype,nproc,'failed in data gathering')
+      endif
+
+      CALL GCG_RALLTOALLE(
+     &     RE_RS_SQUARED_DELTAP_RECIP,RECV_MAP(1,1),N_RECV,rlen,
+     &     RS_SQUARED_DELTAP_RECIP(1,first_level),SEND_MAP(1,1),
+     &     N_SEND,slen, gc_all_proc_group,flag,istat)
+
+      IF(istat.ne.0) THEN
+         CALL GC_ABORT(mype,nproc,'failed in data gathering')
+      endif
+
+      CALL GCG_RALLTOALLE(
+     &     RE_FIELD,RECV_MAP(1,1),N_RECV,rlen,
+     &     FIELD(1,first_level),SEND_MAP(1,1),N_SEND,slen,
+     &     gc_all_proc_group,flag,istat)
+
+      IF(istat.ne.0) THEN
+         CALL GC_ABORT(mype,nproc,'failed in data gathering')
+      endif
+
+! Swap all halo points to ensure updated arrays are fully up-to-date
+!  for North-South sweep.
+
+      CALL SWAPBOUNDS(FIELD(1, first_level), ROW_LENGTH, ROWS,
+     &                EW_Halo, NS_Halo, (last_level-first_level+1))
+      CALL SWAPBOUNDS(RS_SQUARED_DELTAP(1, first_level), ROW_LENGTH,
+     &                ROWS,
+     &                EW_Halo, NS_Halo, (last_level-first_level+1))
+      CALL SWAPBOUNDS(RS_SQUARED_DELTAP_RECIP(1, first_level),
+     &                ROW_LENGTH, ROWS,
+     &                EW_Halo, NS_Halo, (last_level-first_level+1))
+
+!!! Might be better to recompute RS_SQUARED_DELTAP_RECIP haloes.
+
+CL---------------------------------------------------------------------
+CL    SECTION 2.     CALCULATE FIELD INCREMENTS FOR V ADVECTION
+CL---------------------------------------------------------------------
+
+      do k=first_level, last_level
+
+C----------------------------------------------------------------------
+CL    SECTION 2.1    CALCULATE COURANT NUMBER
+C----------------------------------------------------------------------
+
+        DO  I = FIRST_VALID_PT+1,LAST_U_VALID_PT
+          COURANT_MW(I, K) = (0.5*(V_MEAN(I, K)+V_MEAN(I-1, K)))*
+     &                       (ADVECTION_TIMESTEP*LATITUDE_STEP_INVERSE)
+        END DO
+
+      end do
+
+! Do EW Swapbounds to fill in west halo points.
+      CALL SWAPBOUNDS(COURANT_MW(1, first_level), ROW_LENGTH, ROWS,
+     &                EW_Halo, 0, (last_level-first_level+1))
+
+      do k=first_level, last_level
+
+        DO  I = FIRST_VALID_PT,LAST_U_FLD_PT
+          MW(I, K)=0.5*(RS_SQUARED_DELTAP(I, K)*COS_P_LATITUDE(I)+
+     &     RS_SQUARED_DELTAP(I+ROW_LENGTH, K)*
+     &     COS_P_LATITUDE(I+ROW_LENGTH))
+! Split this loop to try and retain MPP & nonMPP bit comparison
+          COURANT(I, K) = COURANT_MW(I, K)
+     &                   *RS_SQUARED_DELTAP_RECIP(I, K)
+          COURANT(I, K) = COURANT(I, K)*SEC_P_LATITUDE(I)
+          IF (COURANT_MW(I, K).GT.0.) THEN
+            COURANT(I, K) = COURANT_MW(I, K)*
+     &                     (SEC_P_LATITUDE(I+ROW_LENGTH)*
+     &                      RS_SQUARED_DELTAP_RECIP(I+ROW_LENGTH, K))
+          ENDIF
+        END DO
+
+C ABSOLUTE VALUE OF COURANT NUMBER CALCULATED IN THIS LOOP AS PUTTING
+C IT IN PREVIOUS LOOP PREVENTS FULL OPTIMISATION.
+
+      end do
+
+! Do NS Swapbounds to fill in south halo points.
+      CALL SWAPBOUNDS(MW(1, first_level), ROW_LENGTH, ROWS,
+     &                0, NS_Halo, (last_level-first_level+1))
+      CALL SWAPBOUNDS(COURANT(1, first_level), ROW_LENGTH, ROWS,
+     &                0, NS_Halo, (last_level-first_level+1))
+
+      do k=first_level, last_level
+
+        DO  I = FIRST_VALID_PT,LAST_U_VALID_PT
+          ABS_COURANT(I, K) = ABS(COURANT(I, K))
+          MW_RECIP(I, K) = 1./MW(I, K)
+        END DO
+
+C----------------------------------------------------------------------
+CL    SECTION 2.2    CALCULATE FLUX_DELTA_T AND B1
+C----------------------------------------------------------------------
+
+        DO  I = FIRST_VALID_PT,LAST_U_FLD_PT
+          FLUX_DELTA_T(I, K) = COURANT_MW(I, K) *
+     &                        (FIELD(I, K)-FIELD(I+ROW_LENGTH, K))
+        END DO
+
+      end do
+
+! Do NS Swapbounds to fill in south halo points.
+      CALL SWAPBOUNDS(FLUX_DELTA_T(1, first_level), ROW_LENGTH, ROWS,
+     &                0, NS_Halo, (last_level-first_level+1))
+
+      do k=first_level, last_level
+
+        DO  I = FIRST_VALID_PT,LAST_U_FLD_PT
+          B1(I, K) = FLUX_DELTA_T(I, K)*(0.5*(1.0-ABS_COURANT(I, K)))
+        END DO
+
+C----------------------------------------------------------------------
+CL    SECTION 2.3    CALCULATE B1 AND B2
+C----------------------------------------------------------------------
+
+C CALCULATE FLUXES AT VELOCITY POINTS.
+C FIRST LOOP OVER ALL POINTS NOT AT NORTHERN OR SOUTHERN BOUNDARY.
+
+!DIR$ NOUNROLL
+        real_row_length=row_length
+cdir$ unroll
+        DO  I = START_POINT_NO_HALO,END_U_POINT_NO_HALO
+          ii=nint(sign(real_row_length, COURANT_MW(I, K)))
+          B2(I, K) = FLUX_DELTA_T(I-II, K)*(0.5*(MW(I, K)
+     &              *MW_RECIP(I-II, K) - ABS_COURANT(I-II, K)))
+        END DO
+c
+        DO  I = START_POINT_NO_HALO,END_U_POINT_NO_HALO
+          ii=nint(sign(real_row_length, COURANT_MW(I, K)))
+          B_SWITCH(I, K) = sign(1.,COURANT(I, K)*COURANT(I-II, K))
+        END DO
+
+      end do
+
+      IF (at_top_of_LPG) THEN
+
+        do k=first_level, last_level
+! Needs values over top of pole on another processor
+          HALF_RL = GLOBAL_ROW_LENGTH/2
+! Copy North polar row into copy arrays
+          DO  I = 1,ROW_LENGTH
+            SHIFT_N(I, 1, K) = MW(TOP_ROW_START+I-1, K)
+            SHIFT_N(I, 2, K) = COURANT(TOP_ROW_START+I-1, K)
+          END DO
+
+        end do
+
+! Rotate these arrays by half the global row length to get values on
+!  opposite side of the pole.
+        CALL GCG_RVECSHIFT(ROW_LENGTH, ROW_LENGTH-2*Offx, 1+Offx,
+     &                     2*(last_level-first_level+1),
+     &                     HALF_RL, .TRUE., SHIFT_N(1, 1, first_level),
+     &                     GC_ROW_GROUP, info)
+
+        do k=first_level, last_level
+
+          DO  I = 1,ROW_LENGTH
+            B2_SHIFT_N(I, K) =
+     &       FLUX_DELTA_T(TOP_ROW_START+I-1, K)*(0.5*(SHIFT_N(I, 1, K)
+     &      *MW_RECIP(TOP_ROW_START+I-1, K)
+     &      -ABS_COURANT(TOP_ROW_START+I-1, K)))
+            B_SWITCH(TOP_ROW_START+I-1, K) =
+     &       sign(1.0,COURANT(TOP_ROW_START+I-1, K)*SHIFT_N(I, 2, K))
+          END DO
+
+        end do
+
+        CALL GCG_RVECSHIFT(ROW_LENGTH, ROW_LENGTH-2*Offx, 1+Offx,
+     &                     (last_level-first_level+1),
+     &                     HALF_RL, .TRUE., B2_SHIFT_N(1, first_level),
+     &                     GC_ROW_GROUP, info)
+
+        do k=first_level, last_level
+
+          DO  I = 1,ROW_LENGTH
+            B2(TOP_ROW_START+I-1, K) = B2_SHIFT_N(I, K)
+          END DO
+
+          DO  I = TOP_ROW_START,TOP_ROW_START+ROW_LENGTH-1
+            IF (COURANT_MW(I, K) .lt. 0.0) THEN
+              B2(I, K) = FLUX_DELTA_T(I+ROW_LENGTH, K)*(0.5*(MW(I, K)
+     &               *MW_RECIP(I+ROW_LENGTH, K)
+     &               -ABS_COURANT(I+ROW_LENGTH, K)))
+              B_SWITCH(I, K) = sign(1.,COURANT(I, K)
+     &                     *COURANT(I+ROW_LENGTH, K))
+            endif
+          END DO
+
+        end do
+
+      endif ! at_top_of_LPG
+
+      IF (at_base_of_LPG) THEN
+
+        do k=first_level, last_level
+
+          DO  I = U_BOT_ROW_START,LAST_U_VALID_PT
+            B2(I, K) = FLUX_DELTA_T(I-ROW_LENGTH, K)*(0.5*(MW(I, K)
+     &             *MW_RECIP(I-ROW_LENGTH, K)
+     &             -ABS_COURANT(I-ROW_LENGTH, K)))
+            B_SWITCH(I, K) = sign(1.0,COURANT(I, K)
+     &                   *COURANT(I-ROW_LENGTH, K))
+          END DO
+
+          HALF_RL = GLOBAL_ROW_LENGTH/2
+          DO  I = 1,ROW_LENGTH
+            SHIFT_S(I, 1, K) = MW(U_BOT_ROW_START+I-1, K)
+            SHIFT_S(I, 2, K) = COURANT(U_BOT_ROW_START+I-1, K)
+          END DO
+
+        end do
+
+        CALL GCG_RVECSHIFT(ROW_LENGTH, ROW_LENGTH-2*Offx, 1+Offx,
+     &                     2*(last_level-first_level+1),
+     &                     HALF_RL, .TRUE., SHIFT_S(1, 1, first_level),
+     &                     GC_ROW_GROUP, info)
+
+        do k=first_level, last_level
+
+          DO  I = 1,ROW_LENGTH
+            B2_SHIFT_S(I, K) =
+     &       FLUX_DELTA_T(U_BOT_ROW_START+I-1, K)*(0.5*(SHIFT_S(I, 1, K)
+     &      *MW_RECIP(U_BOT_ROW_START+I-1, K)
+     &      -ABS_COURANT(U_BOT_ROW_START+I-1, K)))
+            IF (COURANT_MW(U_BOT_ROW_START+I-1, K) .lt. 0.0) THEN
+              B_SWITCH(U_BOT_ROW_START+I-1, K) = sign(1.0,
+     &         COURANT(U_BOT_ROW_START+I-1, K)*SHIFT_S(I, 2, K))
+            endif
+          END DO
+
+        end do
+
+        CALL GCG_RVECSHIFT(ROW_LENGTH, ROW_LENGTH-2*Offx, 1+Offx,
+     &                     (last_level-first_level+1),
+     &                     HALF_RL, .TRUE., B2_SHIFT_S(1, first_level),
+     &                     GC_ROW_GROUP, info)
+
+        do k=first_level, last_level
+
+          DO  I = 1,ROW_LENGTH
+            IF (COURANT_MW(U_BOT_ROW_START+I-1, K) .lt. 0.0) THEN
+              B2(U_BOT_ROW_START+I-1, K) = B2_SHIFT_S(I, K)
+            endif
+          END DO
+
+        end do
+
+      endif ! at_base_of LPG
+
+
+C----------------------------------------------------------------------
+CL    SECTION 2.4    CALCULATE B_TERM
+C----------------------------------------------------------------------
+
+      do k=first_level, last_level
+
+        IF (L_SUPERBEE) THEN
+
+CL    SUPERBEE LIMITER.
+
+          DO  I = FIRST_FLD_PT,LAST_U_FLD_PT
+            IF(ABS(B2(I, K)).GT.1.0E-8) THEN
+              B_SWITCH(I, K) = B_SWITCH(I, K)*(B1(I, K)/B2(I, K))
+              IF (B_SWITCH(I, K).GT.0.5.AND.B_SWITCH(I, K).LT.2.0) THEN
+                B_TERM(I, K) = B2(I, K) * MAX(B_SWITCH(I, K),1.0)
+              ELSE IF (B_SWITCH(I, K).LE.0.0) THEN
+                B_TERM(I, K) = 0.0
+              ELSE
+                B_TERM(I, K) = 2.0 * (B2(I, K)*MIN(B_SWITCH(I, K),1.0))
+              endif
+            ELSE
+              B_SWITCH(I, K) = 0.
+              B_TERM(I, K) = 0.0
+            endif
+          END DO
+
+        ELSE
+
+CL    VAN LEER LIMITER.
+
+C LOOP OVER ALL POINTS
+          DO  I = FIRST_FLD_PT,LAST_U_FLD_PT
+            B_TERM(I, K) = 0.0
+            IF (B1(I, K)*(B2(I, K)*B_SWITCH(I, K)).GT.0.0)
+     &        B_TERM(I, K) = 2.0*(B1(I, K)*(B2(I, K)*(B_SWITCH(I, K)/
+     &                           (B1(I, K)+(B2(I, K)*B_SWITCH(I, K))))))
+          END DO
+
+        endif
+
+      end do
+
+! Do NS Swapbounds to fill in halo points.
+      CALL SWAPBOUNDS(B_TERM(1, first_level), ROW_LENGTH, ROWS,
+     &                0, NS_Halo, (last_level-first_level+1))
+
+C----------------------------------------------------------------------
+CL    SECTION 2.5    CALCULATE INCREMENTS TO FIELD
+CL---------------------------------------------------------------------
+
+      do k=first_level, last_level
+
+        DO I=1,P_FIELD
+          FIELD_INC(I, K)=0.0
+        END DO
+
+cdir$ unroll
+        do  i = first_fld_pt, last_u_fld_pt
+          field_inc(i, k) = field_inc(i, k) - b_term(i, k)
+          if (courant_mw(i, k).lt.0.0)
+     &     field_inc(i, k) = field_inc(i, k) +
+     &     (2.*b_term(i, k) - flux_delta_t(i, k))
+        end do
+cdir$ ivdep
+        do  i = first_valid_pt, last_u_fld_pt
+          field_inc(i+row_length, k) = field_inc(i+row_length, k) -
+     &                                 b_term(i, k)
+          if (courant_mw(i, k).ge.0.0)
+     &     field_inc(i+row_length, k) = field_inc(i+row_length, k) +
+     &     (2.*b_term(i, k) - flux_delta_t(i, k))
+        end do
+
+C----------------------------------------------------------------------
+CL    SECTION 2.6    CALCULATE POLAR INCREMENTS
+CL---------------------------------------------------------------------
+
+C CALCULATE AVERAGE POLAR INCREMENT
+        NORTH_POLE_INC(K) = 0.0
+        SOUTH_POLE_INC(K) = 0.0
+
+      end do
+
+! Use reproducible vector sum of points on polar rows.
+      IF (at_top_of_LPG) THEN
+        CALL GCG_RVECSUMR(P_FIELD, ROW_LENGTH-2*EW_Halo,
+     &                    TOP_ROW_START+EW_Halo,
+     &                    (last_level-first_level+1),
+     &                    FIELD_INC(1, first_level),
+     &                    GC_ROW_GROUP, info,
+     &                    NORTH_POLE_INC(first_level))
+      endif
+! Because values are summed in reverse order in non-MPP loop
+! SOUTH_POLE_INC will probably not bit-compare
+      IF (at_base_of_LPG) THEN
+        CALL GCG_RVECSUMR(P_FIELD, ROW_LENGTH-2*EW_Halo,
+     &                    P_BOT_ROW_START+EW_Halo,
+     &                    (last_level-first_level+1),
+     &                    FIELD_INC(1, first_level),
+     &                    GC_ROW_GROUP, info,
+     &                    SOUTH_POLE_INC(first_level))
+      endif
+
+      do k=first_level, last_level
+
+        NORTH_POLE_INC(K) = NORTH_POLE_INC(K) * (ROW_LENGTH_RECIP * 2.0)
+        SOUTH_POLE_INC(K) = SOUTH_POLE_INC(K) * (ROW_LENGTH_RECIP * 2.0)
+
+        IF (at_top_of_LPG) THEN
+          DO  I = TOP_ROW_START,TOP_ROW_START+ROW_LENGTH-1
+            FIELD_INC(I, K) =  NORTH_POLE_INC(K)
+          END DO
+        endif
+        IF (at_base_of_LPG) THEN
+          DO  J = P_BOT_ROW_START,P_BOT_ROW_START+ROW_LENGTH-1
+            FIELD_INC(J, K) = SOUTH_POLE_INC(K)
+          END DO
+        endif
+
+C----------------------------------------------------------------------
+CL    SECTION 2.7    UPDATE FIELD
+CL---------------------------------------------------------------------
+
+C UPDATE MASS WEIGHTING
+        DO  I = START_POINT_NO_HALO,END_P_POINT_NO_HALO
+          RS_SQUARED_DELTAP(I, K) = RS_SQUARED_DELTAP(I, K) +
+     &          (COURANT_MW(I, K)-COURANT_MW(I-ROW_LENGTH, K))*
+     &           SEC_P_LATITUDE(I)
+        END DO
+
+C     POLAR VALUES
+        NORTH_POLE_INC(K) = 0.
+        SOUTH_POLE_INC(K) = 0.
+
+      end do
+
+! Use reproducible vector sum of points on polar rows.
+      IF (at_top_of_LPG) THEN
+        CALL GCG_RVECSUMR(P_FIELD, ROW_LENGTH-2*EW_Halo,
+     &                    TOP_ROW_START+EW_Halo,
+     &                    (last_level-first_level+1),
+     &                    COURANT_MW(1, first_level),
+     &                    GC_ROW_GROUP, info,
+     &                    NORTH_POLE_INC(first_level))
+      endif
+      IF (at_base_of_LPG) THEN
+        CALL GCG_RVECSUMR(P_FIELD, ROW_LENGTH-2*EW_Halo,
+     &                    U_BOT_ROW_START+EW_Halo,
+     &                    (last_level-first_level+1),
+     &                    COURANT_MW(1, first_level),
+     &                    GC_ROW_GROUP, info,
+     &                    SOUTH_POLE_INC(first_level))
+
+        do k=first_level, last_level
+          SOUTH_POLE_INC(K) = -SOUTH_POLE_INC(K)
+        end do
+
+      endif
+
+      do k=first_level, last_level
+
+        NORTH_POLE_INC(K) = (NORTH_POLE_INC(K)*
+     &                       SEC_P_LATITUDE(TOP_ROW_START))*
+     &                      (ROW_LENGTH_RECIP*2.0)
+        SOUTH_POLE_INC(K) = (SOUTH_POLE_INC(K)*
+     &                       SEC_P_LATITUDE(P_BOT_ROW_START))*
+     &                      (ROW_LENGTH_RECIP*2.0)
+        IF (at_top_of_LPG) THEN
+          DO  I = TOP_ROW_START,TOP_ROW_START+ROW_LENGTH-1
+            RS_SQUARED_DELTAP(I, K) = RS_SQUARED_DELTAP(I, K) +
+     &       NORTH_POLE_INC(K)
+          END DO
+        endif
+        IF (at_base_of_LPG) THEN
+          DO  J = P_BOT_ROW_START,P_BOT_ROW_START+ROW_LENGTH-1
+            RS_SQUARED_DELTAP(J, K) = RS_SQUARED_DELTAP(J, K) +
+     &       SOUTH_POLE_INC(K)
+          END DO
+        endif
+
+C ADD INCREMENTS TO FIELD
+        DO  I = FIRST_FLD_PT,LAST_P_FLD_PT
+          FIELD(I, K) = FIELD(I, K)+
+     &     FIELD_INC(I, K)*(SEC_P_LATITUDE(I) / RS_SQUARED_DELTAP(I, K))
+        END DO
+
+      end do
+
+*ELSE
+*I GSM6F404.9
+*ENDIF
+*/
+*/
+*/
+*COMDECK TRACMAP
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+      integer
+     &  n_trac_decomp
+     & ,trac_decomp                    ! Current tracer decomposition
+     & ,send_map_dim1                  ! First dimension of send map
+     & ,recv_map_dim1                  ! First dimension of recv map
+     & ,send_map_dim2                  ! Second dimension of send map
+     & ,recv_map_dim2                  ! Second dimension of recv map
+     & ,trac_decomp_p_levels           ! Value of 'trac_decomp' for
+                                       ! Tracer Advection over p_plevels
+                                       ! - normally 1.
+     & ,trac_decomp_q_levels           ! Value of 'trac_decomp' for
+                                       ! Tracer Advection over q_plevels
+                                       ! - either 1 or 2
+     & ,trac_decomp_tracer             ! Value of 'trac_decomp' for
+                                       ! Tracer Advection of Tracers
+                                       ! - normally 3.
+     & ,trac_decomp_murk               ! Value of 'trac_decomp' for
+                                       ! Murk Advection
+                                       ! - normally 4.
+      parameter (n_trac_decomp=4)      ! Number of Tracer Advection
+                                       ! decompositions, as follws:
+                                       !
+                                       ! 1.  1 to P_LEVELS
+                                       ! 2.  1 to Q_LEVELS
+                                       ! 3.  Tracer Advection Levels
+                                       ! 4.  Aerosol Levels
+
+      parameter (send_map_dim1=7, recv_map_dim1=7)
+
+      integer trac_decomp_size(n_trac_decomp)
+                                       ! Number of levels for each
+                                       ! decomposition
+      integer trac_decomp_f_level(n_trac_decomp)
+                                       ! First level at which tracer
+                                       ! advection is used for this
+                                       ! decomposition
+
+      integer, allocatable, target :: the_send_map(:, :, :)
+                                       ! The map to send decomposed
+                                       ! rows to a single PE for Load-
+                                       ! Balancing Tracer Advection
+      integer, allocatable, target :: the_recv_map(:, :, :)
+                                       ! Pointer pass the address of
+                                       ! srecv map via common
+
+      integer, pointer :: send_map(:, :, :)
+                                       ! Pointer pass the address of
+                                       ! send map via common
+      integer, pointer :: recv_map(:, :, :)
+                                       ! The map to receive single
+                                       ! rows back to decomposed rows
+                                       ! for Tracer Advection Load-
+                                       ! Balancing
+      integer n_send(n_trac_decomp)    ! The number of send entries
+      integer n_recv(n_trac_decomp)    ! The number of receive entries
+
+      common /send_recv/ send_map, recv_map, n_send, n_recv
+
+      integer max_advected_rows(n_trac_decomp)
+                                       ! The maximum number
+                                       ! of rows on my PE
+      logical trac_decomp_valid(n_trac_decomp)
+                                       ! Indicates if Tracer
+                                       ! Decomposition is
+                                       ! currently valid.
+
+      logical trac_alloc_valid(n_trac_decomp)
+                                       ! Indicates if the send/recv
+                                       ! map has been calculated for
+                                       ! a decomposition
+      integer last_row(n_trac_decomp)  ! Number of rows to
+                                       ! Advect on this PE
+      integer, allocatable, target :: the_global_row(:, :)
+     &                                 ! The global index to the
+                                       ! rows on this PE
+      integer, pointer :: global_row(:, :)
+                                       ! A pointer to the global index
+                                       ! to the rows on this PE
+
+      common /trac_size/
+     & global_row, last_row, max_advected_rows,
+     & trac_decomp,
+     & trac_decomp_p_levels, trac_decomp_q_levels,
+     & trac_decomp_tracer, trac_decomp_murk,
+     4 trac_decomp_size, trac_decomp_f_level,
+     & trac_decomp_valid, trac_alloc_valid
+
+*ENDIF
+*/
+*/
+*/
+*DC ADVCTL1E
+*C ADVCTL1E
+*I ADVCTL1E.41
+!     4.6    11/12/98 Add code to support load-balancing
+!                     in tracer advection.
+!                       Author:  EPCC and Bob Carruthers
+*D ADVCTL1E.91
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     *, NSWEEP(2:glsize(2)-1,P_LEVELS) !IN No.of EW sweeps for all rows.
+*ELSE
+     *, NSWEEP(glsize(2),P_LEVELS) !IN No.of EW sweeps for all rows.
+*ENDIF
+*I ADVCTL1E.169
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+*CALL TRACMAP
+
+*CALL T3ECLKTK
+
+      integer t1, t2, t3
+
+*ENDIF
+*B ADVCTL1E.359
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+      trac_decomp=trac_decomp_p_levels
+
+      k=1
+      CALL TRAC_ADV_L(1, P_LEVELS,
+     &                send_map(1, 1, trac_decomp),
+     &                recv_map(1, 1, trac_decomp),
+     &                n_send(trac_decomp), n_recv(trac_decomp),
+     &                last_row(trac_decomp),
+     &                global_row(1, trac_decomp),
+     &                max_advected_rows(trac_decomp),
+     &                send_map_dim1, send_map_dim2,
+     &                recv_map_dim1, recv_map_dim2,
+     &                THETAL(1,k),NSWEEP(2,k),U_MEAN(1,k),V_MEAN(1,k),
+*ELSE
+*I ADVCTL1E.360
+*ENDIF
+*D ADVCTL1E.367
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+      END DO
+*ENDIF
+*B ADVCTL1E.484
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+      trac_decomp=trac_decomp_q_levels
+
+      k=1
+      CALL TRAC_ADV_L(1, Q_LEVELS,
+     &                send_map(1, 1, trac_decomp),
+     &                recv_map(1, 1, trac_decomp),
+     &                n_send(trac_decomp), n_recv(trac_decomp),
+     &                last_row(trac_decomp),
+     &                global_row(1, trac_decomp),
+     &                max_advected_rows(trac_decomp),
+     &                send_map_dim1, send_map_dim2,
+     &                recv_map_dim1, recv_map_dim2,
+     &                QT(1,k),NSWEEP(2,k),U_MEAN(1,k),V_MEAN(1,k),
+*ELSE
+*I ADVCTL1E.485
+*ENDIF
+*D ADVCTL1E.492
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+      END DO
+*ENDIF
+*/
+*/
+*/
+*DC ATMDYN1
+*C ATMDYN1
+*I ADM2F404.37
+!    4.6   11/12/98   Add code to support load-balancing
+!                     in tracer advection.
+!                       Author:  EPCC and Bob Carruthers
+*D ARB1F402.75
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     &       TRACER_EW_SWEEPS(2:glsize(2)-1,P_LEVELSDA)
+
+*CALL TRACMAP
+
+      integer
+     & row_decomp((glsize(2)-2)*glsize(3), n_trac_decomp)
+                              ! Holds Load Balance decomposition
+                              ! data - which processor owns a row
+
+*CALL T3ECLKTK
+
+      integer t1, t2, t3
+*ELSE
+     &       TRACER_EW_SWEEPS(glsize(2),P_LEVELSDA)
+*ENDIF
+*D ARB1F403.76,ARB1F403.83
+          do  k = 1,p_levels
+            write(6,*)' ATMDYN; level, tracer_ew_sweeps ',k,
+*IF DEF,MPP
+     &       0, (tracer_ew_sweeps(i,k),i=2,glsize(2)-1), 0
+*ELSE
+     &       (tracer_ew_sweeps(i,k),i=1,p_rows)
+*ENDIF
+          end do
+*I ARB1F403.85
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+!
+! Only compute the Load Balance data for Tracer Advection on the
+! first sweep of the dynamics
+!
+        if(i_count.eq.1 .and. i_loop.eq.1) then
+          do trac_decomp=1, n_trac_decomp
+            trac_decomp_valid(trac_decomp)=.false.
+            trac_alloc_valid(trac_decomp)=.false.
+          end do
+        endif
+
+!
+! Setup the constants for Tracer Advection over p_levels
+!
+        trac_decomp_p_levels=1
+        trac_decomp=trac_decomp_p_levels
+        trac_decomp_f_level(trac_decomp)=1
+        trac_decomp_size(trac_decomp)=p_levels
+!
+! Check if we are doing Tracer Advection over P_LEVELS
+!
+        if(l_tracer_thetal_qt .or. l_sulpc_so2 .or. L_CO2_INTERACTIVE)
+     &     then
+! Check if the p_levels data needs computing
+          if(.not.trac_decomp_valid(trac_decomp)) then
+!            t1=irtc()
+            call allocate_rows(
+     &       tracer_ew_sweeps(2, trac_decomp_f_level(trac_decomp)),
+     &       glsize(2), trac_decomp_size(trac_decomp),
+     &       row_decomp(1, trac_decomp),
+     &       nproc, mype, nproc_x,
+     &       max_advected_rows(trac_decomp))
+!            t2=irtc()-t1
+!            if(mype.eq.0) then
+!              write(0,'(''Time to Allocate Rows =    '',f10.6,
+!     &                  '' Seconds'')') real(t2)/ticks_per_second
+!            endif
+            trac_decomp_valid(trac_decomp)=.true.
+          endif ! .not.trac_decomp_valid(trac_decomp)
+        endif ! l_tracer_thetal_qt, etc (1...p_levels)
+!
+! Setup the constants for Tracer Advection over q_levels
+!
+        trac_decomp_q_levels=2
+        trac_decomp=trac_decomp_q_levels
+        trac_decomp_f_level(trac_decomp)=1
+        trac_decomp_size(trac_decomp)=q_levels
+!
+! Check if we are doing Tracer Advection over Q_LEVELS
+!
+        if(l_tracer_thetal_qt .or. l_lspice) then
+!
+! Check if the Tracer Advection over Q_LEVELS can be mapped on to
+! that for P_LEVELS
+!
+          if(q_levels.eq.p_levels) then
+            trac_decomp_q_levels=1
+          else
+            trac_decomp_q_levels=2
+          endif
+          trac_decomp=trac_decomp_q_levels
+
+! Check if the q_levels data needs computing
+          if(.not.trac_decomp_valid(trac_decomp)) then
+!            t1=irtc()
+            call allocate_rows(
+     &       tracer_ew_sweeps(2, trac_decomp_f_level(trac_decomp)),
+     &       glsize(2), trac_decomp_size(trac_decomp),
+     &       row_decomp(1, trac_decomp),
+     &       nproc, mype, nproc_x,
+     &       max_advected_rows(trac_decomp))
+!            t2=irtc()-t1
+!            if(mype.eq.0) then
+!              write(0,'(''Time to Allocate Rows =    '',f10.6,
+!     &                  '' Seconds'')') real(t2)/ticks_per_second
+!            endif
+            trac_decomp_valid(trac_decomp)=.true.
+          endif ! .not.trac_decomp_valid(trac_decomp)
+        endif ! l_tracer_thetal_qt, etc (1...q_levels)
+!
+! Setup the constants for Tracer Advection over q_levels
+!
+        trac_decomp_tracer=3
+        trac_decomp=trac_decomp_tracer
+        start_level=1+p_levels-tr_levels
+        end_level=start_level+trac_adv_levels-1
+        trac_decomp_f_level(trac_decomp)=start_level
+        trac_decomp_size(trac_decomp)=end_level-start_level+1
+!
+! Check if we are doing Tracer Advection
+!
+        if (tr_vars.ne.0) then
+!
+! See if the tracer advection can be mapped on to the p_levels or
+! q_levels - if not, select its own range, etc
+!
+          if(start_level.eq.1) then
+            if(end_level.eq.p_levels) then
+              trac_decomp_tracer=1
+            else if(end_level.eq.q_levels) then
+              trac_decomp_tracer=2
+            else
+              trac_decomp_tracer=3
+            endif
+          else
+            trac_decomp_tracer=3
+          endif
+          trac_decomp=trac_decomp_tracer
+
+! Check if the data for Tracers needs computing
+          if(.not.trac_decomp_valid(trac_decomp)) then
+!            t1=irtc()
+            call allocate_rows(
+     &       tracer_ew_sweeps(2, trac_decomp_f_level(trac_decomp)),
+     &       glsize(2), trac_decomp_size(trac_decomp),
+     &       row_decomp(1, trac_decomp),
+     &       nproc, mype, nproc_x,
+     &       max_advected_rows(trac_decomp))
+!            t2=irtc()-t1
+!            if(mype.eq.0) then
+!              write(0,'(''Time to Allocate Rows =    '',f10.6,
+!     &                  '' Seconds'')') real(t2)/ticks_per_second
+!            endif
+            trac_decomp_valid(trac_decomp)=.true.
+          endif ! .not.trac_decomp_valid(trac_decomp)
+        endif ! Tracers
+!
+! Setup the constants for Murk Advection over 'A_INTHD(13)' levels
+!
+        trac_decomp_murk=4
+        trac_decomp=trac_decomp_murk
+        start_level=1
+        end_level=a_inthd(13)
+        trac_decomp_f_level(trac_decomp)=start_level
+        trac_decomp_size(trac_decomp)=end_level-start_level+1
+!
+! Check if we are doing murk Advection
+!
+        if (l_murk) then
+!
+! See if the murk advection can be mapped on to the p_levels,
+! q_levels, or murk advection levels - if not, select its own range
+!
+          if(start_level.eq.1) then
+            if(end_level.eq.p_levels) then
+              trac_decomp_murk=1
+            else if(end_level.eq.q_levels) then
+              trac_decomp_murk=2
+            else
+              trac_decomp_murk=4
+            endif
+          else
+            trac_decomp_murk=4
+          endif
+          trac_decomp=trac_decomp_murk
+
+! Check if the data for murk needs computing
+          if(.not.trac_decomp_valid(trac_decomp)) then
+!            t1=irtc()
+            call allocate_rows(
+     &       tracer_ew_sweeps(2, trac_decomp_f_level(trac_decomp)),
+     &       glsize(2), trac_decomp_size(trac_decomp),
+     &       row_decomp(1, trac_decomp),
+     &       nproc, mype, nproc_x,
+     &       max_advected_rows(trac_decomp))
+!            t2=irtc()-t1
+!            if(mype.eq.0) then
+!              write(0,'(''Time to Allocate Rows =    '',f10.6,
+!     &                  '' Seconds'')') real(t2)/ticks_per_second
+!            endif
+            trac_decomp_valid(trac_decomp)=.true.
+          endif ! .not.trac_decomp_valid(trac_decomp)
+        endif ! murk
+
+! Check we if we need to allocate the send map
+        if(.not.allocated(the_send_map)) then
+! I cannot send more rows than I hold!
+          send_map_dim2=(p_field/row_length)*p_levels
+          allocate(the_send_map(send_map_dim1, send_map_dim2,
+     &     n_trac_decomp))
+          send_map=>the_send_map
+        endif
+
+! Check we if we need to allocate the recv map
+        if(.not.allocated(the_recv_map)) then
+! For the receive map, work out the maximum number of rows I will
+! compute.  I cannot receive more rows than I am to compute!
+          recv_map_dim2=0
+! Find the maximum number of rows I can receive
+          do trac_decomp=1, n_trac_decomp
+            if(trac_decomp_valid(trac_decomp)) then
+! Each advected row comes from 'nproc_x' processors
+              recv_map_dim2=max(recv_map_dim2,
+     &         max_advected_rows(trac_decomp)*nproc_x)
+            endif
+          end do
+          allocate(the_recv_map(recv_map_dim1, recv_map_dim2,
+     &     n_trac_decomp))
+          recv_map=>the_recv_map
+        endif
+
+! Check we if we need to allocate the global_row array
+        if(.not.allocated(the_global_row)) then
+          allocate(the_global_row((glsize(2)-2)*p_levels,
+     &     n_trac_decomp))
+          global_row=>the_global_row
+        endif
+
+!
+! Now loop over decompositions, working out the send/recv maps
+!
+        do trac_decomp=1, n_trac_decomp
+! Do we need to compute this map?
+          if(trac_decomp_valid(trac_decomp) .and.
+     &     (.not.trac_alloc_valid(trac_decomp))) then
+!            t1=irtc()
+! Compute the send/recv map for this decomposition
+            call calc_lookup(
+     &       glsize(2), trac_decomp_size(trac_decomp),
+     &       row_decomp(1, trac_decomp),
+     &       first_fld_pt,
+     &       send_map(1, 1, trac_decomp),
+     &       recv_map(1, 1, trac_decomp),
+     &       n_send(trac_decomp), n_recv(trac_decomp),
+     &       last_row(trac_decomp), global_row(1, trac_decomp),
+     &       send_map_dim1, send_map_dim2,
+     &       recv_map_dim1, recv_map_dim2)
+!            t3=irtc()-t1
+!            if(mype.eq.0) then
+!              write(0,'(''Time to Calculate Lookup = '',f10.6,
+!     &                  '' Seconds'')')
+!     &         real(t3)/ticks_per_second
+!            endif
+! indicate that this decomposition has a send/recv table
+            trac_alloc_valid(trac_decomp)=.true.
+          endif ! trac_decomp_valid .and .not.trac_alloc_valid
+        end do ! do trac_decomp=1, n_trac_decomp
+
+*ENDIF
+*B ATMDYN1.402
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+         trac_decomp=trac_decomp_tracer
+
+         k=start_level
+          CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JTRACER(K,VAR)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I ATMDYN1.404
+*ENDIF
+*D ATMDYN1.413
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+         END DO
+*ENDIF
+*I APC1F304.33
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_murk
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JMURK(K)),TRACER_EW_SWEEPS(2,K),
+*ELSE
+*I APC1F304.36
+*ENDIF
+*D APC1F304.45
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*I ADM2F404.151
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+          trac_decomp=trac_decomp_q_levels
+
+          k=1
+            CALL TRAC_ADV_L(1, q_levels,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JQCF(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I ADM2F404.154
+*ENDIF
+*D ADM2F404.164
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+          END DO
+*ENDIF
+*B AWO2F401.45
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSO2(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F401.46
+*ENDIF
+*D AWO2F401.54
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F405.12
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JNH3(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F405.13
+*ENDIF
+*D AWO2F405.22
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F401.84
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSO4_AITKEN(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F401.85
+*ENDIF
+*D AWO2F401.93
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F401.123
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSO4_ACCU(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F401.124
+*ENDIF
+*D AWO2F401.132
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F401.162
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSO4_DISS(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F401.163
+*ENDIF
+*D AWO2F401.171
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F401.203
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JDMS(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F401.204
+*ENDIF
+*D AWO2F401.212
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F405.87
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSOOT_NEW(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F405.88
+*ENDIF
+*D AWO2F405.98
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F405.162
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSOOT_AGD(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F405.163
+*ENDIF
+*D AWO2F405.173
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B AWO2F405.237
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JSOOT_CLD(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I AWO2F405.238
+*ENDIF
+*D AWO2F405.248
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+            END DO
+*ENDIF
+*B ACN2F405.151
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+            trac_decomp=trac_decomp_p_levels
+
+            k=1
+              CALL TRAC_ADV_L(start_level, end_level,
+     &                  send_map(1, 1, trac_decomp),
+     &                  recv_map(1, 1, trac_decomp),
+     &                  n_send(trac_decomp), n_recv(trac_decomp),
+     &                  last_row(trac_decomp),
+     &                  global_row(1, trac_decomp),
+     &                  max_advected_rows(trac_decomp),
+     &                  send_map_dim1, send_map_dim2,
+     &                  recv_map_dim1, recv_map_dim2,
+     &                  D1(JCO2(K)),TRACER_EW_SWEEPS(2,k),
+*ELSE
+*I ACN2F405.152
+*ENDIF
+*D ACN2F405.161
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+! END DO not needed
+*ELSE
+          END DO
+*ENDIF
+*I GPB3F403.30
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+
+! Check we if we need to de-allocate the send map
+        if(allocated(the_send_map)) then
+          deallocate(the_send_map)
+        endif
+! Check we if we need to de-allocate the recv map
+        if(allocated(the_recv_map)) then
+          deallocate(the_recv_map)
+        endif
+! Check we if we need to de-allocate the global_row array
+        if(allocated(the_global_row)) then
+          deallocate(the_global_row)
+        endif
+*ENDIF
+*/
+*/
+*/
+*DC SETTRA1A
+*C SETTRA1A
+*I ARB1F403.7
+!    4.6  11/12/98  Add code to support load-balancing
+!                   in tracer advection.
+!                     Author:  EPCC and Bob Carruthers
+*D ARB1F402.283
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+     & TRACER_EW_SWEEPS(2:glsize(2)-1,P_LEVELS) ! OUT.
+*ELSE
+     & TRACER_EW_SWEEPS(glsize(2),P_LEVELS) ! OUT.
+*ENDIF
+*D ARB1F402.296
+     &, i_global_row ! row number in global array ALL_EW_SWEEPS
+*D ARB1F402.338
+        i_global_row = J+datastart(2)-Offy-1
+*D ARB1F402.340
+          ALL_EW_SWEEPS(K,i_global_row) = LOCAL_EW_SWEEPS(K,J)
+*D ARB1F402.371
+*IF DEF,MPP,AND,DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL
+      DO  J = 2,glsize(2)-1
+*ELSE
+      DO  J = 1,glsize(2)
+*ENDIF
+*/
+*/
+*/
+*DECK ALL_RW1A
+*IF DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL,AND,DEF,MPP
+CLL Subroutine ALLOCATE_ROWS ------------------------------------------
+CLL
+CLL Purpose :
+CLL
+CLL  Sort the rows based on the number sweeps required for Tracer
+CLL  Advection, and then allocate each row in turn to the processor
+CLL  which has the smallest number of sweeps to perform currently.
+CLL
+CLL
+CLL  Author:  Original version from EPCC, and then heavily modified
+CLL           to work over rows and levels.
+CLL             Bob Carruthers, Cray Research.   Date: 29 July 1999
+CLL
+CLL Version Date      Modification history
+CLL
+CLL  -------------------------------------------------------------------
+C*L  Interface and arguments: ------------------------------------------
+
+C
+C*L   ARGUMENTS:-------------------------------------------------------
+
+      subroutine allocate_rows(sweep, nrows, nlevels, row_decomp,
+     &     nproc, my_pe, nproc_x, max_advected_rows)
+
+      IMPLICIT NONE
+
+      INTEGER
+     &  nrows              ! IN   Number of rows
+     & ,nlevels            ! IN   Number of levels over which to apply
+                           !      Tracer Advection
+     & ,nproc              ! IN   The total number of Processors
+     & ,my_pe              ! IN   My PE Number
+     & ,nproc_x            ! IN   The number of processors along X (E-W)
+     & ,max_advected_rows  ! OUT  The Maximum Number of rows to be
+                           !      advected by any one processor
+     & ,sweep((nrows-2)*nlevels)
+                           ! IN   The number of sweeps reqired for each
+                           !      row
+     & ,row_decomp((nrows-2)*nlevels)
+                           ! OUT  The processor that will advect each
+                           !      row
+
+C*---------------------------------------------------------------------
+
+C*L   DEFINE ARRAYS AND VARIABLES USED IN THIS ROUTINE-----------------
+
+      INTEGER
+     &  order((nrows-2)*nlevels)
+                           ! This array gives the position of the sorted
+                           ! rows.  For example, 'order(2)' gives the
+                           ! position of the largest, 'order(3)' the
+                           ! next largest, etc.
+     & ,proc               ! Loop index over processors.
+     & ,proc_sweep(0:nproc-1)
+                           ! Current Number of sweeps per
+                           ! processor
+     & ,proc_rows(0:nproc-1)
+                           ! Current Number of rows per
+                           ! processor
+     & ,level              ! Loop index over levels
+     & ,i,j,k
+     & ,flag               ! Indicates if a row has been allocated
+                           ! (ALLOCATED) to a processor or not
+                           ! (NOT_ALLOCATED)
+     & ,ALLOCATED          ! Allocated value for FLAG
+     & ,NOT_ALLOCATED      ! Not allocated value for FLAG
+     & ,min_proc           ! Current processor with the minimum
+                           ! number of sweeps
+     & ,min_proc_sweep     ! Current Minimum number of sweeps
+     & ,n
+
+      parameter (ALLOCATED = 0, NOT_ALLOCATED = 1)
+
+*CALL T3ECLKTK
+
+      integer t1, t2
+
+! must reorder the rows - put into decreasing order in
+! array order (which contains row)
+! Note that the polar rows are not advected E-W and so should
+! not be allocated
+
+      do i=0, nproc-1
+        proc_sweep(i) = 0
+        proc_rows(i)=0
+      end do
+
+!      t1=irtc()
+      call sort_sweep(nrows, nlevels, sweep, order)
+!      t2=irtc()-t1
+
+!  now allocate the new distribution
+
+      do i=1, (nrows-2)*nlevels
+        row_decomp(i)=-999999
+      end do
+
+!
+! In turn, allocate each row to the next processor with
+! the smallest number of rows to process already
+!
+      do i=1, (nrows-2)*nlevels
+! Set MIN_PROC_SWEEP to some ridiculously huge number
+        min_proc_sweep = 999999
+! Loop over processors
+        do proc=0, nproc-1
+          if(proc_sweep(proc).lt.min_proc_sweep) then
+            min_proc = proc
+            min_proc_sweep=proc_sweep(proc)
+          endif
+        end do ! end loop over processors
+
+        if(min_proc_sweep.ne.999999) then
+          row_decomp(order(i)) = min_proc
+          proc_sweep(min_proc) = proc_sweep(min_proc)
+     &                         + sweep(order(i))
+          proc_rows(min_proc)=proc_rows(min_proc)+1
+        else
+
+! The allocation has failed
+! At the moment call abort
+! What we should do is resort to a static allocation instead.
+          CALL GC_ABORT(my_pe,nproc,'failed in data allocation')
+
+        endif
+      end do ! end loop over rows and levels
+
+!
+! Compute the maximum number of rows that a processor can advect
+!
+      max_advected_rows=0
+      do i=0, nproc-1
+        max_advected_rows=max(max_advected_rows, proc_rows(i))
+!         n=0
+!         do j=1, (nrows-2)*nlevels
+!           if(row_decomp(j).eq.i-1) n=n+1
+!         end do ! end loop over processors
+!         max_advected_rows=max(max_advected_rows, n)
+      end do ! end loop over levels
+
+!      if(my_pe.eq.0) then
+!        write(0,*) 'ALLOCATE_ROWS: MAX_SWEEPS/PE = ',
+!     2   max_sweeps
+!        write(0,*) 'ALLOCATE_ROWS: MAX_ADVECTED_ROWS/PE = ',
+!     2   max_advected_rows
+!        do i=1, (nrows-2)*nlevels
+!          write(0,*) i, sweep(i), order(i), sweep(order(i))
+!        end do
+!        write(0,'(''Time to Sort Rows =        '',f10.6,'' Seconds'')
+!     &   ') real(t2)/ticks_per_second
+!      endif
+      END
+*ENDIF
+*/
+*/
+*/
+*DECK SRT_SW1A
+*IF DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL,AND,DEF,MPP
+CLL Subroutine SORT_SWEEP ---------------------------------------------
+CLL
+CLL Purpose :
+CLL
+CLL   Modified HPSORT from Numerical Recipes in FORTRAN to sort
+CLL   the rows so that the first entry contains the row with
+CLL   the maximum number of sweeps required, the second entry
+CLL   contains the row with the next largest, etc.  Rather than
+CLL   move the rows about in 'sweep', this routine produces
+CLL   the order vector 'order', such that order(1) holds the
+CLL   position in 'sweep' of the row with the largest number
+CLL   of sweeps, and so on.  The sort is over all the rows
+CLL   (minus the poar rows), and all the levels.
+CLL
+CLL   The original routine moved the data, but 'order' gives access
+CLL   to other Variables apart from 'sweep'.
+CLL
+CLL
+CLL  Author:  Bob Carruthers, Cray Research.   Date: 29 July 1999
+CLL
+CLL Version Date      Modification history
+CLL
+CLL  -------------------------------------------------------------------
+C*L  Interface and arguments: ------------------------------------------
+
+      subroutine sort_sweep(nrows, nlevels, sweep, order)
+      implicit none
+c
+      integer
+     &  nrows              ! IN   Number of rows
+     & ,nlevels            ! IN   Number of levels over which to apply
+                           !      Tracer Advection
+     & ,sweep((nrows-2)*nlevels)
+                           ! IN   The number of sweeps required for each
+                           !      row
+     & ,order((nrows-2)*nlevels)
+                           ! OUT  This array gives the position of the
+                           !      sorted rows.  For example, 'order(1)'
+                           !      gives the position of the largest,
+                           !      'order(2)' the next largest, etc.
+
+C*---------------------------------------------------------------------
+
+C*L   DEFINE ARRAYS AND VARIABLES USED IN THIS ROUTINE-----------------
+
+      integer
+     &  i,ir,j,l,n,i_order
+
+      n=(nrows-2)*nlevels
+
+      do i=1, n
+        order(i)=i
+      end do
+
+      if(n.lt.2) return
+
+      l=n/2+1
+      ir=n
+
+10    continue
+
+      if(l.gt.1) then
+        l=l-1
+        i_order=order(l)
+      else
+        i_order=order(ir)
+        order(ir)=order(1)
+        ir=ir-1
+        if(ir.eq.1) then
+          order(1)=i_order
+          return
+        endif
+      endif
+
+      i=l
+      j=l+1
+
+20    continue
+
+      if(j.le.ir) then
+        if(j.lt.ir) then
+          if(sweep(order(j)).lt.sweep(order(j+1))) j=j+1
+        endif
+        if(sweep(i_order).lt.sweep(order(j))) then
+          order(i)=order(j)
+          i=j
+          j=j+j
+        else
+          j=ir+1
+        endif
+        goto 20
+      endif
+      order(i)=i_order
+      goto 10
+      end
+
+*ENDIF
+*/
+*/
+*/
+*DECK C_L_U1A
+*IF DEF,A11_1A,AND,DEF,A12_1E,AND,DEF,GLOBAL,AND,DEF,MPP
+CLL Subroutine CALC_LOOKUP --------------------------------------------
+CLL
+CLL Purpose :
+CLL
+CLL  Calculate the lookup tables required to redistribute rows
+CLL  to achieve better load balance during Tracer Advection.
+CLL
+CLL
+CLL  Author:  Original version from EPCC, and then heavily modified
+CLL           to work over rows and levels.
+CLL             Bob Carruthers, Cray Research.   Date: 29 July 1999
+CLL
+CLL Version Date      Modification history
+CLL
+CLL  -------------------------------------------------------------------
+C*L  Interface and arguments: ------------------------------------------
+C
+C*L   ARGUMENTS:-------------------------------------------------------
+
+      subroutine calc_lookup(nrows, nlevels, row_decomp, first_field_pt,
+     & send_map, recv_map, n_send, n_recv, last_row, global_row,
+     & send_dim1, send_dim2, recv_dim1, recv_dim2)
+
+      implicit none
+
+      integer
+     &  nrows              ! IN   Number of rows
+     & ,nlevels            ! IN   Number of levels over which to apply
+     & ,row_decomp((nrows-2)*nlevels)
+                           ! IN   The processor that will advect each
+                           !      row
+     & ,first_field_pt     ! IN   Position of the first data point in
+                           !      the field to be distributed
+     & ,send_dim1          ! IN   First dimension of send map
+     & ,send_dim2          ! IN   Second dimension of send map
+     & ,recv_dim1          ! IN   First dimension of recv map
+     & ,recv_dim2          ! IN   Second dimension of recv map
+     & ,send_map(send_dim1, send_dim2)
+                           ! OUT  The calculated send map
+     & ,recv_map(recv_dim1, recv_dim2)
+                           ! OUT  The calculated receive map
+     & ,n_recv             ! OUT  The number of receive entries found
+     & ,n_send             ! OUT  The number of send entries found
+     & ,last_row           ! OUT  The Maximum number of rows for this
+                           !      PE
+     & ,global_row((nrows-2)*nlevels)
+                           ! OUT  The global index to the rows on this
+                           !      PE
+
+*CALL PARVARS
+
+C*---------------------------------------------------------------------
+
+C*L   DEFINE ARRAYS AND VARIABLES USED IN THIS ROUTINE-----------------
+
+      integer
+     &  proc                ! Index loop over processors
+     & ,i,J
+     & ,local_row(0:maxproc)
+                            ! Number of rows for each processor
+     & ,row_in_level        ! Current row number (2 to nrows-1)
+     & ,row_index_over_levels
+                            ! Current row number over all levels
+                            ! (1 to (nrows-2)*nlevels))
+     & ,which_proc          ! Current processor number in search to
+                            ! find which PE has part of a row
+     & ,row_length          ! Row length, including Haloes, on PE
+                            ! that has a part of the current row
+     & ,level               ! Current level in the range 0 to nlevels-1
+     & ,recv_base           ! Base address in the full on the PE
+                            ! doing the sweeps.
+     & ,send_base           ! Base address in the distributed row
+
+!   END OF DECLARATIONS
+
+      n_send = 0
+      n_recv = 0
+      do i=0, maxproc
+        local_row(i) = 0
+      end do
+      last_row = 0
+
+! Find the processor that will receive the row
+
+      do row_index_over_levels=1, (nrows-2)*nlevels
+        proc=row_decomp(row_index_over_levels)
+        local_row(proc) = local_row(proc)+1
+
+        if(proc.eq.mype) then
+          last_row = last_row+1
+          global_row(last_row) = row_index_over_levels
+        endif
+
+        IF(last_row.gt.(nrows-2)*nlevels) then
+          call gc_abort(mype,nproc,'overfill on tracer
+     &              lookup table')
+        endif
+
+! Find the processors that contain this row
+
+        level=(row_index_over_levels-1)/(nrows-2)
+        row_in_level=row_index_over_levels-level*(nrows-2)+1
+
+        do which_proc=0, nproc-1
+          if(row_in_level.ge.g_datastart(2, which_proc) .and.
+     &       row_in_level.lt.g_datastart(2, which_proc)+
+     &              g_blsizep(2, which_proc)) then
+
+! 'which_proc' contains part of this row
+
+            if(which_proc.eq.mype) then
+              n_send = n_send+1
+            endif
+
+            if(proc.eq.mype) then
+              n_recv = n_recv+1
+            endif
+
+            row_length = g_blsizep(1, which_proc)+2*offx
+
+! Calculate position of data to send
+
+            send_base = 1 +
+     &                 (row_in_level-g_datastart(2, which_proc)+offy)
+     &                 *row_length
+     &                 +Offx
+     &                 +level*g_lasize(1, which_proc)
+     &                       *g_lasize(2, which_proc)
+
+
+! Calculate position of data to recieve
+
+             recv_base = (local_row(proc)-1)*glsize(1)+
+     &                    g_datastart(1, which_proc)
+
+! Calculate the appropriate entry in the send map
+
+            if(which_proc.eq.mype) then
+              send_map(1,n_send) = proc
+              send_map(2,n_send) = send_base
+              send_map(3,n_send) = 1
+              send_map(4,n_send) = row_length
+              send_map(5,n_send) = g_blsizep(1, which_proc)
+              send_map(6,n_send) = recv_base
+              send_map(7,n_send) = glsize(1)
+            endif
+
+! Calculate the appropriate entry in the receive map
+
+            if(proc.eq.mype) then
+              recv_map(1,n_recv) = which_proc
+              recv_map(2,n_recv) = recv_base
+              recv_map(3,n_recv) = 1
+              recv_map(4,n_recv) = glsize(1)
+              recv_map(5,n_recv) = g_blsizep(1, which_proc)
+              recv_map(6,n_recv) = send_base
+              recv_map(7,n_recv) = row_length
+            endif
+          endif ! end if 'which_proc' has part of this row
+        end do ! end of loop over processors - 'which_proc'
+      end do ! end over global_rows - 'row_index_over_levels'
+
+      return
+
+      end
+*ENDIF
+*/
+*/ Contents of file= gbcgf406
+*/
+*ID GBCGF406
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Improved swap bounds with no internal copies
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> bcarruthers@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> Global Climate Model
+*/  TESTS RUN BY [PERSON]:-> Bob Carruthers
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [Y|N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ ->
+*/  OSWAP1D
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*/
+*/
+*DC OSWAP1D
+*C OSWAP1D
+*I OSWAP1D.48
+!
+!   4.6   15/02/99   Removed Buffer copies, and implemented straight
+!                    GET's from the user field, after swapping addresses
+!                    and field dimensions.
+!                      Author: Bob Carruthers, SGI/Cray Research
+*D OSWAP1D.60
+      REAL FIELD(X_SIZE*Y_SIZE)
+*D OSWAP1D.69
+*I OSWAP1D.71
+
+      integer my_remote_ptr, my_remote_x_size, my_remote_y_size
+      integer                   remote_x_size,    remote_y_size
+
+      real remote_field(1)
+      pointer (remote_ptr, remote_field)
+
+      common/shmem_swap_1d/my_remote_ptr, my_remote_x_size,
+     & my_remote_y_size, remote_ptr, remote_x_size, remote_y_size
+*D OSWAP1D.80,OSWAP1D.134
+      call barrier()
+
+      my_remote_ptr=loc(field)
+      my_remote_x_size=x_size
+      my_remote_y_size=y_size
+
+      call barrier()
+
+! Note: in the ocean, PNorth actually refers to
+! the sothern neighbour and PSouth to the northern
+! neighbour. This is a peculiarity caused by the
+! fact that the control code which sets up these values
+! was written with the atmosphere in mind (the atmosphere
+! works north to south, whereas the ocean works south to
+! north!!)
+
+
+! Receive from Southern neighbour
+
+      IF (neighbour(PNorth) .NE. NoDomain) THEN
+
+        call shmem_get(remote_ptr, my_remote_ptr, 3,
+     &   neighbour(PNorth))
+
+        call shmem_get(FIELD(1),
+     &   REMOTE_FIELD(remote_x_size*(remote_y_size-2)+1),
+     &   x_size,neighbour(PNorth))
+
+      ENDIF
+
+! Receive from Northern neighbour
+
+      IF (neighbour(PSouth) .NE. NoDomain) THEN
+
+        call shmem_get(remote_ptr, my_remote_ptr, 3,
+     &   neighbour(PSouth))
+
+        call shmem_get(FIELD(x_size*(y_size-1)+1),
+     &   REMOTE_FIELD(remote_x_size+1),
+     &   x_size,neighbour(PSouth))
+
+      ENDIF
+*/
+*/ Contents of file= gps0f406.pjv
+*/
+*ID GPS0F406
+*/ U.M. 4.6 unix / source code change form / header   version 04/01/99
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC: Fix STASH accumulations/means with times list.
+*/
+*/ Sets st_end_time_code correctly in PRELIM1 for time-processing
+*/ diagnostics (*not* time series though) that use a times list
+*/ rather than time frequencies.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]: Paul Selwood         E-mail: pmselwood@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/  PRELIM1
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*//-------------
+*DECLARE PRELIM1
+*//-------------
+*/I ABX1F405.2
+*B PRELIM1.26
+!   4.6    5/1/99      Correct st_end_time_code when using time
+!                      processing                    P.Selwood
+*I PRELIM1.92
+      INTEGER      IMAX          ! to find max of times-table
+      INTEGER      ITIMLST       ! column of times-table
+*I ABX1F405.42
+          END IF
+
+    ! For the NRECS item an end_time_code needs to be set if we
+    ! are dealing with a times table rather than  regular diagn.
+    ! This should be the maximum timestep in the time list. The list
+    ! should be ready sorted (and thus maximum is last member) but
+    ! will run through and find maximum to be on the safe side.
+
+          IMAX = 0
+          ITIMLST = -LIST_S(st_freq_code,NRECS+1)
+
+          IF (ITIMLST .GT. 0) THEN      ! List *not* regular
+            DO I = 1, ITIM_T(ITIMLST)
+              IF (IMAX .LT. ITIM_S(I, ITIMLST)) THEN
+                IMAX = ITIM_S(I, ITIMLST)
+              END IF
+            END DO
+
+            LIST_S(st_end_time_code,NRECS) = IMAX
+
+*/
+*/ Contents of file= gsm3f406.notag
+*/
+*/ As GSM3F406 but without a duplicate declaration of "TAG" in meanctl
+*/  (which causes errors) -- AMI 26/04/03
+*/
+*ID GSM3F406
+*/ U.M. 4.6 unix / source code change form / header   version 08/12/98
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/ SOC: Climate meaning optimisation.
+*/
+*/ Reduces memory, disk and IO requirement of climate means system.
+*/ This modset can be used in all configurations,
+*/ Does not support diagnostics from Sections 21-24 and 41-44 (CM1-4).
+*/ However, these are rarely used, and can be duplicated. Also, does
+*/ not support creation of meaned dumps (also rarely used).
+*/ S.D.Mullerworth 22/01/99
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> Steve Mullerworth E-mail:-> sdmullerworth@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadCM3,HadAM3,HadSM3
+*/  TESTS RUN BY [PERSON]:-> S.D.Mullerworth
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Forecast dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/ ......................................................................
+*/                ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE ACUMPS1
+*D ACUMPS1.8
+!LL    To accumulate partial sums of climate mean tagged diagnostics
+!LL    and create dumps containing them. Also to overwrite the D1
+!LL    diagnostice with the partial sum for use by MEANPS. This
+!LL    saves MEANPS having to reread the partial sum dump.
+*I GSM2F405.35
+!LL   4.6  14/01/99  Optimised to sum only tagged diagnostics.
+!LL                  S.D.Mullerworth
+*D GKR1F402.122,GDG0F401.39
+      SUBROUTINE ACUMPS(
+     &  N_OBJS_D1,D1_ADDR
+     &  ,LEN_DATA,D1,LD1,ID1
+     &  ,MAXSIZE,MEANS_TOTAL
+     &  ,FLAG,NFTIN,NFTOUT,LCLIMREALYR,MEANLEV
+     &  ,I_MONTH,I_YEAR
+     &  ,HEAD_OUT,HEAD_LEN,HEAD_SIZE,
+     &  TIMESTEP,CMITEMS,FIXHD12,
+*CALL ARGSTS
+     &  ICODE,CMESSAGE)
+*D GKR1F402.141,GSM1F403.100
+     &  N_OBJS_D1               !IN No objects in D1 array
+*D GKR1F402.161,GKR1F402.172
+     &  D1_ADDR(D1_LIST_LEN,N_OBJS_D1) !IN Addressing of D1 array
+*D GKR1F402.174,GKR1F402.181
+*D ACUMPS1.46,GMG1F404.9
+     &  MAXSIZE,                ! IN dimension of largest data field
+     &  LEN_DATA,               ! IN Length of model data
+     &  FLAG,                   ! IN Flag for reading partial sum dump
+     &  NFTIN,                  ! IN Unit no for reading partial sums
+     &  NFTOUT,                 ! IN Unit no for writing partial sums
+     &  ICODE,                  ! OUT Return code; successful=0
+     &                          !                  error>0
+     &  MEANLEV,                ! IN level of climate meaning
+     &  MEANS_TOTAL,            ! IN Indicates a meaning period
+     &  I_MONTH,                ! IN Current model time (months)
+     &  I_YEAR,                 ! IN Current model time (years)
+     &  FIXHD12                 ! IN Version of model
+     &  ,CMITEMS                ! IN Number of items being meaned
+     &  ,TIMESTEP               ! IN Submodel timestep
+*D ACUMPS1.60
+     &  ID1(LEN_DATA)           ! IN/OUT Integer equiv. of data block.
+                                !        Overwritten with partial sums.
+*D ACUMPS1.63
+     &  D1(LEN_DATA)            ! IN/OUT Real equivalence of data block
+*D GMG1F404.10,GMG1F404.11
+     &  LD1(LEN_DATA),          ! IN/OUT Logical equiv. of data block
+     &  LCLIMREALYR             ! IN Real-period climate meaning
+*D GDG0F401.41,GDG0F401.42
+*CALL TYPSIZE
+*CALL TYPSTS
+*CALL STPARAM
+*I GKR1F402.185
+      INTEGER
+     &  HEAD_LEN
+     &  ,HEAD_SIZE
+
+      INTEGER
+     &  HEAD_OUT(HEAD_LEN,TOTITEMS) ! IN Header contains packing
+                                !    info for output ps file
+     &  ,HEAD_BUF(HEAD_SIZE)
+
+! Header formatted as follows:
+! HEAD_OUT(1,*): No of words per level in field
+! HEAD_OUT(2,*): 2 for packed, 1 for unpacked
+! HEAD_OUT(3,*): No of words per level on disk
+
+! Align for well-formed io
+cdir$ cache_align head_buf
+
+*D ACUMPS1.75,GMG1F404.12
+      EXTERNAL EXPAND32B,PACK21,BUFFIN,BUFFOUT
+     &,        P21BITS,SETPERLEN
+*D ACUMPS1.84,GMG1F404.15
+     &  I,J,K                   ! Loop indices
+     &  ,LEN_IO                 ! Actual IO length
+     &  ,CITEMS                 ! Count variable
+     &  ,PERIODLEN              ! Current meaning period in days
+     &  ,TAG                    ! Stash tag
+     &  ,PTD1                   ! Pointer to D1_ADDR information
+     &  ,address                ! Address in local D1
+     &  ,levels                 ! Number of levels per diagnostic
+     &  ,length                 ! Length of each level in local D1
+     &  ,global_length          ! Length of global field
+     &  ,offset                 ! Indexing offset for WORK array
+*I ACUMPS1.90
+      INTEGER
+     &  HEADER(2)               ! Initial header
+     &  ,HEAD_IN(HEAD_LEN,CMITEMS) ! Packing info for input ps file
+                                ! Will differ from HEAD_OUT if packing
+                                ! codes have changed mid-run
+
+*D ACUMPS1.92,GMG1F404.18
+     &  IOSTAT,                 ! IO error code
+     &  REALPERIODLEN           ! explicitly real equivalent
+                                ! of PERIODLEN
+*D ACUMPS1.97,GKR1F402.188
+*D GSM2F405.36,GKR1F402.193
+     &  D1_DATA(MAXSIZE)        ! Work area for fields
+      REAL
+     &  WORK(MAXSIZE+4)        ! Work area and IO buffer
+
+! Align for well-formed io
+cdir$ cache_align work
+
+*D ACUMPS1.111,GMG1F404.19
+
+! Arrays sent to BUFFIN/BUFFOUT need to be cache aligned for
+! well-formed io to work, but the cache_align directive wasn't working
+! correctly for WORK. The following adds an offset to the index of
+! WORK which resolves the problem.
+      i=loc(work)
+! This is an offset from 0, so an offset of 1 really means no offset!
+      offset=1
+      IF (MOD(i,32).NE.0)THEN
+! Buffers must start on 32-byte boundary. If the WORK array does not
+! start on a 32-byte boundary, then add an offset to the index so that
+! the first element of WORK passed to the buffer routines *is* on a
+! boundary
+        offset=1+((i/32)*32+32-i)/8
+      ENDIF
+
+*D GMG1F404.22
+
+*D ACUMPS1.116,GMG1F404.31
+*D GMG1F404.32
+! STEP 1: Read in headers of previous partial sum and write out
+!         header of new.
+*D GSM1F403.106
+      IF (FLAG.NE.1) THEN       ! PS data exist on disk
+! Read headers for input partial sum file
+        CALL BUFFIN(NFTIN,HEAD_BUF,HEAD_SIZE,LEN_IO,IOSTAT)
+        IF(IOSTAT.NE.-1.0.OR.LEN_IO.NE.HEAD_SIZE)THEN
+          WRITE(6,*)'ACUMPS: Error reading header: IO code ',
+     &      IOSTAT,' on unit ',NFTIN
+          WRITE(6,*)'Words requested ',HEAD_SIZE,
+     &      ' Words read ',LEN_IO
+          ICODE=1
+          CMESSAGE='ACUMPS: BUFFIN error - see output'
+          GOTO 999
+        ENDIF
+! Transfer header information from buffer to header arrays
+        HEADER(1)=HEAD_BUF(1) ! Timestep of creation
+        HEADER(2)=HEAD_BUF(2) ! Number of records
+        K=3
+        DO I=1,CMITEMS
+          DO J=1,HEAD_LEN
+            HEAD_IN(J,I)=HEAD_BUF(K)
+            K=K+1
+          ENDDO
+        ENDDO
+*D GSM1F403.108,GSM1F403.109
+        IF (HEADER(1).GE.TIMESTEP.OR.HEADER(2).NE.CMITEMS)THEN
+          WRITE(6,*)'ACUMPS1: Partial sum file inconsistent'
+          WRITE(6,*)'PS file holds ',HEADER(2),' items and written
+     &      at STEP ',HEADER(1)
+          WRITE(6,*)'Expected timestep should be < ',TIMESTEP
+          WRITE(6,*)'Expected number of items ',CMITEMS
+          CMESSAGE='ACUMPS1: Partial sum file inconsistent. See Output'
+          ICODE=2
+          GOTO 999
+        ENDIF
+      ELSE
+! No input sum, so initialise header array
+        DO I=1,HEAD_SIZE
+          HEAD_BUF(I)=0
+*D GKR3F403.15,GKR3F403.16
+      ENDIF
+*D GSM1F403.111,GSM1F403.112
+! Write headers for new partial sum file
+! Transfer information to io buffer
+      HEAD_BUF(1)=TIMESTEP
+      HEAD_BUF(2)=CMITEMS
+      K=3
+      DO I=1,CMITEMS
+        DO J=1,HEAD_LEN
+          HEAD_BUF(K)=HEAD_OUT(J,I)
+          K=K+1
+        ENDDO
+      ENDDO
+      CALL BUFFOUT(NFTOUT,HEAD_BUF,HEAD_SIZE,LEN_IO,IOSTAT)
+      IF(IOSTAT.NE.-1.0.OR.LEN_IO.NE.HEAD_SIZE)THEN
+        WRITE(6,*)'ACUMPS: Error writing header: IO code ',
+     &    IOSTAT,' on unit ',NFTOUT
+        WRITE(6,*)'Words requested ',HEAD_SIZE,
+     &    ' Words written ',LEN_IO
+        ICODE=4
+        CMESSAGE='ACUMPS: BUFFOUT error - see output'
+        GOTO 999
+      ENDIF
+
+! STEP 2 : Loop over all STASH items. For each tagged item, gather
+!          current data to D1_DATA array, read partial sum into WORK
+!          array (if there is a partial sum), sum the two and write
+!          out to new partial sum file.
+!           Also, if this is a meaning period, overwrite the field
+!          in D1 with the complete sum, to be picked up by MEANPS.
+
+!     Start of loop over STASH items
+      CITEMS=0
+      DO K=1,TOTITEMS
+        TAG=STLIST(st_macrotag,K)/1000
+        PTD1=STLIST(st_d1pos,K)
+        IF(TAG.NE.0.AND.STLIST(s_modl,k).eq.D1_ADDR(d1_imodl,PTD1))THEN
+! Object tagged for climate meaning and in relevant internal model
+          address=D1_ADDR(d1_address,PTD1)
+          levels=D1_ADDR(d1_no_levels,PTD1)
+          length=D1_ADDR(d1_length,PTD1)/levels
+          global_length=STLIST(st_dump_level_output_length,K)
+          CITEMS=CITEMS+1
+          DO J=1,levels
+! Copy current field from D1 to D1_DATA
+*D GSM1F403.114
+! by gathering full field to pe0
+            CALL GENERAL_GATHER_FIELD(
+     &        D1(address),D1_DATA,length,
+     &        global_length,
+     &        D1_ADDR(1,PTD1),0,
+     &        ICODE,CMESSAGE)
+            IF(ICODE.NE.0)GOTO 999
+*ELSE
+            DO I=1,global_length
+              D1_DATA(I)=D1(address+I-1)
+            ENDDO
+*D GSM1F403.115,GKR3F403.18
+            DO I=global_length+1,MAXSIZE
+              D1_DATA(I)=0.
+            ENDDO
+! If partial sum exists on disk, read it in and add to current field
+            IF (FLAG.NE.1) THEN ! PS data exist on disk
+! Read in one level of partial sum field
+              CALL BUFFIN(NFTIN,WORK(offset),HEAD_IN(3,CITEMS)
+     &          ,LEN_IO,IOSTAT)
+              IF(IOSTAT.NE.-1.0.OR.LEN_IO.NE.HEAD_IN(3,CITEMS))THEN
+                WRITE(6,*)'ACUMPS: Error reading partial sum IO code ',
+     &            IOSTAT,' on unit ',NFTIN
+                WRITE(6,*)'Words requested ',HEAD_IN(3,CITEMS),
+     &            ' Words read ',LEN_IO
+                ICODE=6
+                CMESSAGE='ACUMPS: BUFFIN error - see output'
+                GOTO 999
+              ENDIF
+*IF DEF,MPP
+              IF (mype.eq.0) THEN
+! Valid data exists on pe0 only
+*ENDIF
+! Unpack if data on disk was packed
+                IF (HEAD_IN(2,CITEMS).EQ.2)THEN
+                  CALL EXPAND32B(GLOBAL_LENGTH,WORK(offset),FIXHD12)
+                ENDIF
+! Sum with field in D1 - Scale data if 365 day calendar
+                IF (LCLIMREALYR)THEN
+                  DO I=1,global_length
+                    IF (WORK(I+offset-1).eq.RMDI)THEN
+                      D1_DATA(I)=RMDI
+                    ELSE
+                      D1_DATA(I)=WORK(I+offset-1)+
+     &                  (realperiodlen*D1_DATA(I))
+                    ENDIF
+                  END DO
+                ELSE
+! 360 day calendar
+                  DO I=1,global_length
+                    IF (WORK(I+offset-1).eq.RMDI)THEN
+                      D1_DATA(I)=RMDI
+                    ELSE
+                      D1_DATA(I)=WORK(I+offset-1)+D1_DATA(I)
+                    ENDIF
+                  END DO
+                ENDIF
+*IF DEF,MPP
+              ENDIF
+*ENDIF
+            ELSE
+! First data for this period - no partial sum to add
+              IF (LCLIMREALYR)THEN
+! Scale initial data if 365 day calendar
+*IF DEF,MPP
+                IF (mype.eq.0) THEN
+*ENDIF
+                  DO I=1,global_length
+                    IF (D1_DATA(I).ne.RMDI)THEN
+                      D1_DATA(I)=realperiodlen*D1_DATA(I)
+                    ENDIF
+                  END DO
+*IF DEF,MPP
+                ENDIF
+*ENDIF
+              ENDIF
+            ENDIF ! End of adding PS data
+*I GKR1F402.217
+!         Write out sum to PS file
+*D GKR1F402.219,GSM2F404.178
+            IF (mype.eq.0) THEN
+*I GKR1F402.221
+! Copy data to WORK array, packing if necessary
+              IF (HEAD_OUT(2,CITEMS).EQ.2)THEN
+                DO I=HEAD_OUT(1,CITEMS),MAXSIZE
+                  WORK(I+offset-1)=0.
+                ENDDO
+                CALL PACK21(GLOBAL_LENGTH,D1_DATA,
+     &            WORK(offset),P21BITS(FIXHD12))
+              ELSE
+                DO I=1,GLOBAL_LENGTH
+                  WORK(I+offset-1)=D1_DATA(I)
+                ENDDO
+              ENDIF
+*IF DEF,MPP
+            ENDIF
+*ENDIF
+! Output partial sum to file
+            CALL BUFFOUT(NFTOUT,WORK(offset),
+     &        HEAD_OUT(3,CITEMS),LEN_IO,IOSTAT)
+            IF(IOSTAT.NE.-1.0.OR.LEN_IO.NE.HEAD_OUT(3,CITEMS))THEN
+              WRITE(6,*)'ACUMPS: Error writing partial sum. Code ',
+     &          IOSTAT,' on unit ',NFTOUT
+              WRITE(6,*)'Words requested ',HEAD_OUT(3,CITEMS),
+     &          ' Words written ',LEN_IO
+              ICODE=7
+              CMESSAGE='ACUMPS: BUFFOUT error - see output'
+              GOTO 999
+            ENDIF
+            IF (MEANS_TOTAL.NE.0)THEN
+! Overwrite field in D1 with partial sum for use by MEANPS
+*IF DEF,MPP
+              IF (mype.eq.0)then
+! Pack and unpack for bit comparison with old system
+                IF (HEAD_OUT(2,CITEMS).EQ.2)THEN
+                  DO I=1,HEAD_OUT(1,CITEMS)
+                    D1_DATA(I)=WORK(I+offset-1)
+                  ENDDO
+                  CALL EXPAND32B(GLOBAL_LENGTH,D1_DATA,FIXHD12)
+                ENDIF
+              ENDIF
+              CALL GENERAL_SCATTER_FIELD(
+     &          D1(address),D1_DATA,LENGTH,global_length,
+     &          D1_ADDR(1,PTD1),0,ICODE,CMESSAGE)
+              IF(ICODE.NE.0)GOTO 999
+*ELSE
+              DO I=1,global_length
+                D1(address+I-1)=D1_DATA(I)
+              ENDDO
+*ENDIF
+            ENDIF
+            address=address + length ! Point to next level
+          ENDDO                 ! End loop over levels
+        ENDIF                   ! End tagged for meaning
+      END DO                    ! End of loop over STASH list
+*D ACUMPS1.165,ACUMPS1.337
+*I ACUMPS1.341
+
+
+
+*DC MEANPS1
+*D MEANPS1.8
+!LL    To mean partial sums. Sums obtained from the D1 array, put there
+!LL    by ACUMPS.
+*I MEANPS1.18
+!LL   4.6  14/01/99  Optimised to mean only tagged diagnostics, and
+!LL                  to get data from D1 rather than from dump.
+!LL                  S.D.Mullerworth
+*D GKR1F402.291,GDG0F401.876
+      SUBROUTINE MEANPS(
+     &  N_OBJS_D1,D1_ADDR
+     &  ,LEN_DATA,D1,LD1,ID1,
+*CALL ARGSTS
+     &  MEANING_PERIOD
+     &  )
+*D GKR1F402.310,GSM1F403.224
+     &  N_OBJS_D1
+*D GKR1F402.330,GKR1F402.341
+     &  D1_ADDR(D1_LIST_LEN,N_OBJS_D1)
+*D GKR1F402.343,GKR1F402.350
+*D MEANPS1.44,MEANPS1.53
+     &  LEN_DATA,               ! IN Length of model data
+     &  MEANING_PERIOD          ! IN Meaning period (in multiples
+     &                          !             of restart frequency)
+*D MEANPS1.58
+     &  ID1(LEN_DATA)           ! IN Integer equivalence of data block
+*D MEANPS1.61
+     &  D1(LEN_DATA)            ! IN/OUT Real equivalence of data block
+                                !    containing meaned fields
+*D MEANPS1.64
+     &  LD1(LEN_DATA)           ! IN Logical equivalence of data block
+*D MEANPS1.68
+*D GDG0F401.878,GKR1F402.353
+*CALL TYPSIZE
+*CALL TYPSTS
+*CALL STPARAM
+*D MEANPS1.72,MEANPS1.74
+*D MEANPS1.82,GSM1F403.229
+     &  J,K                     ! Loop indices
+     &  ,TAG                    ! Climate mean tag
+     &  ,ADDRESS
+     &  ,PTD1
+*D MEANPS1.90,GKR1F402.356
+     &  FACTOR                  ! Meaning period (real)
+     &  ,RFACTOR                 ! Reciprocal of FACTOR
+*D MEANPS1.93,MEANPS1.99
+
+*D MEANPS1.105,MEANPS1.107
+
+
+! Calculate divisor
+*D MEANPS1.111,MEANPS1.119
+*D GSM1F403.230,GKR3F403.24
+!----------------------------------------------------------------------
+!     Loop through STASH list and process climate mean fields
+!     NOTE: D1 contains partial sums put there by preceding ACUMPS call
+!----------------------------------------------------------------------
+*D GKR1F402.381,GKR1F402.384
+      DO K=1,TOTITEMS
+        TAG=STLIST(st_macrotag,K)/1000
+        PTD1=STLIST(st_d1pos,K)
+        IF(TAG.NE.0.AND.STLIST(s_modl,k).eq.D1_ADDR(d1_imodl,PTD1))THEN
+! Object is tagged for climate meaning and in relevant internal model
+          ADDRESS=D1_ADDR(d1_address,PTD1) ! local address
+! Divide whole field by FACTOR - except for RMDI
+          DO J=ADDRESS,ADDRESS+D1_ADDR(d1_length,PTD1)-1
+            IF (D1(J).NE.RMDI)THEN
+              D1(J)=D1(J)*RFACTOR
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDDO
+*D MEANPS1.157,GKR1F402.386
+!**********************************************************************
+!     End of loop over STASH list
+!**********************************************************************
+*D MEANPS1.161,MEANPS1.233
+*DC MEANCTL1
+*I GMB1F405.402
+!LL  4.6  14/01/99  Optimised to mean only tagged diagnostics
+!LL                 S.D.Mullerworth
+*I @DYALLOC.2269
+*CALL CLOOKADD
+*I GSS1F305.933
+*CALL CNTL_IO
+*I MEANCTL1.29
+     &  HEAD_LEN                ! Length of each record in header
+     &  ,HEAD_SIZE              ! Size of header on disk
+
+      PARAMETER(
+     &  HEAD_LEN=3
+     &  )
+
+      INTEGER
+     &  HEAD_OUT(HEAD_LEN,TOTITEMS) ! Header info for output ps file
+
+      INTEGER
+*I GMG1F404.136
+     &       ,orig_decomp         ! Used to check for change in
+     &       ,new_decomp          ! decomposition
+     &       ,TAG                 ! Stash tag
+     &       ,PTD1                ! Pointer to D1_ADDR information
+     &       ,MODNUM              ! Pointer to D1_ADDR submodel
+     &       ,PTL                 ! Pointer to LOOKUP information
+     &       ,global_length       ! Length of global field
+     &       ,CITEMS              ! Counter for no of objects to mean
+
+*D GPB2F405.80
+*D GPB2F405.84,GPB2F405.88
+     &  IE                      ! loop counter over items
+     &  , maxsize               ! maximum dump output length
+     &  ,lmaxsize               ! Maximum output length per level
+     &  ,totsize                ! Size required for partial sum dumps
+     &  ,levsize                ! Size of each level
+*I GKR1F404.292
+*CALL DECOMPTP
+*I MEANCTL1.313
+
+! Create header for partial sum file
+*IF DEF,ATMOS
+      IF(IND_IM.EQ.1)THEN
+! Set pointer to submodel info in D1_ADDR
+        MODNUM=SUBMODEL_FOR_SM(IND_IM)
+        CITEMS=0
+        DO IE=1,TOTITEMS
+          TAG=STLIST(st_macrotag,IE)/1000
+! Get pointer to element in D1_ADDR array
+          PTD1=STLIST(st_d1pos,IE)
+          IF(tag.NE.0.AND.
+     &      STLIST(s_modl,IE).eq.D1_ADDR(d1_imodl,PTD1,MODNUM))THEN
+! Tagged for meaning and submodel information matches.
+! Counter for no of variables that will be processed
+            CITEMS=CITEMS+1
+            PTL=D1_ADDR(d1_lookup_ptr,PTD1,MODNUM)
+            global_length=STLIST(st_dump_level_output_length,IE)
+            HEAD_OUT(1,CITEMS)=GLOBAL_LENGTH
+            HEAD_OUT(2,CITEMS)=1
+            HEAD_OUT(3,CITEMS)=(((GLOBAL_LENGTH+um_sector_size)
+     &        /um_sector_size)*um_sector_size)
+            IF(MOD((A_LOOKUP(LBPACK,PTL)),10) .EQ. 2) THEN
+              IF(A_LOOKUP(DATA_TYPE,PTL) .EQ. 1) THEN
+! Data to be packed so reduce data length accordingly
+                GLOBAL_LENGTH=(GLOBAL_LENGTH+1)/2
+                HEAD_OUT(1,CITEMS)=GLOBAL_LENGTH
+                HEAD_OUT(2,CITEMS)=2
+                HEAD_OUT(3,CITEMS)=(((GLOBAL_LENGTH+um_sector_size)
+     &            /um_sector_size)*um_sector_size)
+              ENDIF
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+*ENDIF
+*IF DEF,OCEAN
+      IF(IND_IM.EQ.2)THEN
+! Set pointer to submodel info in D1_ADDR
+        MODNUM=SUBMODEL_FOR_SM(IND_IM)
+        CITEMS=0
+        DO IE=1,TOTITEMS
+          TAG=STLIST(st_macrotag,IE)/1000
+! Get pointer to element in D1_ADDR array
+          PTD1=STLIST(st_d1pos,IE)
+          IF(tag.NE.0.AND.
+     &      STLIST(s_modl,IE).eq.D1_ADDR(d1_imodl,PTD1,MODNUM))THEN
+! Tagged for meaning and submodel information matches.
+! Counter for no of variables that will be processed
+            CITEMS=CITEMS+1
+            PTL=D1_ADDR(d1_lookup_ptr,PTD1,MODNUM)
+            global_length=STLIST(st_dump_level_output_length,IE)
+            HEAD_OUT(1,CITEMS)=GLOBAL_LENGTH
+            HEAD_OUT(2,CITEMS)=1
+            HEAD_OUT(3,CITEMS)=(((GLOBAL_LENGTH+um_sector_size)
+     &        /um_sector_size)*um_sector_size)
+            IF(MOD((O_LOOKUP(LBPACK,PTL)),10) .EQ. 2) THEN
+              IF(O_LOOKUP(DATA_TYPE,PTL) .EQ. 1) THEN
+! Data to be packed so reduce data length accordingly
+                GLOBAL_LENGTH=(GLOBAL_LENGTH+1)/2
+                HEAD_OUT(1,CITEMS)=GLOBAL_LENGTH
+                HEAD_OUT(2,CITEMS)=2
+                HEAD_OUT(3,CITEMS)=(((GLOBAL_LENGTH+um_sector_size)
+     &            /um_sector_size)*um_sector_size)
+              ENDIF
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+*ENDIF
+
+! Find the largest output field size to dimension I/O buffer array
+! and the total size of storage required to set file size
+      IF(IND_IM.EQ.1.OR.IND_IM.EQ.2)THEN
+        lmaxsize=1
+        head_size=CITEMS*HEAD_LEN+UM_SECTOR_SIZE+2
+        head_size=(head_size/UM_SECTOR_SIZE)*UM_SECTOR_SIZE
+        totsize=head_size
+        CITEMS=0
+
+        DO IE=1,TOTITEMS
+          tag=STLIST(st_macrotag,IE)/1000
+! Get pointer to element in D1_ADDR array
+          PTD1=STLIST(st_d1pos,IE)
+          IF(tag.NE.0.AND.
+     &      STLIST(s_modl,IE).eq.D1_ADDR(d1_imodl,PTD1,MODNUM))THEN
+! Tagged for meaning and submodel information matches.
+            CITEMS=CITEMS+1
+            lmaxsize=max(lmaxsize,
+     &        STLIST(st_dump_level_output_length,IE))
+            totsize=totsize+
+     &        HEAD_OUT(3,CITEMS)*D1_ADDR(d1_no_levels,PTD1,MODNUM)
+          ENDIF
+        ENDDO
+        lmaxsize=((lmaxsize+UM_SECTOR_SIZE)/UM_SECTOR_SIZE)
+     &    *UM_SECTOR_SIZE
+      ENDIF
+
+*I MEANCTL1.339
+*IF DEF,MPP
+
+        orig_decomp=current_decomp_type
+        new_decomp=orig_decomp
+
+        IF (IND_IM.EQ.1.AND.orig_decomp.NE.decomp_standard_atmos)THEN
+          new_decomp=decomp_standard_atmos
+        ELSEIF (IND_IM.EQ.2.AND.orig_decomp.NE.decomp_nowrap_ocean)THEN
+          new_decomp=decomp_nowrap_ocean
+        ENDIF
+        IF (new_decomp .NE. orig_decomp) THEN
+          CALL CHANGE_DECOMPOSITION(new_decomp,icode)
+          IF (ICODE.NE.0)THEN
+            WRITE(6,*)'ERROR : MEANCTL'
+            WRITE(6,*)'Failed to change decomposition to ',new_decomp
+            CMESSAGE='MEANCTL1: Failed to change decomposition'
+            GOTO 999
+          ENDIF
+        ENDIF
+*ENDIF
+        IF(MEANS_TOTAL.GT.0)THEN
+CL
+CL                 STEP 1
+CL     Copy instantaneous dump to SSD
+CL
+CL Strictly, only climate mean tagged diagnostics need to be saved.
+
+! Compute the maximum length for the FT_SSD File
+          maximum_file_length=0
+*IF DEF,ATMOS
+          maximum_file_length=max(maximum_file_length,
+     2      a_len_data+(p_levels+1)*p_field)
+*ENDIF
+*IF DEF,OCEAN
+          maximum_file_length=max(maximum_file_length,
+     2      o_len_data)
+*ENDIF
+! Set the length of the file needed
+          call set_dumpfile_length(ft_ssd, maximum_file_length)
+c
+*IF DEF,ATMOS
+          IF(IND_IM.EQ.1)THEN
+            CALL TRANSOUT(
+*CALL ARGD1
+     &        A_LEN_DATA+(P_LEVELS+1)*P_FIELD,FT_SSD,IND_IM
+     &        ,ICODE,CMESSAGE)
+          ENDIF
+*ENDIF
+*IF DEF,OCEAN
+          IF(IND_IM.EQ.2)THEN
+            CALL TRANSOUT(
+*CALL ARGD1
+     &        O_LEN_DATA,FT_SSD,IND_IM
+     &        ,ICODE,CMESSAGE)
+          ENDIF
+*ENDIF
+
+!      Check return code from TRANSOUT
+          IF(ICODE.NE.0)THEN
+            RUN_MEANCTL_RESTART=1
+            WRITE(6,*) 'MEANCTL: RESTART AT PERIOD_',RUN_MEANCTL_RESTART
+            GOTO 999
+          ENDIF
+
+          CALL FILE_CLOSE(FT_SSD,FT_ENVIRON(FT_SSD),
+     &      LEN_FT_ENVIR(FT_SSD),0,0,ICODE)
+
+        ENDIF
+C
+*D GBC6F404.99,GBC6F404.118
+*D GBC6F404.120,GBC6F404.121
+        call set_dumpfile_length(ft_read , totsize)
+        call set_dumpfile_length(ft_write, totsize)
+*D GKR1F402.2,GDG0F401.838
+          CALL ACUMPS(
+     &  NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &  D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &  A_LEN_DATA,D1,D1,D1,
+     &  LMAXSIZE,MEANS_TOTAL,
+     &  PS_FLAG(1),FT_READ,FT_WRITE,LCLIMREALYR,MEANLEV,
+     &  I_MONTH,I_YEAR,
+     &  HEAD_OUT,HEAD_LEN,HEAD_SIZE,
+     &  STEPim(IND_IM),CITEMS,A_FIXHD(12),
+*CALL ARGSTS
+     &  ICODE,CMESSAGE)
+*D GKR1F402.22,GDG0F401.844
+          CALL ACUMPS(
+     &  NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &  D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &  O_LEN_DATA,D1,D1,D1,
+     &  LMAXSIZE,MEANS_TOTAL,
+     &  PS_FLAG(1),FT_READ,FT_WRITE,LCLIMREALYR,MEANLEV,
+     &  I_MONTH,I_YEAR,
+     &  HEAD_OUT,HEAD_LEN,HEAD_SIZE,
+     &  STEPim(IND_IM),CITEMS,O_FIXHD(12),
+*CALL ARGSTS
+     &  ICODE,CMESSAGE)
+*D MEANCTL1.402,MEANCTL1.434
+*D GBC6F404.139,GBC6F404.145
+*D GBC6F404.147
+            call set_dumpfile_length(ft_read , totsize)
+*D GKR1F402.42,GMG1F404.235
+          CALL MEANPS(
+     &          NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &          D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &          A_LEN_DATA,D1,D1,D1,
+*CALL ARGSTS
+     &          PERIODLENDM
+     &          )
+*D GMG1F404.237,GDG0F401.850
+              CALL MEANPS(
+     &          NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &          D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &          A_LEN_DATA,D1,D1,D1,
+*CALL ARGSTS
+     &          MEANFREQim(MEANLEV,IND_IM)
+     &          )
+*D GBC6F404.150,GBC6F404.156
+*D GBC6F404.158
+            call set_dumpfile_length(ft_read , totsize)
+*D GKR1F402.61,GMG1F404.261
+          CALL MEANPS(
+     &          NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &          D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &          O_LEN_DATA,D1,D1,D1,
+*CALL ARGSTS
+     &          PERIODLENDM
+     &          )
+*D GMG1F404.263,GDG0F401.856
+              CALL MEANPS(
+     &          NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &          D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &          O_LEN_DATA,D1,D1,D1,
+*CALL ARGSTS
+     &          MEANFREQim(MEANLEV,IND_IM)
+     &          )
+*D GBC6F404.161,GBC6F404.167
+*D GBC6F404.169
+              call set_dumpfile_length(ft_read , totsize)
+*D GBC6F404.172,GBC6F404.179
+*D GBC6F404.181
+              call set_dumpfile_length(ft_write, totsize)
+*D GKR1F402.80,GDG0F401.862
+          CALL ACUMPS(
+     &  NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &  D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &  A_LEN_DATA,D1,D1,D1,
+     &  LMAXSIZE,MEANS_TOTAL,
+     &  PS_FLAG(MEANLEV+1),FT_READ,FT_WRITE,
+     &  LCLIMREALYR,MEANLEV,I_MONTH,I_YEAR,
+     &  HEAD_OUT,HEAD_LEN,HEAD_SIZE,
+     &  STEPim(IND_IM),CITEMS,A_FIXHD(12),
+*CALL ARGSTS
+     &  ICODE,CMESSAGE)
+*D GBC6F404.184,GBC6F404.190
+*D GBC6F404.192
+              call set_dumpfile_length(ft_read , totsize)
+*D GBC6F404.195,GBC6F404.202
+*D GBC6F404.204
+              call set_dumpfile_length(ft_write, totsize)
+*D GKR1F402.100,GDG0F401.868
+          CALL ACUMPS(
+     &  NO_OBJ_D1(D1_ADDR_SUBMODEL_ID),
+     &  D1_ADDR(1,1,D1_ADDR_SUBMODEL_ID),
+     &  O_LEN_DATA,D1,D1,D1,
+     &  LMAXSIZE,MEANS_TOTAL,
+     &  PS_FLAG(MEANLEV+1),FT_READ,FT_WRITE,
+     &  LCLIMREALYR,MEANLEV,I_MONTH,I_YEAR,
+     &  HEAD_OUT,HEAD_LEN,HEAD_SIZE,
+     &  STEPim(IND_IM),CITEMS,O_FIXHD(12),
+*CALL ARGSTS
+     &  ICODE,CMESSAGE)
+*D MEANCTL1.729
+
+
+      orig_decomp=current_decomp_type
+      new_decomp=orig_decomp
+      IF (IND_IM.EQ.1.AND.orig_decomp.NE.decomp_standard_atmos)THEN
+        new_decomp=decomp_standard_atmos
+      ELSEIF (IND_IM.EQ.2.AND.orig_decomp.NE.decomp_standard_ocean)THEN
+        new_decomp=decomp_standard_ocean
+      ENDIF
+      IF (new_decomp .NE. orig_decomp) THEN
+        CALL CHANGE_DECOMPOSITION(new_decomp,icode)
+        IF (ICODE.NE.0)THEN
+          WRITE(6,*)'ERROR : MEANCTL'
+          WRITE(6,*)'Failed to change decomposition to ',new_decomp
+          CMESSAGE='MEANCTL1: Failed to change decomposition'
+        ENDIF
+      ENDIF
+*/
+*/ Contents of file= gsm9f406_nowarning
+*/
+*IDENT GSM9F406
+*/
+*/  As normal update but changed the position of a comment line
+*/  so that there is no overlapping update warning
+*/
+*/ U.M. 4.6 unix / source code change form / header   version 08/12/98
+*/Instructions: see http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/ SOC: Add declaration for functions to COEX1A
+*/
+*/ There is no "IMPLICIT NONE" in COEX1A which in some cases results
+*/ in CRI2IBM returning a real value to an integer.
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y]
+*/ .....................................................................
+*/   Author[s]:-> Steve Mullerworth E-mail:-> sdmullerworth@meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [N]
+*/  USER INTERFACE ACTION REQUIRED?              [N]
+*/
+*/  TESTED IN CONFIGURATIONS:-> HadAM3
+*/  TESTS RUN BY [PERSON]:-> David Hassel
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [N]
+*/  -> Further details
+*/
+*/ | Forecast dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/ ......................................................................
+*/                ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE COEX1A
+*B COEX1A.12
+!LL   4.6  29/11/99 Add declaration for CRI2IBM. S.D.Mullerworth
+*I COEX1A.28
+      INTEGER CRI2IBM,IBM2CRI
+*/
+*/ Contents of file= linuxf_mpp.mod
+*/
+*ID GCB3F404
+*/ AV - one of Bob's mods for SGI. MPI must be initialised before
+*/      opening any files. On the T3E, this doesn't matter.
+*/
+*/ AH - mod to delete lines relating to openwing + sending of
+*/      wakeup call to channel 8
+*/      Also to delete closing of channel 8.  With these lines
+*/      intact the Linux mpi code crashes after the last timestep
+*/      with a p4 error.
+*/
+*DC UMSHELL1
+*D GPB0F305.5,GPB0F305.15
+*D GRR2F305.293,GRR2F305.297
+
+*I GPB0F305.163
+
+!   Open file for UNIT 5 before initialisation of model. All runtime
+!   control variables subsequently read in from UNIT 5 by namelist.
+      CALL GET_FILE(5,FILENAME,80,ICODE)
+      OPEN(5,FILE=FILENAME,IOSTAT=ISTATUS)
+      IF(ISTATUS.NE.0) THEN
+        ICODE=500
+        WRITE(6,*) ' ERROR OPENING FILE ON UNIT 5'
+        WRITE(6,*) ' FILENAME =',FILENAME
+        WRITE(6,*) ' IOSTAT =',ISTATUS
+        GOTO 999
+      END IF
+
+CL------------------------------------------------------------------
+CL 0.1 Get submodel/internal model components of model run.
+CL
+      ICODE=0
+      CALL UM_Submodel_Init(ICODE)
+*/
+*/ Contents of file= long_output_names02.mod
+*/
+*IDENT RENAME
+*/ modified version of Julia Tindalls rename_output.f mod to
+*/ cope with long filenames in paleoruns. As Absolute Long
+*/ format, but uses the year in an (i9.9) format in the
+*/ filename, with a + or - appended for past/future runs. The
+*/ middle character is changed from @ to # to indicate the new
+*/ format. Needs to be used with modified qx execs for full
+*/ continuation run capabilities.
+*/ - robin smith + jonathan gregory, 2007
+*DECLARE DUMPCTL1
+*D DUMPCTL1.80
+      CHARACTER*21 DUMPNAME
+*DECLARE MEANCTL1
+*D MEANCTL1.85
+*/ change size of files
+      CHARACTER*21 PSNAME_READ,PSNAME_WRITE,PSNAME_DELETE
+*D GKR1F404.356
+ 890      FORMAT('%%% ',A21,' DELETE')
+*DECLARE U_MODEL1
+*D U_MODEL1.68
+      CHARACTER*21 PPNAME       ! Work - Dummy PP filename
+*DECLARE INITIAL1
+*D INITIAL1.93
+*/ change size of file
+      CHARACTER*21 PPNAME       ! Dummy PP file name returned by PPCTL
+*DECLARE MEANDIA2
+*D MEANDIA2.105
+*/ change size of file
+      CHARACTER*21
+*D MEANDIA2.507,MEANDIA2.511
+ 410  FORMAT("%%% ",A21," ARCHIVE PPCHART")
+ 420  FORMAT("%%% ",A21," ARCHIVE PPNOCHART")
+ 430  FORMAT("%%% ",A21," PLOTONLY PPCHART")
+ 440  FORMAT("%%% ",A21," DELETE")
+ 450  FORMAT("%%% ",A21," HPSEND")
+*DECLARE PPCTL2
+*D PPCTL2.46
+*/ change size of file
+      CHARACTER*21 PPNAME       ! OUT - PP fname generated by GET_NAME
+*D PPCTL2.74
+      CHARACTER*21 OLDPPFILE        ! Previous PPfile on given unit
+*D PPCTL2.154,PPCTL2.155
+      STRING(18:38)=PPNAME
+      STRING(39:80)='                                       '
+*D PPCTL2.281
+      OLDPPFILE=STRING(IPOS+1:IPOS+21)
+*D PPCTL2.330,PPCTL2.335
+ 100  FORMAT('%%% ',A21,' ARCHIVE PPCHART')
+ 110  FORMAT('%%% ',A21,' ARCHIVE PPNOCHART')
+ 120  FORMAT('%%% ',A21,' PLOTONLY PPCHART')
+ 130  FORMAT('%%% ',A21,' ARCHIVE BNDY')
+ 140  FORMAT('%%% ',A21,' HPSEND')
+ 150  FORMAT('%%% ',A21,' DELETE')
+*D PPCTL2.372,PPCTL2.373
+      STRING(18:38)=PPNAME
+      STRING(39:80)='                                       '
+*D PPCTL2.482,PPCTL2.483
+      STRING(18:38)=PPNAME
+      STRING(39:80)='                                       '
+*DECLARE GET_NAM2
+*I GET_NAM2.71
+      INTEGER absyear
+*I GET_NAM2.86
+      CHARACTER*1 PorM          ! Character plus/minus identifier
+*D GET_NAM2.53
+*/ change size of filename
+      CHARACTER*21  FILENAME    ! OUT - Generated file name
+*I GET_NAM2.178
+      ELSE IF (TIME_CONVENTION.EQ.'Absolute_verylong') THEN
+          SEPARATOR='#'
+          STYLE='B'
+*I GET_NAM2.377
+      ELSE IF (TIME_CONVENTION.EQ.'Absolute_verylong') THEN
+            absyear=abs(YYYY)
+            write(FILENAME(10:18),'(i9.9)')absyear
+
+            FILENAME(19:19)=M
+            FILENAME(20:20)=D
+            PorM                = '+'
+            IF (YYYY.LT.0) PorM = '-'
+            FILENAME(21:21)=PorM
+*I GET_NAM2.437
+      ELSE IF (TIME_CONVENTION.EQ.'Absolute_verylong') THEN
+            absyear=abs(YYYY)
+            write(FILENAME(10:18),'(i9.9)')absyear
+
+            FILENAME(19:19)=M
+            FILENAME(20:20)=D
+            PorM                   = '+'
+            IF (YYYY.LT.0) PorM    = '-'
+            FILENAME(21:21)=PorM
+
+            IF (MEANLEV.eq.0) THEN
+              FILENAME(19:20) = MONTH_2CHAR(MM)
+            ELSE ! means date routine called is at beginning of next
+C                   period
+             MON=MM-1
+             IF (MON.EQ.0) THEN
+               MON = 12
+             ENDIF
+             IF (FILETYPE_2.eq.'m') THEN
+               FILENAME(19:20) = MONTH_2CHAR(MON)
+             ELSE
+               FILENAME(19:20) = SEASON_2CHAR(MON)
+             ENDIF
+            ENDIF
+*DECLARE SEC2TIM1
+*I SEC2TIM1.81
+            IF (I_DAY.GE.0) THEN
+*I SEC2TIM1.85
+            ELSE
+               I_YEAR=((I_DAY+1)/360)-1
+               I_DAY=I_DAY - (I_YEAR * 360)
+               I_MONTH = MOD(I_DAY/30,12)+1
+               I_DAY   = MOD(I_DAY,30)+1
+               I_DAY_NUMBER = I_DAY+30*(I_MONTH-1)
+            ENDIF
+*DECLARE STWORK1A
+*/ change field length for long run
+*D STWORK1A.266
+            CHARACTER*21
+*D STWORK1A.1143
+            PPNAME=STRING(JJ+1:JJ+21)
+*DECLARE CHISTG
+*D CHISTG.20
+      CHARACTER*21 END_DUMPim(N_INTERNAL_MODEL_MAX)!most recent dumpname
+*D GGH3F400.1
+      CHARACTER*21 SAFEDMPim(N_INTERNAL_MODEL_MAX)
+*D GGH3F400.3
+      CHARACTER*21 NEWSAFEim(N_INTERNAL_MODEL_MAX)
+*D GKR1F404.245
+      CHARACTER*21 LASTATMim(N_INTERNAL_MODEL_MAX) ! Keep name of last
+*D GKR1F404.248
+      CHARACTER*21 CURRATMim(N_INTERNAL_MODEL_MAX) ! Keep name of
+*D GKR1F404.251
+      CHARACTER*21 LASTDMPim(N_INTERNAL_MODEL_MAX) ! Keep name of last
+*DECLARE CHISTO
+*D CHISTO.20,CHISTO.21
+      CHARACTER*21 RUN_COMPCODE        ! Run completion code
+      CHARACTER*21 RUN_LAST_MEAN       ! Last mean dump created by run
+*DECLARE INITCHS1
+*D GRB1F305.97,GLW4F403.6
+      RUN_COMPCODE='                     '
+      RUN_LAST_MEAN='                     '
+*D GRB1F305.120
+*D GLW4F403.18,GKR1F404.259
+      END_DUMPim(i)='                     '
+      SAFEDMPim(i)='                     '
+      NEWSAFEim(i)='                     '
+      LASTATMim(i)='                     '
+      CURRATMim(i)='                     '
+      LASTDMPim(i)='                     '
+c
+*DECLARE DUMPCTL1
+*D GKR1F404.242
+ 620  FORMAT('%%% ',A21,' ARCHIVE DUMP')
+*D DUMPCTL1.372
+ 610    FORMAT('%%% ',A21,' DELETE')
+*D DUMPCTL1.270
+      ARESTART(18:38)=DUMPNAME
+*D GDR3F305.27
+      AOMEAN(18:38) = DUMPNAME
+*D DUMPCTL1.320
+      ORESTART(18:38)=DUMPNAME
+*D WRB1F401.141
+      WRESTART(18:38)=DUMPNAME
+c
+*DECLARE PRINTHS1
+*D WRB1F401.704,WRB1F401.705
+     *'Last Restart dump(s) written      : ',A21,3(4X,A21)/
+     *'Current Restart dump(s) name      : ',A21,3(4X,A21)/
+*DECLARE READCTL1
+*B READCTL1.71
+      TIME_CONVENTION='Absolute_verylong'
+*/
+*/ Contents of file= lux_open.mod
+*/
+*ID OPENMOD
+*/
+*/ Forces files to be replaced when they are opened for writing
+*/ to try and sort out nasty overwriting-type problem under Linux
+*/
+*DECLARE DUMPCTL1
+*D GKR1F404.82
+                OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GKR1F404.151
+                OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GKR1F404.161
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GKR1F404.213
+            OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GLW2F402.34
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GLW2F402.39
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*/
+*DECLARE JOBCTL1
+*D GLW2F403.11
+                OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GLW2F403.14
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GLW2F403.20
+                OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GLW2F403.23
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*/
+*DECLARE MEANCTL1
+*D GKR1F404.319
+                OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GKR1F404.329
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GKR1F404.338
+                OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GKR1F404.348
+              OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*/
+*DECLARE PPCTL2
+*D GBCCF404.39
+                       open(8, file=filename,status='replace')
+*D GBCCF404.42
+                     open(8, file=filename,status='replace')
+*D GBCCF404.47
+                     open(8, file=filename,status='replace')
+*D GBCCF404.50
+                   open(8, file=filename,status='replace')
+*D GBCCF404.55
+                     open(8, file=filename,status='replace')
+*D GBCCF404.58
+                   open(8, file=filename,status='replace')
+*D GBCCF404.63
+                     open(8, file=filename,status='replace')
+*D GBCCF404.66
+                   open(8, file=filename,status='replace')
+*D GBCCF404.71
+                       open(8, file=filename,status='replace')
+*D GBCCF404.74
+                     open(8, file=filename,status='replace')
+*D GBCCF404.79
+                   open(8, file=filename,status='replace')
+*D GBCCF404.82
+                 open(8, file=filename,status='replace')
+*D GBCCF404.87
+               open(8, file=filename,status='replace')
+*D GBCCF404.90
+             open(8, file=filename,status='replace')
+*/
+*DECLARE UMSHELL1
+*D GLW2F402.102
+        OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*D GLW2F402.108
+      OPEN(8,FILE=FILENAME,STATUS='REPLACE')
+*/
+*DECLARE TEMPHIS1
+*D PXNAMLST.20
+     & DELIM='APOSTROPHE',STATUS='REPLACE')
+*/
+*DECLARE WRITHIS1
+*D PXNAMLST.23
+     & DELIM='APOSTROPHE',STATUS='REPLACE')
+*D PXNAMLST.25
+     & DELIM='APOSTROPHE',STATUS='REPLACE')
+*DECLARE WRITRSU1
+*D PXNAMLST.27
+     & DELIM='APOSTROPHE',STATUS='REPLACE')
+*/
+*/ Contents of file= ocn_filt.mf77.pjv
+*/
+*ID ORH1600
+*/ Correction to filetering
+*DECLARE OFLTCN2A
+*I OFLTCN2A.187
+             IF (L_OCYCLIC) THEN
+!----------------------------------------------------------------
+!  SET CYCLIC BOUNDARY CONDITIONS ON NEWLY COMPUTED INTERNAL MODE
+!----------------------------------------------------------------
+                DO K=1,KM
+                   UA(1,K)=UA(IMUM1,K)
+                   VA(1,K)=VA(IMUM1,K)
+                   UA(IMU,K)=UA(2,K)
+                   VA(IMU,K)=VA(2,K)
+                ENDDO
+             ENDIF
+*/ Filtering fixes
+*DECLARE OFLTCN2A
+*I OFLTCN2A.60
+      INTEGER IMPACK
+*/
+*/ Contents of file= vary_gas_params_4000o.f
+*/
+*IDENT VARYGAS
+*/ currently we are allowed only 50 turning points for CO2,
+*/ we are changing this to allow up to 200
+*DECLARE CSENARIO
+*D ADB1F405.1010
+      PARAMETER ( NWMGHG = 9, NSULPAT = 2, LENSCEN = 4000,
+*/
+*/ check CO2
+*DECLARE RAD_CTL1
+*I RAD_CTL1.109
+      CHARACTER*22 FILENAMEG
+      LOGICAL LEXIST
+*I AWI1F403.206
+      if (mype.eq.0) then
+         WRITE(6,'(a,i7,5(1x,i3),3(1x,e16.8))') 'RAD1 co2 etc',
+     &        i_year,i_month,i_day,i_hour,i_minute,i_second,
+     &        CO2_MMR,n2oMMR,ch4mmr
+         filenameg=expt_id//job_id//'a#tracegases.dat'
+         inquire(file=trim(filenameg),exist=lexist)
+         if (lexist) then
+            write(6,'(a)')' Opening file to append gas data '
+     &                    //trim(filenameg)
+         else
+            write(6,'(a)')' Opening new file to write gas data '
+     &                    //trim(filenameg)
+         end if
+         open(unit=18,file=filenameg,form='formatted',
+     :        status='unknown',position='APPEND')
+         WRITE(18,'(a,i7,5(1x,i3),3(1x,e16.8))') 'RAD1 co2 etc',
+     &        i_year,i_month,i_day,i_hour,i_minute,i_second,
+     &        CO2_MMR,n2oMMR,ch4mmr
+         close(unit=18)
+      end if

@@ -1,0 +1,235 @@
+#==============================================================================
+# RCS Header:
+#   File         [$Source: /home/fr0600/frpb/Projects/GCOM/GCOM_arch/build/make_inc/user_inc.mk,v $]
+#   Revision     [$Revision: 1.25.1.3 $]     Named [$Name: release#2_9_b5 $]
+#   Last checkin [$Date: 2003/03/06 15:49:43 $]
+#   Author       [$Author: frpb $]
+#==============================================================================
+
+#                        GCOM Makefile Include File
+
+#                        Edit this file as necessary
+
+# *****************************COPYRIGHT*******************************
+# (c) CROWN COPYRIGHT 2001, Met Office, All Rights Reserved. 
+# Please refer to Copyright file in top level GCOM directory
+#                 for further details
+# *****************************COPYRIGHT*******************************
+
+
+#**********************************************************************
+# This file is split into a number of sections. You may wish to make
+# changes in each section:
+#
+#  1) Main GCOM configuration CPP flags
+#       These control things such as:
+#         - Message passing library to use
+#         - Numerical representation precision (32bit or 64 bit)
+#         - Overriding any internal limits
+#
+#  2) File locations (GCOM Library and log file) and names
+#
+#  3) Any extras required for the library, such as:
+#       - SGI 64bit fix for MPI/SHMEM
+#
+#  4) Definitions of compilers/preprocessors etc. and flags to use
+#
+#  5) UNIX commands used in the make files
+#
+#**********************************************************************
+
+
+
+
+
+#**********************************************************************
+# 1) Main GCOM configuration CPP flags                                *
+#**********************************************************************
+
+# The following CPP flags are available:
+#
+# --Library Interface Choice (Choose one only)
+#     -DSERIAL_SRC [Default] : Non-MPP code for single processor running
+#     -DSHM_SRC              : For Cray SHMEM library
+#     -DMPI_SRC              : For MPI library
+#        -DBUFFERED_MPI      : (Only if -DMPI_SRC is selected, forces use
+#                               of buffered MPI calls)
+#
+# --Numerical representation precision
+#     -DFLP_32B  : 32bit floating point numbers
+#     -DI_32B    : 32bit integers
+#     -DFLP_64B  : 64bit floating point numbers
+#     -DI_64B    : 64bit integers
+#                  [ Default: Cray     64bit floating point and integers ]
+#                  [          Non-Cray 32bit floating point and integers ]
+#
+# --GCOM Internal Limits
+#     -DMAX_PROC=<number>   : Maximum number of processors permitted
+#                             [Default -DMAX_PROC=1024]
+#     -DMAX_COLL=<number>   : Size of array for collective operations
+#                             [Default -DMAX_COLL=1024]
+#     -DMAX_GROUP=<number>  : Maximum number of groups per processor
+#                             [Default -DMAX_GROUP=32]
+#     -DMAX_ROTATE=<number> : Maximum number of elements in a rotate (shift)
+#                             operation
+#                             [Default -DMAX_ROTATE=8192]
+#     -DMAX_CHARS=<number>  : Maximum number of characters that can be
+#                             transmitted by any GCOM call
+#                             (must be a multiple of 8 for alignment)
+#                             [Default -DMAX_CHARS=65536]
+#     -DMPI_BSEND_BUFFER_SIZE=<number> :
+#                             (Only relevant for -DMPI_SRC && -DBUFFERED_MPI)
+#                             Size of buffer to use for MPI communications
+#                             [Default -DMPI_BSEND_BUFFER_SIZE=160000]
+
+
+# Below are some typical definitions.
+# Uncomment the set to be used, and comment out any others
+# Please use the following macros:
+#  GC_CPPFLAGS : List of flags as documented above
+#  GC_TYPE     : Single word name which is used to label the library
+#  GC_DESCRIP  : Short GC_DESCRIPtion of the GC_TYPE
+#  LIB_INC  : Any library specific include directories
+
+
+# Serial non-MPP GCOM
+#GC_CPPFLAGS=-DSERIAL_SRC
+#GC_TYPE=serial
+#GC_DESCRIP=Non MPP Single Processor
+#LIB_INC=
+
+# Cray SHMEM
+#GC_CPPFLAGS=-DSHM_SRC
+#GC_TYPE=shmem
+#GC_DESCRIP=Cray SHMEM
+#LIB_INC=
+
+# MPI (non-buffered, suitable for Cray MPI)
+#GC_CPPFLAGS=-DMPI_SRC
+#GC_TYPE=mpi_nobuff
+#GC_DESCRIP=Non buffered MPI
+#LIB_INC=-I/opt/ctl/mpt/mpt/include
+
+# Buffered MPI (required on many non-Cray MPI implementations)
+GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI
+GC_TYPE=mpi_buffered
+GC_DESCRIP=Buffered MPI
+LIB_INC=
+
+
+
+
+
+
+#**********************************************************************
+# 2) File locations (GCOM Library and log file) and names             *
+#**********************************************************************
+
+# Default value is in the top GCOM directory (above the build directory)
+LIBDIR=${GC_TOPDIR}/../lib
+LOGDIR=${GC_TOPDIR}/../logs
+
+# User ID string to label the library with (optional)
+# (For example you may wish to have versions compiled with "-g" which
+#  you might label with "_debug_")
+GC_USER_ID=_sgi_i8r8
+
+
+
+
+
+#**********************************************************************
+# 3) Any extras required for the library                              *
+#**********************************************************************
+
+# Uncomment any which are required (including the matching "clean" action):
+
+# SGI 64bit MPI
+GC_EXTRA_BITS=sgi_64_mpi_fix
+GC_EXTRA_BITS_CLEAN=sgi_64_mpi_fix_clean
+
+# SGI 64bit SHMEM
+# GC_EXTRA_BITS=sgi_64_shmem_fix
+# GC_EXTRA_BITS_CLEAN=sgi_64_shmem_fix_clean
+
+
+
+
+
+
+#**********************************************************************
+# 4) Definitions of compilers/preprocessors etc. and flags to use     *
+#**********************************************************************
+
+# First of all we make some generic definitions.
+# Add or uncomment specific definitions to override this for your platform
+
+# C Preprocessor and flags
+CPP=/lib/cpp
+CPPFLAGS=-P
+
+# Fortran compiler, flags and include files
+FORT=gfortran
+FFLAGS=
+
+# C compiler and flags
+CC=gcc
+CFLAGS=
+
+# Library creator and flags
+MKLIB=ar
+LIBFLAGS=rc
+
+# Platform specific Overrides, comment and uncomment as appropriate
+
+# Cray T3E
+#CPP=cpp
+#CPPFLAGS=-N -P
+#FFLAGS=-Oscalar3 -Ounroll2 -Opipeline2 -Oaggress
+
+# NEC SX6 (IA64 Cross compiler)
+#CPP=/usr/bin/cpp
+#CPPFLAGS=-P -traditional -DFLP_64B -DI_64B
+#FORT=sxf90
+#FFLAGS=-e w -C hopt
+
+# NEC SX6 (Compiling on SX6 compiler)
+#CPP=/lib/cpp
+#CPPFLAGS=-P -DFLP_64B -DI_64B
+#FORT=f90
+#FFLAGS=-e w -C hopt
+
+
+# SGI Origin (64 bits)
+#CPPFLAGS=-P -DSGI -DFLP_64B -DI_64B
+#FFLAGS=-default64
+#CFLAGS=-64
+
+# UKMO HP NAG f95 compiler (32 bits)
+# FFLAGS=-fixed -w=obs -w=unused -w=x77 -mismatch -f77
+
+# UKMO HP NAG f95 compiler (64 bits)+
+# FFLAGS=-fixed -w=obs -w=unused -w=x77 -mismatch_all -dusty -double -O
+
+# UKMO HP f90 compiler (32 bits)
+# FORT=/opt/fortran90/bin/f90
+
+# Add your platform here...
+
+CPP=gcc -E
+CPPFLAGS=-DFLP_64B -DI_64B
+FORT=mpif90
+FFLAGS=-fdefault-integer-8 -fdefault-real-8 -O3 -static -ffree-line-length-none -fallow-argument-mismatch
+CC=mpicc
+CFLAGS=
+
+#**********************************************************************
+# 5) UNIX commands used in the make files                             *
+#**********************************************************************
+
+# Simple UNIX commands
+COPY=/bin/cp
+MOVE=/bin/mv
+DELETE=/bin/rm -f
+ECHO=/bin/echo
+BASENAME=/bin/basename

@@ -1,0 +1,199 @@
+#!/bin/bash
+#
+BRISTOL_MODS=.
+#
+files="
+$BRISTOL_MODS/abortfix.mod
+$BRISTOL_MODS/atmstep_flush.mod
+$BRISTOL_MODS/blkdata_buglet
+$BRISTOL_MODS/bl_7a_fix.mod
+$BRISTOL_MODS/boundsfix_famous.mod_xcpsa
+$BRISTOL_MODS/boundsfix_nonmpp.mod
+$BRISTOL_MODS/boundsfix_vn4.5_ver02.mod
+$BRISTOL_MODS/bugfix_clapp.mods
+$BRISTOL_MODS/bugfix_timer
+$BRISTOL_MODS/bugfix_triffid_mpp.mod
+$BRISTOL_MODS/buglet_cntl_io_fix.mod
+$BRISTOL_MODS/compfix_ver01.mod
+$BRISTOL_MODS/coupledfix_new.mod
+$BRISTOL_MODS/dummy.mod
+$BRISTOL_MODS/extendSTASH_SETDIR.mod
+$BRISTOL_MODS/fixfill3a.mod
+$BRISTOL_MODS/fixmeanctl.mf77
+$BRISTOL_MODS/fixsolang_gw.mod
+$BRISTOL_MODS/fixspin3a.mod
+$BRISTOL_MODS/fixstdia.mod
+$BRISTOL_MODS/inittime_info
+$BRISTOL_MODS/meadlengths.mod
+$BRISTOL_MODS/medout44.mod
+$BRISTOL_MODS/oceantracerstash.mod
+$BRISTOL_MODS/ocnstep_print.mod
+"
+#
+merge_file="$BRISTOL_MODS/merge_BUGFIXES_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+#
+#
+files="
+$BRISTOL_MODS/ask1f406
+$BRISTOL_MODS/ask6f406
+$BRISTOL_MODS/ganbf407.mf77
+$BRISTOL_MODS/gancf407.mf77.pjv
+$BRISTOL_MODS/gbc0f406
+$BRISTOL_MODS/gbccf406_co2_meto_nupdate
+$BRISTOL_MODS/gbcgf406
+$BRISTOL_MODS/gps0f406.pjv
+$BRISTOL_MODS/gsm3f406.notag
+$BRISTOL_MODS/gsm9f406_nowarning
+$BRISTOL_MODS/linuxf_mpp.mod
+$BRISTOL_MODS/long_output_names02.mod
+$BRISTOL_MODS/lux_open.mod
+$BRISTOL_MODS/ocn_filt.mf77.pjv
+$BRISTOL_MODS/vary_gas_params_4000o.f
+"
+#
+merge_file="$BRISTOL_MODS/merge_GENERIC_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+#
+#
+files="
+$BRISTOL_MODS/abx0f406
+$BRISTOL_MODS/abx1f406
+$BRISTOL_MODS/abx2f406
+$BRISTOL_MODS/abx3f406
+$BRISTOL_MODS/abx4f406
+$BRISTOL_MODS/abx5f406
+$BRISTOL_MODS/abx6f406
+$BRISTOL_MODS/BL_IC7A_TRANS.mod
+$BRISTOL_MODS/change_dark_respiration_ver02
+$BRISTOL_MODS/fix_rad.txt
+$BRISTOL_MODS/leaf_co2
+$BRISTOL_MODS/mod0209
+$BRISTOL_MODS/mod1702
+$BRISTOL_MODS/moses2_ice_4.7_ver02
+$BRISTOL_MODS/pot_evap_chn_nooutput
+"
+#
+merge_file="$BRISTOL_MODS/merge_MOSES2.1_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+#
+#
+files="
+$BRISTOL_MODS/abx0f406
+$BRISTOL_MODS/abx1f406
+$BRISTOL_MODS/abx2f406
+$BRISTOL_MODS/abx3f406
+$BRISTOL_MODS/abx4f406
+$BRISTOL_MODS/abx5f406
+$BRISTOL_MODS/abx6f406
+$BRISTOL_MODS/BL_IC7A_TRANS.mod
+$BRISTOL_MODS/change_dark_respiration_ver02
+$BRISTOL_MODS/disturb_grid_fix.mf77
+$BRISTOL_MODS/fix_rad.txt
+$BRISTOL_MODS/leaf_co2
+$BRISTOL_MODS/mod0209
+$BRISTOL_MODS/mod1702_cdj_2024_namelist.mf77
+$BRISTOL_MODS/moses2_ice_4.7_ver02
+$BRISTOL_MODS/pot_evap_chn_nooutput
+"
+#
+merge_file="$BRISTOL_MODS/merge_MOSES2.1C_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+files="
+$BRISTOL_MODS/UTOPIA_4p5_FHL-divUT.mod
+$BRISTOL_MODS/cons_salinity_ver10d_alk
+$BRISTOL_MODS/dic_alk.mod.v6
+$BRISTOL_MODS/export_extra
+$BRISTOL_MODS/oco2_cap_pco2_5000.mod
+$BRISTOL_MODS/optimise_occ_11a
+$BRISTOL_MODS/oxygen.mod-GMD-3-HadCM3L.txt
+$BRISTOL_MODS/remin_temp_depend_11
+"
+#
+merge_file="$BRISTOL_MODS/merge_HadCM3L_OCC_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+files="
+$BRISTOL_MODS/UTOPIA_4p5_FHL-divUT.mod
+$BRISTOL_MODS/cons_salinity_ver10d_alk
+$BRISTOL_MODS/dic_alk.mod.v6
+$BRISTOL_MODS/export_extra
+$BRISTOL_MODS/oco2_cap_pco2_5000.mod
+$BRISTOL_MODS/optimise_occ_HadCM3_01
+$BRISTOL_MODS/oxygen.mod-GMD-3-HadCM3L.txt
+$BRISTOL_MODS/remin_temp_depend_HadCM3_01
+"
+#
+merge_file="$BRISTOL_MODS/merge_HadCM3_OCC_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+files="
+$BRISTOL_MODS/bottom_friction_quadc_standard01
+$BRISTOL_MODS/gwave_varlim_001_N048.mod
+$BRISTOL_MODS/pstar_smooth08_N048
+$BRISTOL_MODS/smooth_stream_006.mod
+$BRISTOL_MODS/solar_orbit_real1950_ver04.mod
+"
+#
+merge_file="$BRISTOL_MODS/merge_BriSciModN048_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done

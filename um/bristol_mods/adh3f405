@@ -1,0 +1,33 @@
+*ID ZEROSNOW
+*/-----------------------------------------------------------------
+*/ Modification to the reconfiguration at vn4.5
+*/
+*/ Set snow depth (STASH code 23) to zero over the ocean
+*/ points for ATMOS only models
+*/
+*/                David Hassell 20 January 2003
+*/-----------------------------------------------------------------
+*/
+*DECLARE CONTROL1
+*/
+*I UDG2F400.30
+
+C
+C*IF DEF,ATMOS,AND,-DEF,OCEAN
+
+C Set snow depth (STASH code 23) to zero over the ocean
+C points for ATMOS only models
+      IF(PP_ITEMC_OUT(J).EQ.23)THEN
+        WRITE(6,*)
+     &    'SETTING SNOW DEPTH (STASH CODE 23) TO ZERO OVER SEA POINTS'
+        DO I=1,PP_LEN_OUT(J)
+          IF(.NOT.LAND_SEA_MASK_OUT(I))THEN
+            D1_TMP(I)=0.0
+          ENDIF
+        ENDDO
+      ENDIF
+
+C*ENDIF
+C
+
+*/

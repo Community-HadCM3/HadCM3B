@@ -1,0 +1,283 @@
+*ID PXCLLMOD
+*/ U.M. 4.6 unix / source code change form / header   version 06/01/99
+*/ CODE WRITERS MUST READ THE ACCOMPANYING INSTRUCTIONS FOR THIS BUILD:
+*/  - See http://fr0800/umdoc/hegui/t3e4.6.html#chgfinst
+*/
+*/SOC:-> 1 line description of modification
+*/->: fuller description of mod.: purpose, relevant configurations,
+*/-> applicable previous releases, dependencies
+*/
+*/ Has an entry been lodged in the Problem Reporting System? [Y|N]
+*/
+*/ THIS CODE IS INTENDED FOR INCLUSION IN THE 4.6 BUILD      [Y|N]
+*/ .....................................................................
+*/   Author[s]:-> E-mail:-> @meto.gov.uk
+*/ Reviewer[s]:-> E-mail:-> @meto.gov.uk
+*/
+*/    "I have checked this change. When provided, the advance design
+*/  specification was agreed and adequate, and the new code conforms to
+*/  Unified Model standards."
+*/
+*/  DESIGN SPEC. WAS REVIEWED ON: ......      REVIEWER[S] SIGNATURES
+*/                                            ----------------------
+*/    DATE CODE REVIEWED: ......
+*/  .....................................................................
+*/
+*/  WILL CHANGES AFFECT ANCILLARY FILES?         [Y|N]
+*/  ARE ANY CHANGES TO STASHMASTER FILES NEEDED? [Y|N]
+*/  USER INTERFACE ACTION REQUIRED?              [Y|N]
+*/
+*/  TESTED IN CONFIGURATIONS:->
+*/  TESTS RUN BY [PERSON]:->
+*/
+*/  WILL THE CHANGES SLOW DOWN THE MODEL?        [Y|N]
+*/  -> Further details
+*/  CHANGES WILL INCREASE MEMORY CONSUMPTION?    [Y|N]
+*/  -> Further details
+*/
+*/ | Re-start dumps bit compare with those created without the change
+*/ V MARK [Y| ] BELOW; leave rest of lines untouched.
+*/
+*/   Control Code    loses bit comparison
+*/   Atmosphere (assuming same science options chosen)   loses b.c.
+*/   Ocean       loses bit comparison
+*/   Wave        loses bit comparison
+*/   Reconfiguration   loses bit comparison
+*/   Diagnostics      lose bit comparison
+*/ For Y2K compliance checking:
+*/ DOES THIS CHANGE INTERACT WITH DATE CALCULATIONS IN ANY WAY? [Y|N]
+*/
+*/  SECTIONS (TO BE) CHANGED:
+*/
+*/  SECTIONS (TO BE) DELETED?
+*/
+*/  NEW SECTIONS?  Fill in form http://www-hc/~hadmk/STASHmaster_change.html,
+*/  and give section numbers below:
+*/
+*/  *DEFS ADDED OR REMOVED:
+*/
+*/  **Existing** decks being changed [with *I, *D, *B directives]
+*/ ->
+*/
+*/  Decks being created or purged [with *DECK, *COMDECK, *PURGEDK]
+*/ *......K  Deck name   Section#.vr
+*/ ->
+*/ ......................................................................
+*/ ANY REFERENCES TO EXTERNAL DOCUMENTS-> instead of design spec.
+*/  ...OR ... ADVANCE DESIGN SPECIFICATION (optional)
+*/ ->
+*////////////////////////////////////////////////////////////////////////
+*DECLARE qsmain
+*I ARR5U405.15
+#LL    4.5    29-09-99 Changes relating to splitting of main
+#LL                    makefile into makefile.compile and makefile.link
+#LL                                             Luke Robinson.
+*D gex3u405.25,gex3u405.26
+*D gex3u405.23,gex3u405.24
+  echo "\nqsmain($SECONDS): ***\tRunning make for compile step"
+  echo "\nqsmain($SECONDS): ***\tRunning make for compile step\n" \
+    >>$OUTPUT
+  echo "%MAKEC%" >>$OUTPUT
+  make -f makefile.compile >>$OUTPUT 2>&1
+*D gex3u405.27,gex3u405.28
+    echo "qsmain($SECONDS): ***\tCompleted make for compile step\n"
+    echo "\nqsmain($SECONDS): ***\tCompleted make for compile step\n" \
+      >>$OUTPUT
+*D gex3u405.29,gex3u405.31
+    echo "qsmain($SECONDS): ***\tCompile step make has failed.\
+ Exiting.\n"
+    echo "\nqsmain($SECONDS): ***\tCompile step make has failed.\
+ Exiting.\n" >> $OUTPUT
+*I GEX4U402.121
+
+# And link:
+  echo "\nqsmain($SECONDS): ***\tRunning make for link step"
+  echo "\nqsmain($SECONDS): ***\tRunning make for link step\n" \
+    >>$OUTPUT
+  echo "%MAKEL%" >>$OUTPUT
+  make -f makefile.link >>$OUTPUT 2>&1
+  test=$?
+  if [ "$test" -eq 0 ]
+  then
+    echo "qsmain($SECONDS): ***\tCompleted make for link step\n"
+    echo "\nqsmain($SECONDS): ***\tCompleted make for link step\n" \
+      >>$OUTPUT
+  else
+    echo "qsmain($SECONDS): ***\tLink step make has failed.\
+ Exiting.\n"
+    echo "\nqsmain($SECONDS): ***\tLink step make has failed.\
+ Exiting.\n" >> $OUTPUT
+    exit 1
+  fi
+
+# Remove the archives:
+  rm -f $UCOMPDIR/libum*.a
+  date >> $OUTPUT
+
+*DECLARE qsmncompile
+*I GSH6U404.128
+#LL    4.5    29-09-99 Changes relating to shortening of
+#LL                    final load line and splitting of main
+#LL                    makefile into makefile.compile and makefile.link
+#LL                                             Luke Robinson.
+*D GSH6U404.148,GSH6U404.149
+#       MAKEFILEUCOMP the user compile makefile
+#       MAKEFILEULINK the user link makefile
+#       MAKEFILEUCOMPIN makefile template for user compile
+#       MAKEFILEULINKIN makefile template for user link
+*D GEX1U402.5
+MAKEFILEUCOMPIN=\
+${MAKEFILEUCOMPIN:-$UMDIR/vn$VN/source/makefileu_comp_in}
+MAKEFILEULINKIN=\
+${MAKEFILEULINKIN:-$UMDIR/vn$VN/source/makefileu_link_in}
+*D GEX1U402.6
+MAKEFILEUCOMP=${MAKEFILEUCOMP:-$UCOMPDIR/makefile.compile}
+MAKEFILEULINK=${MAKEFILEULINK:-$UCOMPDIR/makefile.link}
+*D GSH6U404.476,GSH1U403.658
+## Create the compile and link makefiles from the templates
+## MAKEFILEUCOMPIN and MAKEFILEULINKIN
+
+echo "\nqsmncompile($SECONDS): ***\
+\tGenerating sed script for compile makefile"
+
+echo "s^@nproc@^$NPROC^g"                            > $SEDSCRIPT
+echo `gen_sed_string "@objects@" "6" "$OBJS"`       >> $SEDSCRIPT
+echo `gen_sed_string "@preobjects@" "6" "$PREOBJS"` >> $SEDSCRIPT
+echo "s^@fort@^$FORT^g"                             >> $SEDSCRIPT
+echo "s^@fortopts@^$FORTOPTS^g"                     >> $SEDSCRIPT
+echo "s^@cc@^$CC^g"                                 >> $SEDSCRIPT
+echo "s^@ccopts@^$CCOPTS^g"                         >> $SEDSCRIPT
+echo "s^@iflags@^$IFLAGS^g"                         >> $SEDSCRIPT
+echo "s^@ciflags@^$CIFLAGS^g"                       >> $SEDSCRIPT
+#  This is a default rule to remove any unparsed directives
+echo "s^@.*@^^g"                                    >> $SEDSCRIPT
+
+echo "qsmncompile($SECONDS): ***\tSed script generated\n"
+
+## Parse Makefile
+# Run sed to create the compile Makefile.
+
+echo "\nqsmncompile($SECONDS): ***\
+\tRunning sed to create compile makefile"
+$UM_SED -f $SEDSCRIPT < $MAKEFILEUCOMPIN > $MAKEFILEUCOMP
+
+# Add the directives:
+if [ -f "$MAKETMPFILEF" ]
+then
+  echo >> $MAKEFILEUCOMP
+  cat $MAKETMPFILEF >> $MAKEFILEUCOMP
+fi
+
+if [ -f "$MAKETMPFILEC" ]
+then
+  echo >> $MAKEFILEUCOMP
+  cat $MAKETMPFILEC >> $MAKEFILEUCOMP
+fi
+
+#echo This is the compile makefile $MAKEFILEUCOMP
+#cat $MAKEFILEUCOMP
+
+echo "\nqsmncompile($SECONDS): ***\
+\tGenerating sed script for link makefile"
+
+echo "s^@output@^$LOADMODULE^g"      > $SEDSCRIPT # Create sed script.
+echo "s^@load@^$LOAD^g"             >> $SEDSCRIPT #
+echo "s^@loadopts@^$LOADOPTS^g"     >> $SEDSCRIPT #
+#  This is a default rule to remove any unparsed directives
+echo "s^@.*@^^g"                    >> $SEDSCRIPT
+
+echo "qsmncompile($SECONDS): ***\tSed script generated\n"
+
+## Parse Makefile
+
+# Now run sed to create the link Makefile.
+
+echo "\nqsmncompile($SECONDS): ***\
+\tRunning sed to create link Makefile"
+$UM_SED -f $SEDSCRIPT < $MAKEFILEULINKIN > $MAKEFILEULINK
+
+#echo This is the link makefile $MAKEFILEULINK
+#cat $MAKEFILEULINK
+*/
+*/
+*/ Mods will put an include file containing compiler
+*/ definitions into Makefiles.              P.Burton
+*/
+*DECLARE qsconf
+*I GSH6U404.518
+# 4.5   07/09/98  Added include file to Makefile for compiler
+#                 variables etc.                     P.Burton
+*D qsconf.722
+    $UM_SED -f $SEDSCRIPT1 < $MAKEFILEEXECIN > $MAKEFILE
+*D qsconf.757
+    $UM_SED -f $SEDSCRIPT1 < $MAKETMP > $BUILDEXEC/$MAKEFILE
+*D qsconf.1145
+        > $OUTSRC/$sect/$buildtype/$MAKEFILE
+*/
+*/
+*PURGEDK makefileu_in
+*/
+*DECK makefileu_comp_in
+# Generic makefile for compiling UKMO Unified Model
+#
+# Unset ENV to make sure that .kshrc (or anything else) is not run
+ENV =
+
+# Compilers
+FORT = @fort@
+CC = @cc@
+
+# Compiler options
+FORTOPTS = @fortopts@
+CCOPTS = @ccopts@
+
+# Compile line flags
+IFLAGS = @iflags@
+CIFLAGS = @ciflags@
+
+# Object files
+OBJS = @objects@
+
+# Pre-compiled object files
+PREOBJS = @preobjects@
+
+libum1.a: presobj1 presobj2
+	cat objs?.out | xargs ar -rs libum1.a
+	rm objs?.out
+
+presobj1: $(OBJS)
+	present_objs=""
+	for obj_file in null $(OBJS)   ; do \
+	  if [ -f $$obj_file ] ; then \
+	    present_objs="$$present_objs $$obj_file" ; \
+	  fi ; \
+	done ; \
+	echo $$present_objs > objs1.out
+
+presobj2: $(PREOBJS)
+	present_objs=""
+	for obj_file in null $(PREOBJS)   ; do \
+	  if [ -f $$obj_file ] ; then \
+	    present_objs="$$present_objs $$obj_file" ; \
+	  fi ; \
+	done ; \
+	echo $$present_objs > objs2.out
+
+*DECK makefileu_link_in
+# Generic makefile for compiling UKMO Unified Model
+#
+# Unset ENV to make sure that .kshrc (or anything else) is not run
+ENV =
+
+# Compiler names
+LOAD = @load@
+
+# Load options
+LOADOPTS = @loadopts@
+
+# What will our executable be called
+BINARY = @output@
+
+$(BINARY): blkdata.o umshell1.o libum1.a
+	$(LOAD) blkdata.o umshell1.o libum1.a \
+	$(LOADOPTS) -o $(BINARY)

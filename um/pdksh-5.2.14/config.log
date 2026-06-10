@@ -1,0 +1,83 @@
+This file contains any messages produced by compilers while
+running configure, to aid debugging if configure makes a mistake.
+
+configure:791: checking for gcc
+configure:819: checking whether we are using GNU C
+configure:840: checking whether gcc accepts -g
+configure:867: checking how to run the C preprocessor
+configure:929: checking whether gcc needs -traditional
+configure:982: checking if this is a problematic os
+configure:1376: checking for dirent.h that defines DIR
+configure:1414: checking for opendir in -ldir
+configure:1452: checking for opendir in -lndir
+configure:1537: checking for sane unistd.h
+configure:1576: checking terminal interface
+configure:1686: checking for stddef.h
+configure:1686: checking for stdlib.h
+configure:1686: checking for string.h
+configure:1686: checking for memory.h
+configure:1686: checking for fcntl.h
+configure:1686: checking for limits.h
+configure:1686: checking for paths.h
+configure:1686: checking for sys/param.h
+configure:1686: checking for sys/resource.h
+configure:1686: checking for values.h
+configure:1686: checking for ulimit.h
+configure:1686: checking for sys/time.h
+configure:1723: checking whether time.h and sys/time.h may both be included
+configure:1758: checking for sys/wait.h that is POSIX.1 compatible
+configure:1842: checking for off_t in sys/types.h
+configure:1877: checking for mode_t in sys/types.h
+configure:1912: checking for pid_t in sys/types.h
+configure:1947: checking for uid_t in sys/types.h
+configure:2057: checking return type of signal handlers
+configure:2108: checking size of int
+configure:2143: checking size of long
+configure:2178: checking for clock_t in any of <sys/types.h>, <sys/times.h> and <sys/time.h>
+configure:2218: checking for sigset_t in <sys/types.h> and <signal.h>
+configure:2253: checking for rlim_t in <sys/types.h> and <sys/resource.h>
+configure:2329: checking for working memmove
+configure:2434: checking for memset
+configure:2481: checking for confstr
+configure:2481: checking for dup2
+configure:2481: checking for flock
+configure:2481: checking for getcwd
+configure:2481: checking for getwd
+configure:2481: checking for killpg
+configure:2481: checking for nice
+configure:2481: checking for setrlimit
+configure:2481: checking for strerror
+configure:2481: checking for strcasecmp
+configure:2481: checking for strstr
+configure:2481: checking for sysconf
+configure:2481: checking for tcsetpgrp
+configure:2481: checking for ulimit
+configure:2481: checking for waitpid
+configure:2481: checking for wait3
+configure:2536: checking for sigsetjmp
+configure:2536: checking for _setjmp
+configure:2591: checking for valloc
+configure:2591: checking for getpagesize
+configure:2644: checking for working mmap
+configure:2744: checking for lstat
+configure:2783: checking for sys_errlist declaration in errno.h
+configure:2819: checking for sys_errlist in library
+configure:2859: checking for sys_siglist declaration in signal.h or unistd.h
+configure:2903: checking for sys_siglist in library
+configure:2942: checking time() declaration in time.h
+configure:2976: checking if times() is present/working
+configure:3086: checking whether stat file-mode macros are broken
+configure:3148: checking for st_rdev in struct stat
+configure:3182: checking for working const
+configure:3257: checking if compiler understands void
+configure:3296: checking if compiler understands volatile
+configure:3333: checking if compiler understands prototypes
+configure:3373: checking if C compiler groks __attribute__(( .. ))
+configure:3418: checking whether #! works in shell scripts
+configure:3473: checking for a BSD compatible install
+configure:3523: checking if dup2() works (ie, resets the close-on-exec flag)
+configure:3582: checking flavour of signal routines
+configure:3808: checking flavour of pgrp routines
+configure:3961: checking if process group synchronization is required
+configure:4034: checking if opendir() fails to open non-directories
+configure:4102: checking if you have /dev/fd/n

@@ -1,0 +1,1750 @@
+*/
+*/ Contents of file= abortfix.mod
+*/
+*ID ABORTFIX
+*DECLARE UMSHELL1
+*/
+*/  Do not call the MPP timer if there has been an error.
+*/  This is because the call can hang in situations where only one PE
+*/  has returned to UMSHELL because of an error code, while all the other
+*/  PEs are executing a different communications call.
+*/
+*/  Also, flush the output buffer before doing a potential abort;
+*/  much improves the usefulness of the leave file.
+*/
+*/  Alan Iwi -- 4/2/02
+*/
+*D GSM1F401.25
+*IF DEF,MPP,AND,DEF,C97_3A
+      if (iCode .eq. 0) then
+        CALL TIMER('UM_SHELL',2)
+      else
+        print *,'Model aborted; timings not available'
+      endif
+*ELSE
+      CALL TIMER('UM_SHELL',2)
+*ENDIF
+*/
+*B UMSHELL1.101
+      call flush(6)
+*/
+*/ Contents of file= atmstep_flush.mod
+*/
+*ID FLUSH
+*/
+*/  Flush the buffers on unit 6 after printing the "ATMOS TIMESTEP" line.
+*/  This means that the output file of a running job shows more accurately
+*/  which timestep the job has reached.
+*/
+*DECLARE ATMSTEP1
+*I ARB0F400.45
+      Call flush(6)
+*/
+*/ Contents of file= blkdata_buglet
+*/
+*/
+*/   On bluecrystal phase4, getting two warning message.
+*/   One of them flags a common block problem with character
+*/   and integer mixed (very naughty!)
+*/   The second was a loader error about misaligned data.
+*/   This update cures both problems.
+*/
+*ID blk_bug
+*DECLARE COMOBS
+*D COMOBS.24
+     + TIMEINT, TIMENEXT, FILENAME_LEN,NUM_USED_FILES,
+*D AAM1F404.50
+     + OB_FILE_TYPE,USED_FILES
+
+*/
+*/ Contents of file= bl_7a_fix.mod
+*/
+*ID BL7AFIX
+*//
+*//--------------
+*DECLARE BDYLYR7A
+*//--------------
+*I BDYLYR7A.1231
+!-----------------------------------------------------------------------
+! 10 Set RHOKH, the coefficients required for tracer mixing.
+!    Required 5B and after due to change in contents of RHOKH in rest
+!    of routine.
+!-----------------------------------------------------------------------
+
+      DO K = 2,BL_LEVELS
+        DO I=P1,P1+P_POINTS-1
+          RHOKH(I,K) = GAMMA(K)*RHOKH(I,K)*RDZ(I,K)
+        ENDDO
+      ENDDO
+*/
+*/ Contents of file= boundsfix_famous.mod_xcpsa
+*/
+*IDENT BOUNDSFAMOUS
+*/
+*/ Fixes necessary for bounds checking FAMOUS.
+*/
+*/ These fixes are all from Paul Valdes's coupled_bugs4.
+*/ 	 Annette Osprey 19-March-2008
+*/
+*/ bounds_fix_famous2.mod :
+*/ Fixed so that pp_lblev set correctly for ocean.
+*/       Annette Osprey 06-January-2009
+*/
+*/
+*/ This next one arose from famous and is to do with an invalid
+*/ bound on an if statement array index. (PJV)
+*/
+*DECLARE PPHEAD1A
+*I PPHEAD1A.126
+     *,  ilevelfix    ! used for array bound problem in IF statement
+*D GPB0F403.29,34
+           if (lvcode.eq.ppx_half_level) then
+              ilevelfix=LevIndex
+              if (ilevelfix.gt.t_levels+1) ilevelfix=t_levels+1
+              if (bkh(ilevelfix).eq.1.0) then
+                 pp_lblev=ppx_meto8_surf
+              else
+                 pp_lblev=level+0.00001
+              end if
+           else
+              pp_lblev=level+0.00001
+           end if
+*/
+*/
+*/   Another bounds problem, found for famous.
+*/   This has been solved by adhoc fix but could do
+*/   with locating real problem. (PJV)
+*/
+*DECLARE STZONM1A
+*I STZONM1A.81
+      INTEGER JLOOP
+*D GPB0F403.2853
+      JLOOP=n_rows_full_zonal_data
+      if (jloop.gt.global_yend-global_ystart+1)
+     :    jloop=global_yend-global_ystart+1
+      do j=1,jloop
+*/
+*/
+*/   The CO2 related code calls a subroutine with one argument
+*/   D(JA_CO2) (or equivalent flux) but JA_CO2 is 0
+*/   if CO2 flag if false. This causes a bounds error, although
+*/   is not important since the array is never used within the
+*/   subroutine. Solution is a but cludgy but works.
+*/
+*DECLARE SWAPO2A1
+*D CCN1F405.412
+     & O_CO2FLUX,D1(MAX(JA_CO2FLUX,1)),
+     : CO2_ICOLS,CO2_JROWS,CO2_IMT,CO2_JMT,
+*DECLARE SWAPA2O1
+*D CCN1F405.372
+     & ATMCO2, D1(MAX(JO_CO2,1)),
+     : CO2_ICOLS, CO2_JROWS, CO2_IMT, CO2_JMT,
+*/
+*/
+*/  Bounds problem when calculating flow between med and Atlantic
+*/  Standard version of low resolution model only uses one point
+*/  on each side of straits (standard HadCM3 uses average of two
+*/  points). The second pair of points are set to coordinate zero
+*/  and this causes a bounds error (but code appears to be
+*/  otherwise OK). Add if statement, so that code is only executed
+*/  if using all 4 points.
+*/
+*/  Also, last line of this routine needs to be deleted to make
+*/  that update can be used in all model configurations (otherwise
+*/  when using atmosphere only, subroutine ends up being 1 byte long)
+*/
+*DECLARE READ_REM
+*I READ_REM.165
+      if (jmsend(3).gt.0) then
+*I READ_REM.219
+      end if
+*I READ_REM.222
+      if (jmsend(4).gt.0) then
+*I READ_REM.275
+      end if
+*D READ_REM.283
+*/
+*/
+*/   Another bounds problem, found using famous when adding
+*/   standard BRIDGE STASH output. Like the bug above, the
+*/   solution is a pragmatic fix without understanding cause
+*/   of problem
+*/
+*DECLARE INITCTL1
+*D GSS1F305.459
+           if (-stlist(st_input_bottom,ii).le.NUM_LEVEL_LISTS) then
+              NUM_LEVELS=STASH_LEVELS(1,-STLIST(st_input_bottom,II))
+           else
+              num_levels=1
+           end if
+*/
+*/ Contents of file= boundsfix_nonmpp.mod
+*/
+*IDENT BOUNDSNONMPP
+*/
+*/ Fixes necessary for bounds checking non-MPP code.
+*/
+*/ These fixes are all from Paul Valdes's coupled_bugs4.
+*/ 	Annette Osprey 11-Sep-2006
+*/
+*/
+*/ First problem was that someone forgot to caveat last call
+*/ for when not running in MPP. (PJV)
+*/
+*DECLARE CNVSTOP
+*B CNVSTOP.173
+*IF DEF,MPP
+*I CNVSTOP.174
+*ENDIF
+*/
+*/
+*/   This is a bounds problem assoicated with the calculation of
+*/   mountain torque. It only effects the non-MPP version. Fairly
+*/   confident about the solution. (PJV)
+*/
+*DECLARE DYNDIA1A
+*D GSM1F405.732
+        DO i=FIRST_FLD_PT,LAST_U_FLD_PT-1
+*/
+*/ Contents of file= boundsfix_vn4.5_ver02.mod
+*/
+*IDENT BOUNDSFIX
+*/
+*/ General fixes necessary for bounds checking vn4.5 code.
+*/ Tested on HadCM3 and FAMOUS
+*/
+*/ Added some new fixes when testing code recently PJV 23/3/2023
+*/ And added further fixes for MOSES1 scheme       PJV 9/7/2024
+*/
+*/ These fixes are all from Paul Valdes coupled_bugs4.
+*/ 	Annette Osprey 11-Sep-2006
+*/
+*/
+*/   For some unknown reason, with some combinations of stash/input
+*/   dumps, the reconfiguration gives a variable which has undefined
+*/   (i.e. 0) stashcode. This causes a bounds error. Not too sure
+*/   about solution since the new if statements means that no space
+*/   is allocated for these mysterious stash variables which may be
+*/   OK but ...... (PJV)
+*/
+*DECLARE INANCA1A
+*I GRB4F305.223
+        if (stashancil(i).gt.0) then
+*I GRB4F305.232
+        end if
+*I INANCA1A.655
+        if (stashancil(i).gt.0) then
+*I GDR8F400.95
+        end if
+*I ADR1F304.115
+        if (fileancil(i).gt.0) then
+*I INANCA1A.701
+        end if
+*/
+*/
+*/   This is a real bounds error problem but dont fully
+*/   understand. In PP files, level dependent constants are
+*/   defined with a second dimension 4 within subroutine
+*/   initpp but the calling argument suggests that they
+*/   should be dimensioned 1 for ocean pp files. Simple
+*/   correction stops bounds error. (PJV)
+*/
+*DECLARE INITPP1A
+*D INITPP1A.98
+      PP_FIXHD(112)=
+     : MIN(LEN2_LEVDEPC,PP_LEN2_LEVDEPC)
+*D INITPP1A.136
+      DO 5 II=1,LEN1_LEVDEPC*
+     :    MIN(LEN2_LEVDEPC,PP_LEN2_LEVDEPC)
+*/
+*/
+*/   The FFT routine FOURIER passes array arguments to FTRANS in the
+*/   f77 style by the starting array element only. FTRANS accesses
+*/   beyond the dimensions of the dummy array (which causes bounds
+*/   error), but refers to element of the actual array in FOURIER
+*/   (presumably at the appropriate place).
+*/   So just define all as assumed-size arrays in FTRANS. (AO)
+*/
+*DECLARE FOURIE3A
+*D PXORDER.17,21
+      REAL A(*),     ! First real input vector
+     &     B(*),
+     &     C(*),     ! First real output vector
+     &     D(*),
+     &     TRIGS(*)  ! Precalculated list of sines & cosines
+*/
+*/  A bit of a non-problem but if the model is about to crash with
+*/  negative pressure/theta, then code goes a bit wrong
+*/
+*DECLARE QSAT2B
+*I QSAT2B.524
+      IF (ITABLE.LT.0) THEN
+         ITABLE=1
+         ATABLE=0.0
+      ELSE IF (ITABLE.GT.N) THEN
+         ITABLE=N
+         ATABLE=1.0
+      END IF
+*I QSAT2B.1040
+      IF (ITABLE.LT.0) THEN
+         ITABLE=1
+         ATABLE=0.0
+      ELSE IF (ITABLE.GT.N) THEN
+         ITABLE=N
+         ATABLE=1.0
+      END IF
+*/
+*/    Next lot of updates are changing message string to 80 instead of 256
+*/
+*DECLARE STOCGT1
+*D STOCGT1.55
+      CHARACTER*80
+*DECLARE INITCTL1
+*D @DYALLOC.1443
+      CHARACTER*80
+*DECLARE RESETAT1
+*D @DYALLOC.3200
+      CHARACTER*80 CMESSAGE            ! OUT - error message
+*DECLARE SETEXNE1
+*D @DYALLOC.3232
+      CHARACTER*80 CMESSAGE          ! OUT: Error return message
+*DECLARE SETLSCL1
+*D @DYALLOC.3256
+      CHARACTER*80 CMESSAGE          ! OUT: Error return message
+*DECLARE OCNSTEP1
+*D OCNSTEP1.33
+      CHARACTER*80 CMESSAGE   ! OUT message accompanying return code
+*DECLARE INITCTL1
+*D GSM2F403.302
+      CHARACTER*80
+*DECLARE INANCA1A
+*D INANCA1A.126
+      CHARACTER*80
+*D INANCA1A.667,668
+          CMESSAGE='INANCILA: updating for ancil but no space in D1'
+*/
+*/    Not really a bug but tidying up a write statement
+*/
+*DECLARE INACTR1
+*D GNF0F401.15
+        WRITE(6,'(a)') 'OPEN: 3: '//trim(FILE)//': FILE EXISTS'
+*DECLARE DUMPCTL1
+*D GKR4F403.5
+      CHARACTER*(*) tmpfname    ! IN  - Name of file to be written
+*DECLARE EREPORT1
+*D EREPORT1.29
+      CHARACTER*(*) CMESSAGE   ! In - Error message from model
+*/
+*/  There is a dummy variable which should be an array
+*/
+*DECLARE HYD_INTCT1A
+*D AJS1F401.1167
+     &  SOILB(LAND),              ! IN Dummy
+*/
+*/   Not a bounds fix but a small buglet if numbers go negative.
+*/
+*DECLARE EVP3A
+*D GSS1F403.393,394
+        if (work1(i).le.0.0) then
+           r_work1(i)=0.0
+        else
+           r_work1(i)=work1(i)**tl1
+        end if
+        if (work2(i).lt.0.0) then
+           r_work2(i)=0.0
+        else
+           r_work2(i)=work2(i)**P_LQ2
+        end if
+*D GSS1F403.409,410
+        if (work1(i).le.0.0) then
+           r_work1(i)=0.0
+        else
+           r_work1(i)=work1(i)**ti1
+        end if
+        if (work2(i).lt.0.0) then
+           r_work2(i)=0.0
+        else
+           r_work2(i)=work2(i)**P_ICE2
+        end if
+*/
+*/   If the domain has no land, then the SF_EXCH scheme is called
+*/   with the pointer for land points set to zero. This triggers a
+*/   bounds error but within the subroutine, I could not see any
+*/   access to these arrays if the land points was set to zero.
+*/   However, subroutine must be called because exchange with
+*/   ocean points also calculated. Hence quick hack
+*/
+*DECLARE BDYLYR5A
+*I BDYLYR5A.698
+     +,LANDT
+*B BDYLYR5A.902
+      LANDT=LAND1
+      IF (LAND1.EQ.0) LAND1=1
+*B BDYLYR5A.930
+      LAND1=LANDT
+*/
+*/   This is a boundsfix hack for a potentially more serious
+*/   problem. Sometimes the initial convective downdraught massflux
+*/   is called with the cloud top being level 1. It then subtracts 1
+*/   and hence a bounds fix error occurs. I only encountered this error
+*/   when attempting to fix a negative pressure error so hope that the
+*/   error is only valid when model is crashing anyway.
+*/
+*DECLARE FLXINI2A
+*B FLXINI2A.79
+      IF (KDDREF.EQ.0) KDDREF=1
+*/
+*/ Contents of file= bugfix_clapp.mods
+*/
+*ID BUGFIX_CLAPP
+*DECLARE SOILHT7A
+*B SOILHT7A.313
+	 ELSE IF (B(I).LE.0.0) THEN
+            DTHU(I,N)=0.0
+*B SOILHT7A.355
+         ELSE IF (B(I).LE.0.0) THEN
+	    SMCLU(I,N)=0.0
+	    SMCLF(I,N)=SMCL(I,N)
+*B SOILHT7A.409
+	 ELSE IF (B(I).LE.0.0) THEN
+            DTHU(I,N)=0.0
+*B SOILHT7A.451
+         ELSE IF (B(I).LE.0.0) THEN
+	    SMCLU(I,N)=0.0
+	    SMCLF(I,N)=SMCL(I,N)
+*/
+*/ Contents of file= bugfix_timer
+*/
+*ID BUGFIX_TIMER
+*/
+*/  ACTION is a subroutine function argument but is being modified
+*/  within the routine.
+*/  But often timer is called as a number and hence memory problem.
+*/
+*DECLARE TIMER3A
+*D TIMER3A.63
+      SUBROUTINE TIMER(section_name,action_in)
+*D TIMER3A.69
+      INTEGER action_in         ! IN what action to take
+      INTEGER action
+*I TIMER3A.173
+      action=action_in
+*/
+*/ Contents of file= bugfix_triffid_mpp.mod
+*/
+*ID BFIXTRIFF
+*/
+*/  If running TRIFFID in MPP mode and with a continental configuration
+*/  very different to present, it is possible that TRIFFID will fail
+*/  to updates. This happens if the first domain (pe0) contains no land.
+*/  This results in the TRIFFID switches not being set in the dump files
+*/  (integer header 22 and 23).
+*/
+*/  Solution is to make sure these are set always. I do this in a
+*/  slightly unconventional way by creating a new submroutine at
+*/  the end on INITIAL1
+*/
+*DECLARE INITIAL1
+*I ABX1F404.239
+          CALL INIT_TRIFFHD(A_LEN_INTHD,A_SPDUM(A_IXDUM(2)),
+     &                      TRIFFID_PERIOD)
+*I INITIAL1.582
+
+      SUBROUTINE INIT_TRIFFHD(A_LEN_INTHD,A_INTHD,TRIFFID_PERIOD)
+C
+*CALL C_MDI
+C
+      INTEGER A_LEN_INTHD,TRIFFID_PERIOD
+      INTEGER A_INTHD(A_LEN_INTHD)
+C
+      IF (A_INTHD(22).eq.IMDI) THEN
+         WRITE(6,*)'RESETTING TRIFFID HDR to TRIFF PERIOD ',A_LEN_INTHD
+         A_INTHD(22)=TRIFFID_PERIOD
+         A_INTHD(23)=0
+      END IF
+
+C
+      RETURN
+      END
+*/
+*/ Contents of file= buglet_cntl_io_fix.mod
+*/
+*ID BUG_CNTLIO
+*/
+*/  The loader is reporting a warning such that CNTL_IO is too small
+*/  No idea whether this is a real problem or not but lets add some
+*/  extra variables to ensure that the warning disappears
+*/
+*DECLARE CNTL_IO
+*D CNTL_IO.18
+      REAL RDUM1,RDUM2
+      COMMON / CNTL_IO / UM_SECTOR_SIZE, RDUM1, RDUM2
+*/
+*/ Contents of file= compfix_ver01.mod
+*/
+*/
+*/   These are fixes needed to make the code more robust
+*/   to different compilers
+*/
+*ID COMP_FIXES
+*DECLARE LSQLS2
+*D LSQLS2.230
+       IF (ERM) WRITE (6,1140)
+     : 'WARNING. IRANK HAS BEEN SET TO',IRANK,'  BUT (',eps1,
+     : ') RANK IS ',ii,'.  IRANK IS NOW TAKEN AS ',ii,'.'
+*D LSQLS2.574,575
+ 1140 FORMAT (a,I4,a,1PE10.3,a,I4,a,I4,a)
+*ID GFORTRAN
+*/ needed for compilation with gfortran
+*/ first in rdlsm1a.f
+*DECLARE RDLSM1A
+*D GBC5F404.216
+          write(6,*) 'Insufficient Space for Land Sea Mask'
+          call abort()
+*/ The issue in solang1a.f is introduced by fixsolang.mod
+*/ in u_model1a.f
+*DECLARE U_MODEL1
+*/ remove declarations for sleep and isleep
+*D GDR3F405.50,51
+*/ remove an argument from call to flush subroutine
+*D GDR3F405.209
+          call flush (190)
+*D GDR3F405.278
+          call flush (191)
+*/ replace sleep function with a call to intrinsic subroutine
+*D GDR3F405.386
+                 call sleep(um_lbc_wait)
+*D GDR3F405.465
+                 call sleep(um_lbc_wait)
+*D GDR3F405.570
+                 call sleep(um_lbc_wait)
+*DECLARE DUMMYVEG
+*D DUMMYVEG.36
+      CALL ABORT()
+*DECLARE TIMER1
+*D GIE1F304.74
+         CPUSTART=SECOND()
+*DECLARE FIELDOP1
+*D FIELDOP1.153
+        call abort()
+*D FIELDOP1.177
+        call abort()
+*D FIELDOP1.197
+        call abort()
+*D FIELDOP1.237
+        call abort()
+*/
+*/ Contents of file= coupledfix_new.mod
+*/
+*ID CPLEDFIX
+*DECLARE INITTRAC
+*D ORH3F403.349
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D ORH3F403.351
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D ORH3F403.353
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D ORH3F403.355
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D ORH3F403.357
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D ORH3F403.359
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D OOM3F405.238
+      CALL GC_SSYNC(O_NPROC,INFO)
+*D OOM3F405.263
+      CALL GC_SSYNC(O_NPROC,INFO)
+*/
+*/ Contents of file= dummy.mod
+*/
+*ID DUMMY
+*/
+*/  Dummy routines to remove unresolved externals linking errors
+*/
+*DECK DUMMY1
+
+*IF DEF,A18_1A,OR,DEF,A18_2A,OR,DEF,O35_1A
+C
+*ELSE
+      subroutine buffin_shmem()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'buffin_shmem'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'buffin_shmem'
+      call abort()
+
+      stop
+      end
+
+      subroutine buffin_acobs()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'buffin_acobs'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'buffin_acobs'
+      call abort()
+
+      stop
+      end
+
+      subroutine swapbounds_shmem()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'swapbounds_shmem'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'swapbounds_shmem'
+      call abort()
+
+      stop
+      end
+
+      subroutine swapbounds_sum()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'swapbounds_sum'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'swapbounds_sum'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A18_1A,OR,DEF,A18_2A,OR,DEF,RECON
+C
+*ELSE
+      subroutine stratq()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'stratq'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'stratq'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A18_1A,OR,DEF,A18_2A
+C
+*ELSE
+      subroutine ac()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'ac'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'ac'
+      call abort()
+
+      stop
+      end
+
+      subroutine var_umprocessing()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'var_umprocessing'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'var_umprocessing'
+      call abort()
+
+      stop
+      end
+
+      subroutine var_umsetup()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'var_umsetup'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'var_umsetup'
+      call abort()
+
+      stop
+      end
+
+      subroutine ac_init()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'ac_init'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'ac_init'
+      call abort()
+
+      stop
+      end
+
+      subroutine iau_ctl()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'iau_ctl'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'iau_ctl'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A11_1A
+C
+*ELSE
+      subroutine set_trac()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'set_trac'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'set_trac'
+      call abort()
+
+      stop
+      end
+
+      subroutine trac_vert_adv()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'trac_vert_adv'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'trac_vert_adv'
+      call abort()
+
+      stop
+      end
+
+      subroutine trac_adv()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'trac_adv'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'trac_adv'
+      call abort()
+
+      stop
+      end
+
+      subroutine trbdry()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'trbdry'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'trbdry'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A11_1A,OR,DEF,A03_7A,OR,DEF,A03_6A
+C
+*ELSE
+      subroutine trsrce()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'trsrce'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'trsrce'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A01_1A,OR,DEF,A01_1B,OR,DEF,A01_2A,OR,DEF,A01_2B
+C
+*ELSE
+      subroutine swlkin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'swlkin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'swlkin'
+      call abort()
+
+      stop
+      end
+
+      subroutine swdkdi()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'swdkdi'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'swdkdi'
+      call abort()
+
+      stop
+      end
+
+      subroutine swrad()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'swrad'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'swrad'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A02_1A,OR,DEF,A02_1B,OR,DEF,A02_1C
+C
+*ELSE
+      subroutine lwlkin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'lwlkin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'lwlkin'
+      call abort()
+
+      stop
+      end
+
+      subroutine lwrad()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'lwrad'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'lwrad'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A70_1A,OR,DEF,A70_1B
+C
+*IF DEF,A01_3A,OR,DEF,A02_3A
+C
+*ELSE
+      subroutine r2_sw_specin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_sw_specin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_sw_specin'
+      call abort()
+
+      stop
+      end
+
+      subroutine r2_lw_specin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_lw_specin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_lw_specin'
+      call abort()
+
+      stop
+      end
+
+      subroutine tropin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'tropin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'tropin'
+      call abort()
+
+      stop
+      end
+
+      subroutine r2_global_cloud_top()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_global_cloud_top'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_global_cloud_top'
+      call abort()
+
+      stop
+      end
+*ENDIF
+*ELSE
+      subroutine r2_sw_specin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_sw_specin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_sw_specin'
+      call abort()
+
+      stop
+      end
+
+      subroutine r2_lw_specin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_lw_specin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_lw_specin'
+      call abort()
+
+      stop
+      end
+
+      subroutine tropin()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'tropin'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'tropin'
+      call abort()
+
+      stop
+      end
+
+      subroutine r2_global_cloud_top()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_global_cloud_top'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_global_cloud_top'
+      call abort()
+
+      stop
+      end
+
+      subroutine gas_calc()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'gas_calc'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'gas_calc'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A01_3A
+C
+*ELSE
+      subroutine r2_swrad()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_swrad'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_swrad'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A02_3A
+C
+*ELSE
+      subroutine r2_lwrad()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'r2_lwrad'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'r2_lwrad'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A09_2A,OR,DEF,A09_2B
+C
+*ELSE
+      subroutine area_cld()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'area_cld'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'area_cld'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A07_1A,OR,DEF,A07_1B
+C
+*ELSE
+      subroutine vdif_ctl()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'vdif_ctl'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'vdif_ctl'
+      call abort()
+
+      stop
+      end
+
+      subroutine vert_dif()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'vert_dif'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'vert_dif'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A09_2B
+C
+*ELSE
+      subroutine rhcrit_calc()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'rhcrit_calc'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'rhcrit_calc'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,CONTROL,AND,DEF,WAVE
+C
+*ELSE
+      subroutine stwvgt()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'stwvgt'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'stwvgt'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,CONTROL,AND,DEF,OCEAN
+C
+*ELSE
+      subroutine stocgt()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'stocgt'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'stocgt'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,CONTROL,AND,DEF,OCNASSM
+C
+*ELSE
+      subroutine oc_ac_ctl()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'oc_ac_ctl'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'oc_ac_ctl'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A03_7A
+C
+*ELSE
+      subroutine rad_moses()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'rad_moses'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'rad_moses'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A17_1A
+C
+*ELSE
+      subroutine new2old()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'new2old'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'new2old'
+      call abort()
+
+      stop
+      end
+
+      subroutine sootscav()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'sootscav'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'sootscav'
+      call abort()
+
+      stop
+      end
+
+      subroutine sulphur()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'sulphur'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'sulphur'
+      call abort()
+
+      stop
+      end
+
+      subroutine gravsett()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'gravsett'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'gravsett'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,O35_1A
+C
+*ELSE
+      subroutine oa_zero()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'oa_zero'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'oa_zero'
+      call abort()
+
+      stop
+      end
+
+      subroutine oa_int_lev()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'oa_int_lev'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'oa_int_lev'
+      call abort()
+
+      stop
+      end
+
+      subroutine oa_int_1d()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'oa_int_1d'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'oa_int_1d'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,C90_1A,OR,DEF,C90_2A,OR,DEF,C90_2B
+C
+*ELSE
+      subroutine p_to_cv()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'p_to_cv'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'p_to_cv'
+      call abort()
+
+      stop
+      end
+
+      subroutine p_to_cu()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'p_to_cu'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'p_to_cu'
+      call abort()
+
+      stop
+      end
+
+      subroutine p_to_uv()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'p_to_uv'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'p_to_uv'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,SEAICE
+C
+*ELSE
+      subroutine cnvstop()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'cnvstop'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'cnvstop'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A87_1A
+C
+*ELSE
+      subroutine zonm_atm()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'zonm_atm'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'zonm_atm'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A14_1A,OR,DEF,A14_1B
+C
+*ELSE
+      subroutine init_emcorr()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'init_emcorr'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'init_emcorr'
+      call abort()
+
+      stop
+      end
+
+      subroutine add_eng_corr()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'add_eng_corr'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'add_eng_corr'
+      call abort()
+
+      stop
+      end
+
+      subroutine eng_mass_diag()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'eng_mass_diag'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'eng_mass_diag'
+      call abort()
+
+      stop
+      end
+
+      subroutine cal_eng_mass_corr()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'cal_eng_mass_corr'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'cal_eng_mass_corr'
+      call abort()
+
+      stop
+      end
+
+      subroutine flux_diag()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'flux_diag'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'flux_diag'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+*IF DEF,A06_1A,OR,DEF,A06_2A,OR,DEF,A06_3A,OR,DEF,A06_3B
+C
+*ELSE
+      subroutine gwav_intctl()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'gwav_intctl'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'gwav_intctl'
+      call abort()
+
+      stop
+      end
+
+*ENDIF
+
+*IF DEF,T3E,OR,DEF,CRAY
+C
+*ELSE
+      subroutine ibm2cri()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'ibm2cri'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'ibm2cri'
+      call abort()
+
+      stop
+      end
+
+      subroutine cri2ibm()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'cri2ibm'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'cri2ibm'
+      call abort()
+
+      stop
+      end
+
+      subroutine strmov()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'strmov'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'strmov'
+      call abort()
+
+      stop
+      end
+
+      subroutine movbit()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'movbit'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'movbit'
+      call abort()
+
+      stop
+      end
+*ENDIF
+
+      subroutine coder()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'coder'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'coder'
+      call abort()
+
+      stop
+      end
+
+      subroutine decode()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'decode'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'decode'
+      call abort()
+
+      stop
+      end
+
+      subroutine buffout_shmem()
+
+      write(0,*) 'Error you have called an undefined subroutine ',
+     :           'buffout_shmem'
+      write(6,*) 'Error you have called an undefined subroutine ',
+     :           'buffout_shmem'
+      call abort()
+
+      stop
+      end
+*/
+*/ Contents of file= extendSTASH_SETDIR.mod
+*/
+*/
+*/   this modification is to extend the 55 char limit
+*/   on the STASH_SET DIR (several declarations and
+*/  calls) to 80.
+*/
+*ID EXTND
+*DECLARE INACTR1
+*D GSS1F400.960
+      CHARACTER*80 DIR
+*D GBCVF405.127
+      CALL FORT_GET_ENV('STASETS_DIR',11,DIR,80,err)
+*D GNF0F401.5
+      CALL FORT_GET_ENV('STASETS_DIR',11,DIR,80,err)
+*D INACTR1.237
+      DO J=1,80
+*DECLARE VERSION
+*D GSS1F400.1166
+      CHARACTER*80 STASH_SET
+*/
+*/ Contents of file= fixfill3a.mod
+*/
+*ID FIXFILL3A
+*/
+*/  fix a multiple initialisation in deck FILL3A
+*/
+*/  Having initialised the whole array to .FALSE. we are not
+*/  allowed to initialise individual elements to .TRUE. using
+*/  DATA statements.
+*/
+*/  Most compilers treat this as a warning, but the Intel compiler
+*/  treats it as an error.
+*/
+*/  Just set the array elements using assignments instead...
+*/
+*/  Alan Iwi 26/11/01
+*/
+*DECLARE FILL3A
+*D ADB2F404.235,239
+*I ADB2F404.247
+      L_IN_CLIMAT(IP_WATER_SOLUBLE) = .TRUE.
+      L_IN_CLIMAT(IP_DUST_LIKE) = .TRUE.
+      L_IN_CLIMAT(IP_OCEANIC) = .TRUE.
+      L_IN_CLIMAT(IP_SOOT) = .TRUE.
+      L_IN_CLIMAT(IP_SULPHURIC) = .TRUE.
+*/
+*/ Contents of file= fixmeanctl.mf77
+*/
+*ID FIXMEANCTL
+*/
+*/  There are some lines in mean_ctl which potentially do a divide-by zero.
+*/
+*/  Some of the time, they should't actually get executed, but still cause
+*/  a problem because of a bug in Portland compiler optimisations.
+*/
+*/  This mod changes comparisons of form:
+*/
+*/                 i_hour .eq. (24/dumps_per_day)
+*/
+*/  to an equivalent form which relies on integer multiplication rather than
+*/  integer division
+*/
+*DECLARE MEANCTL1
+*D GMG1F404.152
+     &     i_hour*dumps_per_day <= 24
+     &     .and.(i_hour+1)*dumps_per_day > 24)) then
+*D GMG1F404.202
+     &     i_hour*dumps_per_day <= 24
+     &     .and.(i_hour+1)*dumps_per_day > 24)) then
+*/
+*/ Contents of file= fixsolang_gw.mod
+*/
+*ID FIXSOLANG
+*/
+*/ Fix a problem which was leading to anomalous clear-sky SW fluxes
+*/ at certain points on the equator. (vn4.5)
+*/     -- Alan Iwi, 5/12/02
+*/
+*DECLARE SOLANG1A
+*I SOLANG1A.70
+      REAL EPS
+      PARAMETER (EPS=1E-3) !small number for floating-point comparisons
+*D SOLANG1A.134,137
+          IF (DIFTIM.LT.0.) THEN
+            IF (ABS(DIFTIM-(DTRAD-TWOPI)).LT.EPS) THEN
+              !
+              ! This is the genuine case where the sun sets and rises
+              ! within the timestep.
+              !
+              DIFSIN = DIFSIN + 2. * SQRT(1.-COSHLD**2)
+              DIFTIM = DIFTIM + 2. * HLD
+            ELSEIF (DIFTIM.GT.-EPS) THEN
+              !
+              ! This is an artefact which can arise where the timestep
+              ! ends exactly at sunrise (OMEGAE.eq.0).This should give
+              ! OMEGA1.eq.-HLD, OMEGA2.eq.-HLD, hence DIFTIM.eq.0, but
+              ! under compiler optimisations can sometimes give a tiny
+              ! negative value.  (Seen with Intel compiler on linux.)
+              ! Set the marker to indicate no sunshine during timestep.
+              !
+              DIFTIM=0.
+            ELSE
+              !
+              ! If DIFTIM is negative for any other reason,
+              ! somethings awry.
+              !
+	      WRITE(6,*)'Unexpected val DIFTIM in SOLANG; please report'
+              CALL ABORT()
+            ENDIF
+          ENDIF
+*/
+*/ Contents of file= fixspin3a.mod
+*/
+*ID FIXSPIN3A
+*/
+*/  fix a multiple initialisation in deck SPIN3A
+*/
+*/  Most compilers treat this as a warning, but the Intel compiler
+*/  treats it as an error.
+*/
+*/  Just set the array elements using assignments instead...
+*/
+*/  Lois Steenman-Clark 18.08.05
+*/
+*DECLARE SPIN3A
+*D SPIN3A.1129
+*I SPIN3A.1130
+      N_SCALE_VARIABLE(IP_SCALE_POWER_LAW)=2
+      N_SCALE_VARIABLE(IP_SCALE_FNC_NULL)=0
+      N_SCALE_VARIABLE(IP_SCALE_POWER_QUAD)=3
+      N_SCALE_VARIABLE(IP_SCALE_DOPPLER_QUAD)=4
+*/
+*/
+*/ Contents of file= fixstdia.mod
+*/
+*ID FIXSTDIA
+*/
+*/  Change the way that deck ST_DIA11 does the selection of levels
+*/  for diagnostics.  This method will choose the *closest* of the
+*/  available levels.
+*/
+*/  The code being replaced insists on an *exact* match; this involves
+*/  a floating point equality test -- and if it evaluates false, the
+*/  level index is uninitialised and is later used as an array offset,
+*/  segfaulting the program.
+*/
+*DECLARE ST_DIA11
+*D ST_DIA11.338,ST_DIA11.345
+      Call level_indices(STASH_LEVELS(1,NI),
+     $     T_P_LEVS,T_PRESS,T2_IND)
+*D ST_DIA11.366,ST_DIA11.373
+      Call level_indices(STASH_LEVELS(1,NI),
+     $     UCOMP_P_LEVS,UCOMP_PRESS,U2_IND)
+*D ST_DIA11.394,ST_DIA11.401
+      Call level_indices(STASH_LEVELS(1,NI),
+     $     VCOMP_P_LEVS,VCOMP_PRESS,V2_IND)
+*D ST_DIA11.226,ST_DIA11.238
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     UCOMP_P_LEVS,UCOMP_PRESS,VCOMP_P_LEVS,VCOMP_PRESS,
+     $     UV_IND)
+*D ST_DIA11.272,ST_DIA11.284
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     UCOMP_P_LEVS,UCOMP_PRESS,T_P_LEVS,T_PRESS,
+     $     UT_IND)
+*D ST_DIA11.305,ST_DIA11.317
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     VCOMP_P_LEVS,VCOMP_PRESS,T_P_LEVS,T_PRESS,
+     $     VT_IND)
+*D ST_DIA11.435,ST_DIA11.447
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     W_P_LEVS,W_PRESS,T_P_LEVS,T_PRESS,
+     $     WT_IND)
+*D ST_DIA11.468,ST_DIA11.480
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     W_P_LEVS,W_PRESS,UCOMP_P_LEVS,UCOMP_PRESS,
+     $     WU_IND)
+*D ST_DIA11.501,ST_DIA11.513
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     W_P_LEVS,W_PRESS,VCOMP_P_LEVS,VCOMP_PRESS,
+     $     WV_IND)
+*D ST_DIA11.548,ST_DIA11.560
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     Q_P_LEVS,Q_PRESS,UCOMP_P_LEVS,UCOMP_PRESS,
+     $     QU_IND)
+*D ST_DIA11.581,ST_DIA11.593
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     Q_P_LEVS,Q_PRESS,VCOMP_P_LEVS,VCOMP_PRESS,
+     $     QV_IND)
+*D ARS1F404.210,ARS1F404.222
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     Q_P_LEVS,Q_PRESS,W_P_LEVS,W_PRESS,
+     $     QW_IND)
+*D ARS1F404.264,ARS1F404.276
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     Z_P_LEVS,Z_PRESS,UCOMP_P_LEVS,UCOMP_PRESS,
+     $     UZ_IND)
+*D ARS1F404.293,ARS1F404.305
+      Call level_indices2(STASH_LEVELS(1,NI),
+     $     Z_P_LEVS,Z_PRESS,VCOMP_P_LEVS,VCOMP_PRESS,
+     $     VZ_IND)
+*B ST_DIA11.736
+!
+      CONTAINS
+!
+!---------------------------------------
+      Subroutine level_indices2
+     $     (stlev, npres1, press1, npres2, press2, levels)
+!
+! wrapper for level_indices where indices from two sets of levels
+! are to be extracted on the stash levels
+!
+      implicit none
+      integer,intent(in)::stlev(*),npres1,npres2
+      real,intent(in)::press1(npres1),press2(npres2)
+      integer,intent(out)::levels(stlev(1)*2)
+!
+      Call level_indices(stlev,npres1,press1,levels(1))
+      Call level_indices(stlev,npres2,press2,levels(1+stlev(1)))
+      End subroutine level_indices2
+!
+!---------------------------------------
+      Subroutine level_indices(stlev, npres, press, levels)
+      implicit none
+      integer,intent(in)::npres
+      real,intent(in)::press(npres) ! pressures we have;
+                                    !sorted descending
+!
+      integer,intent(in)::stlev(*)
+             ! pressures we want; sorted descending
+             !  STLEV(1) is number of pressures
+             !  STLEV(2:STLEV(1)+1) is integers representing pressures
+!
+      integer,intent(out)::levels(stlev(1))
+          ! returns indices of pressures in PRESS array closest to
+          ! those specified by STLEV
+!---
+      integer::i,index
+      real::required
+      real,parameter::multiplier=2e-3
+          ! factor of 1e-3 is to convert STLEV integers into pascals
+          ! factor of 2 is so we can compare directly with sum of 2
+          !     pressures rather than explicitly computing the mean.
+!
+      index=1
+      do i=1,stlev(1)
+         required=stlev(i+1)*multiplier
+         findmatch: do while (index < npres)
+           if (required > press(index)+press(index+1)) exit findmatch
+           index=index+1
+         enddo findmatch
+         levels(i)=index
+      enddo
+!
+!      PRINT *,'DEBUG level_indices...'
+!      PRINT *,'INPUTS:'
+!      PRINT *,npres,press
+!      PRINT *,stlev(1:1+stlev(1))
+!      PRINT *,'OUTPUT:'
+!      PRINT *,levels
+!      PRINT *,'============'
+!      CALL FLUSH(6)
+!
+      End subroutine level_indices
+*/
+*/ Contents of file= inittime_info
+*/
+*ID EXTRA INFO
+*DECLARE INITTIM1
+*I INITTIM1.130
+      write(6,*)' Model basis time = '
+      write(6,*)(model_basis_time(i),i=1,6)
+      write(6,*)' Atmos. dump headers 28,33= '
+      write(6,*)(a_fixhd(i),i=28,33)
+*I INITTIM1.143
+      write(6,*)' Model basis time = '
+      write(6,*)(model_basis_time(i),i=1,6)
+      write(6,*)' Ocean dump headers 28,33= '
+      write(6,*)(o_fixhd(i),i=28,33)
+*I INITTIM1.162
+      write(6,*)' Model data time = '
+      write(6,*)(model_data_time(i),i=1,6)
+      write(6,*)' Atmos. dump headers 21,26 = '
+      write(6,*)(a_fixhd(i),i=21,36)
+*I INITTIM1.175
+      write(6,*)' Model data time = '
+      write(6,*)(model_data_time(i),i=1,6)
+      write(6,*)' ocean dump headers 21,26= '
+      write(6,*)(o_fixhd(i),i=21,26)
+*/
+*/ Contents of file= meadlengths.mod
+*/
+*ID meadlengths
+*/ work around problems in calculating input and output stash lengths
+*/ for use with ocean MEAD diagnostics
+*DC ADDRLN1
+*D ORH5F403.296
+      ELSE IF (IGPL.EQ.41 .OR. IGPL.EQ.43) THEN
+*D ORH5F403.300
+      ELSE IF (IGPL.EQ.42 .OR. IGPL.EQ.44) THEN
+*DC OUTPTL1
+*I GPB1F402.516
+        ! for data on ocean zonal grid, subdomain returned by
+        ! GLOBAL_TO_LOCAL_SUBDOMAIN does not include the
+        ! halos, but needs to, so force the right answer
+        IF (IGP.eq.43 .or. IGP.eq.44) THEN
+          local_north=1
+          local_south=g_lasize(2,mype)
+        ENDIF
+*/
+*/ Contents of file= medout44.mod
+*/
+*/ This modset is for version 4.4 of the Unified Model
+*/ **********************************************************************
+*/ Modification set - MEDOUT44
+*/ Author - Jonathan Palmer, 9th February 1998
+*/ **********************************************************************
+*/
+*/ UM44 checks for the 3.75*2.5 degree ocean grid when setting
+*/ up the parameters for the Mediterranean outflow parametrisation.
+*/ The parameters set, however, a re harwired for HadCM2; they are
+*/ timestep independent because HadCM2 mixes fully across the Straits
+*/ of Gibraltar at every tstep. This modset makes the low res med
+*/ outlow look like the hi-res verion ie HadCM3, by making tendfrc
+*/ suitably grid and timestep dependent...
+*/
+*IDENT MEDOUT44
+*/
+*DECLARE OSETCON
+*D OJG1F404.26
+             tendfrc=9.6e-5 * DTTS/3600
+*D OJG1F404.38
+! Make tendfrc suitably dependent on timestep. There is one
+! low res grid box to 6 hi-res boxes. But we are only mixing
+! one pair here, instead of 2 pairs in the hi-res code above.
+! Hence 9.6e-5*2/6 preserves mixing volume per second
+             tendfrc=9.6e-5 * 2 / 6 * DTTS/3600
+*/
+*/ Contents of file= oceantracerstash.mod
+*/
+*/ If you've got extra tracers in the ocean, STASH in 4.5 apparently
+*/ assumes that you'll have ALL the extra tracers up to and including
+*/ the one you want. e.g, you want to use  CFC11 (stash 111), STASH won't
+*/ play ball unless you've got all of stash 103-110 in the model too.
+*/ The rest of the UM is more sensible, and doesn't require all the
+*/ intermediate tracers. This mod fixes STASH so it behaves in line with
+*/ the wider model
+*/ r.s.smith@reading.ac.uk 28-01-13
+*/
+*DECLARE STOCGT1
+*B STOCGT1.76
+      INTEGER cox_tracer
+*D OSI0F402.159
+            IF (STNO.eq.101) cox_tracer=1
+            IF (STNO.eq.102) cox_tracer=2
+            IF (STNO.gt.102) then
+              cox_tracer=2
+              DO i=103,120
+                IF (SI(i,0,im_index).GT.1) cox_tracer=cox_tracer+1
+                IF (i.eq.STNO) exit
+              END DO
+            ENDIF
+            PT = JOC_TRACER(cox_tracer,2)
+*/
+*/ Contents of file= ocnstep_print.mod
+*/
+*ID OCNSTPPRT
+*/
+*/ Print a line at start of each ocean timestep.
+*/ Then flush the output buffer.
+*/
+*DECLARE OCNSTEP1
+*I GSS1F304.87
+      Write (6,*) 'OCEAN TIMESTEP: ',STEPim(o_im)
+      Write (6,'(''Model time: '',i5,5i3)')
+     $             I_YEAR,I_MONTH,I_DAY,I_HOUR,I_MINUTE,I_SECOND
+      CALL FLUSH(6)
