@@ -137,7 +137,63 @@ function set_host_defaults {
 	# changed by user configuration.
 
 	debug "Function ${FUNCNAME}() now executing..."
-
+	#
+	#   These are an explanation of the different variables
+	#
+	#     hostname= is the long name of the host machine
+	#              It may be used when submitting the job
+	#
+	#     shortname= is the short name of the host machine 
+	#               It is only used for messaging
+	#
+	#     defqueue= is the default queue name
+	#
+	#     homeroot= is the path name containing BRIDGE data
+	#               /home/swsvalde is replaced to $homeroot/swsvalde
+	#
+	#     home= name of home folder (i.e. $HOME=${home}/$USER)
+	#
+	#     datam= changes the location of datam
+	#            This is used if writing to folder on node.
+	#            This is fairly expert stuff which advise against
+	#
+	#     metprofile= location of met.profile
+	#                 It is sometimes useful to be able to invoke
+	#                 additional script that might add extra paths
+	#
+	#     um_bindir= location of the um/bin folder which contains qsub-um
+	#
+	#     qsub-um= name of script which converts old Cray queue
+	#              commands to local machine
+	#
+	#     ksh_location= location of korn shell
+	#
+	#     queue_names= bash array of queue names
+	#
+	#     queue_times= time limits for the above queues.
+	#
+	#     check_cores= if set to a number, it checks you are using
+	#                  correct total number of cores.
+	#
+	#     max_memory= Maximum memory allowed on nodes
+	#
+	#     queue_system= Scheduler system
+	#
+	#     local_submission= Submission is done using cp etc (y)
+	#                       as opposed to ssh/scp (n)
+	#
+	#     account_code= y or n. Do you need an account code
+	#
+	#     at_compile= y or n. Does the compile job get submitted
+	#                         as an at (batch) job on headnode
+	#                         (or to the queueing system)
+	#                         or does it run interactively.
+	#
+        #     local_disk_nodes= y or n. It is possible to get
+	#                      the model to write to local disk attached
+	#                      to the compute node. However it is
+	#                      complicated and for experts 
+	#
 	case "$1" in 
 		"bp1" | "bp14" )
 	   		[ -f ~/.um/bp1.conf ] && source ~/.um/bp1.conf
@@ -146,7 +202,7 @@ function set_host_defaults {
                         else
   			   hostname=${hostname:-'bp1-login01.acrc.bris.ac.uk'}
 			fi
-			shortname=${shortname:-'bp1'}
+			shortname=${shortname:-'bp14'}
 			defqueue=${defqueue:-'long'}
 			homeroot='/bp1/geog-tropical/users'
 			home='/user/home'
@@ -163,6 +219,7 @@ function set_host_defaults {
 			local_submission="y"
                         account_code="y"
 			at_compile="y"
+                        local_disk_nodes="n"
 			;;
 		"arch2" | "archer2" )
 	   		[ -f ~/.um/arch2.conf ] && source ~/.um/arch2.conf
@@ -188,20 +245,21 @@ function set_host_defaults {
 			local_submission="y"
                         account_code="y"
 			at_compile="n"
+                        local_disk_nodes="n"
 			;;
                 "bc5" )
                         [ -f ~/.um/bc5.conf ] && source ~/.um/bc5.conf
-                        hostname=${hostname:-'bc5-login01.internal.dl.bris.ac.uk'}
+                        hostname=${hostname:-'bc5-login01'}
                         shortname=${shortname:-'bc5'}
                         defqueue=${defqueue:-'general'}
                         homeroot='/home/b56i/ggpjv.b56i'
-                        home='/home/b55a'
+                        home=${home:-'/home/b56i'}
                         datam=''
                         metprofile=''
                         um_bindir='/home/b56i/ggpjv.b56i/UM_HOME/um/bin/'
                         qsub_bin='qsub-um'
 			ksh_location='/home/b56i/ggpjv.b56i/UM_HOME/um/bin/ksh'
-			queue_names=("standard" "highmem")
+			queue_names=("general" "highmem")
                         queue_times=("24:00:00" "24:00:00")
                         check_cores="32"
 			max_memory="89"
@@ -209,6 +267,7 @@ function set_host_defaults {
 			local_submission="y"
                         account_code="n"
 			at_compile="n"
+                        local_disk_nodes="n"
 			;;
                 "is3" )
                         [ -f ~/.um/is3.conf ] && source ~/.um/is3.conf
@@ -230,6 +289,7 @@ function set_host_defaults {
 			local_submission="y"
                         account_code="n"
 			at_compile="n"
+                        local_disk_nodes="n"
 			;;
 		* ) die "Unknown host."
 	esac
@@ -432,7 +492,11 @@ function set_run_params {
 #
 #       SCRIPT uses input folder $IN. Force it to be $TEMP
 #
+        sed -i '/Standard directories/i TEMP=\$DUMP2HOLD/um/\$RUNID/tmp' ${newSCRIPT}
         sed -i '/Standard directories/i IN=\$TEMP' ${newSCRIPT}
+        if [ "$shortname" = "bp14" ] ; then
+           sed -i '/Standard directories/i STANDARD_MODS=/user/home/ggpjv/UM_HOME/um/PUM_Input/vn4.5/mods/source' ${newSCRIPT}
+        fi
 #
 #       Trying to remove code that causes warning messages so that it is easier for 
 #       new users to identify problems. Several of these are machine dependent but the 
@@ -470,8 +534,8 @@ function set_run_params {
 #     transferred off the nodes.
 	
       if [ "$local_disk" = "y" ] ; then 
-         if [ "${shortname}" != "bigblue" -a "${shortname}" != "newblue" ] ; then
-            echo "Local disk not yet coded for ${shortname}"
+         if [ "${local_disk_nodes}" = "n" ] ; then
+            echo "Local disk not yet coded for ${hostname}"
             exit 1
          fi
          sed -i -e "s?DATAM=\$DUMP2HOLD/um/\$RUNID/datam?DATAM=/local/\$USER/\$RUNID/datam?" \
@@ -526,7 +590,6 @@ w
 q
 EOF
       fi
-
 #
 #     Change the number of cores.
 #      
@@ -604,6 +667,7 @@ EOF
 #	-e "s%=/home/swsvalde%=${homeroot}/swsvalde%g"	\
 #	-e "s% /home/swsvalde% ${homeroot}/swsvalde%g"	\
 #
+            
       for file in ${newSCRIPT} ${newCNTLATM} ${newRECONA} ${newRECONO} ; do 
          if [ -f ${file} ] ; then
             [ -n "${homeroot}" ] &&
@@ -634,8 +698,33 @@ EOF
 		sed -i -e "s? /home/${username}? ${home}/${username}?" ${file} ||
 		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
 
+	    num_user_aliases=`echo ${#username_convert[@]}`
+	    if [ $num_user_aliases -gt 0 ] ; then
+		ic=0
+		until [ $ic -ge $num_user_aliases ] ; do
+		    usera=`echo ${username_convert[$ic]} | cut -d: -f1`
+		    userb=`echo ${username_convert[$ic]} | cut -d: -f2`
+#                    if [ "$file" = "$newSCRIPT" ] ; then
+#			echo "replacing username=$usera with username=$userb"
+#		    fi
+#                    \cp ${file} testfile
+		    sed -i -e "s?='\~${usera}?='${home}/${userb}?" ${file}
+		    sed -i -e "s?="\~${usera}?="${home}/${userb}?" ${file}
+		    sed -i -e "s?=\~${usera}?=${home}/${userb}?" ${file}
+		    sed -i -e "s?\~${usera}?${home}/${userb}?" ${file}
+#                   diff ${file} testfile
+#		    \rm testfile
+                    ic=$((ic+1))
+		done
+	    fi
             [ -n "${home}" ] &&
 		sed -i -e "s?='\~?='${home}/?" ${file} ||
+		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
+            [ -n "${home}" ] &&
+		sed -i -e "s?="\~?="${home}/?" ${file} ||
+		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
+            [ -n "${home}" ] &&
+		sed -i -e "s?=\~?=${home}/?" ${file} ||
 		warn "home is not defined in $rhost configuration, leaving default ${file} file untouched"
          fi
       done
@@ -670,6 +759,8 @@ EOF
       debug "Setting account for the job to ${account}..."
       sed -r -i -e "/^ACCOUNT=/{s/=.*$/=${account}/}" ${newSUBMIT}
 
+      sed -i -e "s?/tmp/?${TMPDIR}/?g" ${newSUBMIT}
+      
       cd - > /dev/null || die "Cannot change directory"
 
       return 0
@@ -690,7 +781,7 @@ function run_submit_script {
 # Directory on host to which files will be copied
 	local rundir="umui_runs/${exp_id}-${submitid}"
 
-	debug "Running SUBMIT script for ${exp_id}. local_submission= $local_submission. $machine_name8 $hostname8"
+	debug "Running SUBMIT script for ${exp_id}. local_submission= $local_submission. $local_machine8 $hostname8"
 
         if [ "$queue_system" = "slurm" ] ; then
 	   if [ "$FORCE" = "n" ] ; then	       
@@ -740,11 +831,18 @@ queue=""
 account=""
 time_limit=""
 submit=1
+username_convert=()
 
 [ -f $HOME/.um/clustersubmit.conf ] && source $HOME/.um/clustersubmit.conf
 
-machine_name8=`uname -n | cut -c1-8`
-
+local_machine8=`uname -n | cut -d\. -f1 | cut -c1-8`
+local_machine=`uname -n | cut -d\. -f1 | cut -c1-3`
+if [ "$local_machine" = "bp1" ] ; then
+    local_machine="bp14"
+elif [ "$local_machine" = "log" ] ; then
+    local_machine="is3"
+fi
+#
 change_step="-1"
 local_disk="n"
 famous_reconfig="n"
@@ -906,17 +1004,10 @@ info "Starting creation of UM job ${expt} with submission ID ${submitid}"
 # Checking for unspecified options and setting defaults if necessary
 # -v or -d options will display the details
 
-local_machine8=`uname -n | cut -d\. -f1 | cut -c1-8`
-local_machine=`uname -n | cut -d\. -f1 | cut -c1-7`
-
 if [ -z "${rhost}" ]
 then
-	info "DEFAULT: No machine name specified, using (bc4)"
-        if [ "${local_machine}" = "bc4" ] ; then
-           rhost="bc4"
-        else
-   	   rhost='bc4'
-        fi
+	info "DEFAULT: No machine name specified, using ($local_machine)"
+        rhost="$local_machine"
 fi
 
 debug "Loading settings for ${rhost}"
