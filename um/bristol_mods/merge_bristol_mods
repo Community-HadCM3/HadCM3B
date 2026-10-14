@@ -222,3 +222,22 @@ for file in $files ; do
     echo "*/"                         >> $merge_file
     cat $file >> $merge_file
 done
+#
+files="
+$BRISTOL_MODS/CMIP7/SUL/Oxford_indir_tune_ver02
+$BRISTOL_MODS/CMIP7/SUL/SO4_indirect
+$BRISTOL_MODS/CMIP7/SUL/SUL_dens_fix.mf77
+$BRISTOL_MODS/CMIP7/SUL/rnout3d_4.5
+$BRISTOL_MODS/CMIP7/SUL/sulpc_re4_5to4_4
+"
+#
+merge_file="$BRISTOL_MODS/merge_SUL_forcing_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done

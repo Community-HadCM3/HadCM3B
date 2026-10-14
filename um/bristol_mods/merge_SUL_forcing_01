@@ -1,0 +1,627 @@
+*/
+*/ Contents of file= Oxford_indir_tune_ver02
+*/
+*IDENT OXIND2025
+*/
+*/ tune the min N_DROP_MIN (back to we used before, not Oxford values)
+*/
+*/ to do this, also add new variable so both land/ocean N_DROP_MIN
+*/ can be easily seen and varied
+*/ Chris Jones. 4 June 2026
+*/
+*/-----------------------------------------------------
+*/
+*/ use code from Oxford/CPDN to update Bristol HadCM3
+*/ aerosol indirect code
+*/
+*/ L_AEROSOL_CCN controls this -
+*/   changes are in the routines within fill3a file:
+*/   - R2_SET_CLOUD_FIELD
+*/   - R2_RE_MRF_UMIST
+*/   - R2_FIND_NUMBER_DROP
+*/
+*/ couple of notes:
+*/   - Oxford CPDN code has a lot of changes in SULPH1A.
+*/     assume these are not needed
+*/   - the sulphate scheme might be updated, but can run as we are
+*/
+*/   - Oxford code also introduces a N_DROP_MIN parameter.
+*/     I _think_ this is just
+*/     there as an option to enable a different minimum over
+*/     land and ocean. So here, don't introduce it as a new namelist,
+*/     but hardwire in FILL3A
+*/
+*/  Chris Jones November 2025
+*/
+*/------------------------
+*DECLARE RAD_CTL1
+*/
+*I @DYALLOC.3038
+     &     ,WINDSPEED_10M(P_FIELDDA)
+*I ADB1F401.801
+      IF (L_USE_SULPC_INDIRECT_SW .OR. L_USE_SULPC_INDIRECT_LW) THEN
+!
+!       Calculate 10m windspeed from layer-centre windspeed, assuming
+!       a neutral profile, roughness length of 2.5E-04m (appropriate
+!       for ocean), and layer-centre temperature.
+!
+        DO I = 1, P_FIELD
+          WINDSPEED_10M(I) = (SQRT((D1(JU(1)+I-1)**2.0)
+     &     +(D1(JV(1)+I-1)**2.0)))*(ALOG(10.0/2.5E-04))/
+     &     (ALOG(((287.05*(D1(JTSTAR+I-1)+D1(JTHETA(1)+I-1))
+     &     /2.0)/9.80665)*ALOG(D1(JPSTAR+I-1)/
+     &     (A_LEVDEPC(JAK)+A_LEVDEPC(JBK)*
+     &      D1(JPSTAR+I-1)))/2.5E-04))
+        ENDDO
+      ELSE
+        DO I = 1, P_FIELD
+          WINDSPEED_10M(I) = 0.0
+        ENDDO
+      ENDIF
+*I ADB1F400.186
+     &        WINDSPEED_10M(FIRST_POINT),
+*I AAJ3F404.9
+     &        STASHWORK(JS+SI(265,1,im_index)), SF(265,1),
+*I ADB1F400.324
+     &        WINDSPEED_10M(FIRST_POINT),
+
+*/
+*/------------------------
+*/
+*DECLARE SWRAD3A
+*I SWRAD3A.39
+     &   , WINDSPEED_10M
+*I AAJ3F404.15
+     &   , NACL_DIAG, NACL_DIAG_FLAG
+*I ALR3F405.117
+!
+      REAL WINDSPEED_10M(NPD_FIELD)
+*I AAJ3F404.27
+     &   , NACL_DIAG_FLAG
+*B AAJ3F404.40
+     &   , NACL_DIAG(NPD_FIELD, NCLDS)
+*I AAJ3F404.44
+     &   , NACL_DIAG, NACL_DIAG_FLAG
+*I AYY1F404.371
+     &   , AITKEN_SULPHATE
+*D ADB2F404.1599,AJX0F404.39
+     &   , NACL_DIAG, NACL_DIAG_FLAG
+     &   , NPD_FIELD, NPD_PROFILE, NPD_LAYER, NPD_AEROSOL_SPECIES_SW
+     &   , N_CCA_LEV, L_3D_CCA
+     &   , WINDSPEED_10M, ICE_FRACTION, N_LEVELS_BL
+     &   , LYING_SNOW
+*I AAJ3F404.60
+     &   , NACL_DIAG, NACL_DIAG_FLAG
+*I AAJ3F404.68
+     &   , NACL_DIAG_FLAG
+*I AAJ3F404.76
+     &   , NACL_DIAG(NPD_FIELD, NCLDS)
+*I AAJ3F404.84
+         IF (NACL_DIAG_FLAG)
+     &      CALL R2_ZERO_1D(N_PROFILE, NACL_DIAG(1, I))
+
+*/
+*/------------------------
+*/
+*DECLARE LWRAD3A
+*I LWRAD3A.34
+     &   , WINDSPEED_10M
+*I LWRAD3A.210
+      REAL WINDSPEED_10M(NPD_FIELD)
+*I AYY1F404.383
+     &   , AITKEN_SULPHATE
+*I ADB2F404.719
+     &   , DUMMY, .FALSE.
+*I AJX0F404.27
+     &   , WINDSPEED_10M, ICE_FRACTION, N_LEVELS_BL
+     &   , LYING_SNOW
+
+*/------------------------
+*DECLARE FILL3A
+*/
+*/ multiple subroutines in the same DECK
+*/
+*/------------------------ Mods to R2_SET_CLOUD_FIELD ----------------
+*/
+*I AYY1F404.389
+     &   , AITKEN_SULPHATE
+*I AAJ3F404.92
+     &   , NACL_DIAG, NACL_DIAG_FLAG
+*I AJX0F404.60
+     &   , WINDSPEED_10M, ICE_FRACTION, N_LEVELS_BL
+     &   , LYING_SNOW
+*I AYY1F404.400
+     &   , AITKEN_SULPHATE(SULP_DIM1, SULP_DIM2)
+!             MIXING RATIOS OF AITKEN-MODE SULPHATE
+*I AAJ3F404.98
+     &   , NACL_DIAG_G(NPD_PROFILE, NPD_LAYER)
+     &   , ALTITUDE(NPD_PROFILE, NPD_LAYER)
+!
+      REAL
+     &     WINDSPEED_10M(NPD_FIELD)
+     &   , WINDSPEED_10M_G(NPD_PROFILE)
+     &   , ICE_FRACTION(NPD_FIELD)
+     &   , ICE_FRACTION_G(NPD_PROFILE)
+!
+      INTEGER N_LEVELS_BL
+!
+!
+      REAL
+     &     LYING_SNOW(NPD_FIELD)
+     &   , LYING_SNOW_G(NPD_PROFILE)
+*I AAJ3F404.107
+     &   , NACL_DIAG_FLAG
+*I AAJ3F404.115
+     &   , NACL_DIAG(NPD_FIELD, NCLDS)
+
+*/   CDJ. 23 Jan 2026
+*/   - tricky bit - this mod clashes with
+*/   "$PV_UPDATES/params_in_namelist_hadcm3_v3.mod",
+*/   so comment out this insert of CMAXSIZE. If not using params...
+*/    need to un-comment this again.
+*I FILL3A.787
+*CALL CMAXSIZE
+
+*D FILL3A.1116
+            ALTITUDE(L, NLEVS)=0.5*D_MASS(L, NLEVS)
+     &                                   /(P(L, NLEVS)/(R*T(L, NLEVS)))
+            DO I=NLEVS-1,1,-1
+               ALTITUDE(L, I)=ALTITUDE(L, I+1)
+     &                  +(0.5*D_MASS(L, I+1)/(P(L, I+1)/(R*T(L, I+1))))
+     &                  +(0.5*D_MASS(L, I)/(P(L, I)/(R*T(L, I))))
+            ENDDO
+         ENDDO
+!
+         DO L=1, N_PROFILE
+            WINDSPEED_10M_G(L)=WINDSPEED_10M(I_GATHER(L))
+            ICE_FRACTION_G(L)=ICE_FRACTION(I_GATHER(L))
+         ENDDO
+!
+         DO L=1, N_PROFILE
+            LYING_SNOW_G(L)=LYING_SNOW(I_GATHER(L))
+         ENDDO
+
+*I AYY1F404.420
+     &      , AITKEN_SULPHATE
+*I AAJ3F404.120
+     &      , NACL_DIAG_G
+*I AYY1F404.422
+     &      , WINDSPEED_10M_G, ICE_FRACTION_G, N_LEVELS_BL, ALTITUDE
+     &      , LYING_SNOW_G
+*I FILL3A.1213
+         IF (NACL_DIAG_FLAG) THEN
+            DO I=1, NCLDS
+               DO L=1, N_PROFILE
+                  LG=I_GATHER(L)
+                  NACL_DIAG(LG, I)
+     &                    =NACL_DIAG_G(L, NLEVS+1-I)
+               ENDDO
+            ENDDO
+         ENDIF
+!
+*/
+*/------------------------- Mods to R2_RE_MRF_UMIST --------------------
+*/
+*I AYY1F404.424
+     &   , AITKEN_SULPHATE
+*I AAJ3F404.167
+     &   , NACL_DIAG_G
+*I AYY1F404.426
+     &   , WINDSPEED_10M_G, ICE_FRACTION_G, N_LEVELS_BL, ALTITUDE
+     &   , LYING_SNOW_G
+*I AYY1F404.439
+     &   , AITKEN_SULPHATE(SULP_DIM1, SULP_DIM2)
+!             MIXING RATIOS OF AITKEN-MODE SULPHATE
+*I AAJ3F404.174
+     &   , NACL_DIAG_G(NPD_PROFILE, NPD_LAYER)
+     &   , ALTITUDE(NPD_PROFILE, NPD_LAYER)
+!
+      REAL
+     &     WINDSPEED_10M_G(NPD_PROFILE)
+     &   , ICE_FRACTION_G(NPD_PROFILE)
+!
+      INTEGER N_LEVELS_BL
+!
+!
+      REAL
+     &     LYING_SNOW_G(NPD_PROFILE)
+!
+*I AYY1F404.444
+     &   , AITKEN_SULPHATE
+*I AAJ3F404.176
+     &   , NACL_DIAG_G
+*I AYY1F404.446
+     &   , WINDSPEED_10M_G, ICE_FRACTION_G, N_LEVELS_BL, ALTITUDE
+     &   , LYING_SNOW_G
+
+*/
+*/------------------------- Mods to R2_FIND_NUMBER_DROP ----------------
+*/
+*I AYY1F404.449
+     &   , AITKEN_SULPHATE
+*I AAJ3F404.182
+     &   , NACL_DIAG_G
+*I AYY1F404.451
+     &   , WINDSPEED_10M_G, ICE_FRACTION_G, N_LEVELS_BL, ALTITUDE
+     &   , LYING_SNOW_G
+*I FILL3A.1908
+*CALL CMAXSIZE
+      REAL N_DROP_MIN_LAND      ! Min background droplet num over land
+      REAL N_DROP_MIN_SEA       ! Min background droplet num over ocean
+*I AYY1F404.463
+     &   , AITKEN_SULPHATE(SULP_DIM1, SULP_DIM2)
+!             MIXING RATIOS OF AITKEN-MODE SULPHATE
+*I AAJ3F404.186
+     &   , NACL_DIAG_G(NPD_PROFILE, NPD_LAYER)
+     &   , ALTITUDE(NPD_PROFILE, NPD_LAYER)
+!
+      REAL
+     &     WINDSPEED_10M_G(NPD_PROFILE)
+     &   , ICE_FRACTION_G(NPD_PROFILE)
+     &   , NACL_FILM(NPD_PROFILE, NPD_LAYER)
+     &   , NACL_JET(NPD_PROFILE, NPD_LAYER)
+!
+      REAL
+     &    FILM_SCALE_HEIGHT
+     &  , JET_SCALE_HEIGHT
+!
+      INTEGER N_LEVELS_BL
+*I FILL3A.1971
+     &   , FILM_SCALE_HEIGHT=900.0
+     &   , JET_SCALE_HEIGHT=900.0
+     &   , N_DROP_MIN_LAND=6E8
+     &   , N_DROP_MIN_SEA=1.5E8
+*I FILL3A.1975
+      REAL
+     &     LYING_SNOW_G(NPD_PROFILE)
+*D ADB1F401.278,FILL3A.2007
+      IF (L_AEROSOL_CCN) THEN
+!
+!        IF AEROSOLS ARE INCLUDED THE NUMBER OF CCN IS FOUND FROM THE
+!        CONCENTRATION OF ALL THREE SULPHATE MODES.
+!        NOTE THAT IN PRINCIPLE EACH MODE MIGHT HAVE A DIFFERENT
+!        DENSITY AND SIZE DISTRIBUTION.
+!        THE DROPLET NUMBER CONCENTRATION IS HELD TO A MINIMUM
+!        VALUE OF 5.0E+06 (5cm-3) OVER SEA. OVER LAND AREAS WITH
+!        PERMANENT SNOW COVER THE SAME VALUE IS USED, ELSEWHERE OVER
+!        LAND THE MINIMUM VALUE IS 3.5E+07 (35 cm-3).
+!
+         DO I=NLEVS+1-NCLDS, NLEVS
+            DO L=1, N_PROFILE
+             IF (LAND_G(L) .OR. ICE_FRACTION_G(L) .GT. 0.5
+     &         .OR. I .LT. (NLEVS+1-N_LEVELS_BL)) THEN
+               NACL_FILM(L, I)=0.0
+               NACL_JET(L, I)=0.0
+             ELSE
+               NACL_FILM(L, I)
+     &               =10.0**((0.095*WINDSPEED_10M_G(L))+6.283)
+               NACL_JET(L, I)
+     &               =10.0**((0.0422*WINDSPEED_10M_G(L))+5.7122)
+               IF (WINDSPEED_10M_G(L) .LT. 2.0) THEN
+                NACL_FILM(L, I)
+     &                =3.856E06*(1.0-EXP(-0.736*WINDSPEED_10M_G(L)))
+                NACL_JET(L, I)
+     &                =0.671E06*(1.0-EXP(-1.351*WINDSPEED_10M_G(L)))
+               ENDIF
+               IF (WINDSPEED_10M_G(L) .GT. 17.5) THEN
+                NACL_FILM(L, I)=150.0E06*(1.0-(97.874*
+     &                              EXP(-0.313*WINDSPEED_10M_G(L))))
+                NACL_JET(L, I)=3.6E06*(1.0-(103.926*
+     &                              EXP(-0.353*WINDSPEED_10M_G(L))))
+               ENDIF
+               NACL_FILM(L, I)=NACL_FILM(L, I)
+     &                         *EXP(10.0/FILM_SCALE_HEIGHT)
+     &                         *EXP(-ALTITUDE(L, I)/FILM_SCALE_HEIGHT)
+
+               NACL_JET(L, I)=NACL_JET(L, I)
+     &                        *EXP(10.0/JET_SCALE_HEIGHT)
+     &                        *EXP(-ALTITUDE(L, I)/JET_SCALE_HEIGHT)
+             ENDIF
+             NACL_DIAG_G(L, I)=(NACL_FILM(L, I)+NACL_JET(L, I))*1.0E-06
+            ENDDO
+         ENDDO
+!
+         DO I=NLEVS+1-NCLDS, NLEVS
+            DO L=1, N_PROFILE
+               PARTICLE_VOLUME=(4.0E+00*PI/3.0E+00)*RADIUS_0**3
+     &            *EXP(4.5E+00*(LOG(SIGMA_0))**2)
+               N_CCN=(ACCUM_SULPHATE(I_GATHER(L), NLEVS+1-I)
+     &            +AITKEN_SULPHATE(I_GATHER(L), NLEVS+1-I)
+     &            +DISS_SULPHATE(I_GATHER(L), NLEVS+1-I))
+     &            *DENSITY_AIR(L, I)
+     &            /(DENSITY_SULPHATE*PARTICLE_VOLUME)
+               N_CCN=N_CCN+NACL_FILM(L, I)+NACL_JET(L, I)
+               N_DROP(L, I)=3.75E+08*(1.0E+00-EXP(-2.5E-9*N_CCN))
+               IF (N_DROP(L, I) .LT. N_DROP_MIN_SEA)
+     &                                N_DROP(L, I)=N_DROP_MIN_SEA
+               IF (LAND_G(L) .AND. LYING_SNOW_G(L) .LT. 5000.0
+     &             .AND. N_DROP(L, I) .LT. N_DROP_MIN_LAND)  THEN
+               N_DROP(L, I)=N_DROP_MIN_LAND
+	          ! Inserted N_DROP_MIN_LAND as a tunable
+            ENDIF
+!              CONVERT THE MASS MIXING RATIOS FROM (NH4)2SO4
+!              TO MASS PER UNIT VOLUME OF SO4(IN MICROGRAMMES
+!              PER CUBIC METRE) FOR DIAGNOSTIC PURPOSES.
+               SO4_CCN_DIAG_G(L, I)=
+     &                  (ACCUM_SULPHATE(I_GATHER(L), NLEVS+1-I)
+     &                  +DISS_SULPHATE(I_GATHER(L), NLEVS+1-I))
+     &                  * DENSITY_AIR(L, I) * (96./132.) * 1.0E+09
+            ENDDO
+         ENDDO
+!
+      ELSE
+!
+!        WITHOUT AEROSOLS THE NUMBERS OF DROPLETS ARE FIXED.
+!
+         DO I=NLEVS+1-NCLDS, NLEVS
+            DO L=1, N_PROFILE
+               IF (LAND_G(L)) THEN
+                  N_DROP(L, I)=NTOT_LAND
+               ELSE
+                  N_DROP(L, I)=NTOT_SEA
+               ENDIF
+            ENDDO
+         ENDDO
+!
+      ENDIF
+*/
+*/ Contents of file= SO4_indirect
+*/
+*IDENT AJ031297
+*/
+*/------------------------ Mods to RAD_CTL1 ---------------------------
+*/
+*DECLARE RAD_CTL1
+*/  *I ADB2F404.994 - get a clash with Paul's volvar_updated, so do *B instead
+*B ALR3F405.56
+     &        D1(JUSER_MULT1(1)+FIRST_POINT-1),
+*/
+*/------------------------- Mods to SWRAD3A ---------------------------
+*/
+*DECLARE SWRAD3A
+*/
+*/ Add to R2_SWRAD's argument list and declarations:
+*/
+*/  *I ADB2F404.1507 - get a clash with Paul's volvar_updated, so do *B instead
+*B ALR3F405.112
+!                       Additional field
+     &   , D_ALB
+*/
+*/ Additional comdecks required for cloud albedo calculation:
+*/
+*I ADB2F404.1520
+!     CLOUD COMDECKS
+*CALL CLDCMP3A
+*CALL CLDTYP3A
+*/
+*I AAJ3F404.39
+     &   , D_ALB(NPD_FIELD, NCLDS)
+!             CHANGE IN CLOUD ALBEDO FOR INDIRECT FORCING
+!
+*I SWRAD3A.511
+      INTEGER
+     &     LL
+!             LOOP VARIABLE
+      REAL
+     &     TAU_C
+!             CLOUDY OPTICAL DEPTH
+     &   , ALBEDO
+!             ALBEDO OF CLOUD
+     &   , CHI
+!             DROPLET CONCENTRATION MULTIPLIER
+*/
+*/ Determine change in rE required for "600/150"-style forcing:
+*/
+*I SWRAD3A.617
+        DO I=NLEVS+1-NCLDS, NLEVS
+          DO LL=1, NLIT
+            L=LIST(LL)
+!           The optical depth is calculated assuming geometrical
+!           optics, taking the density of water as 1.0E+03.
+            TAU_C=1.5E+00
+     &         *CONDENSED_MIX_RATIO(LL, I, IP_CLCMP_ST_WATER)
+     &         *D_MASS(LL, I)/(1.0E+03
+     &         *CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER))
+!           The albedo is calculated using a simple formula taken
+!           from a paper by Bohren; the assymetry is fixed at 0.85.
+            ALBEDO=(1.0E+00-0.85E+00)*TAU_C
+     &         /(2.0E+00+(1.0E+00-0.85E+00)*TAU_C)
+!
+!           Two things can lead to meaningless values of the parameter
+!           CHI (assuming 0.0<ALBEDO<1.0):
+!           (1) If D_ALB, when added to ALBEDO, makes the new albedo
+!               greater than or equal to 1.0; this leads to CHI<0.0
+!               (for new albedo > 1.0) or CHI=infinity (for n.a. = 1.0).
+!               In such a case, the cloud is made as bright as possible
+!               by assigning the minimum permitted rE.
+!           (2) If D_ALB (when negative), when added to ALBEDO, leads to
+!               a new albedo which is less than or equal to 0.0. In this
+!               case, the cloud is made as dark as possible, by setting
+!               rE to the maximum permitted value.
+!
+            IF ( (ALBEDO .GT. 0.0)
+     &            .AND.                ! Guard against divide by zero.
+     &          ((ALBEDO+D_ALB(L,NLEVS+1-I)) .LT. 1.0) )
+     &      THEN
+              CHI=(((D_ALB(L,NLEVS+1-I)*(ALBEDO-1.0))
+     &           - (ALBEDO*(1.0-ALBEDO)))
+     &           / (ALBEDO*(D_ALB(L,NLEVS+1-I)+ALBEDO-1.0)))**3
+            ELSE
+              CHI=1.0                  ! i.e. do nothing.
+            ENDIF
+            IF (CHI .GT. 0.0) THEN     ! Apply meaningful result:
+              CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER)
+     &          =CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER)
+     &           /(CHI**(1.0/3.0))
+            ENDIF
+!           Test for cases (1) and (2) discussed above:
+            IF ((ALBEDO+D_ALB(L,NLEVS+1-I)) .GE. 1.0) THEN
+              CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER)=3.5E-07
+            ENDIF
+            IF ((ALBEDO+D_ALB(L,NLEVS+1-I)) .LE. 0.0) THEN
+              CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER)=3.7E-05
+            ENDIF
+!           Apply usual safety limits to rE:
+            IF(CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER).GT.3.7E-05)
+     &         CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER)=3.7E-05
+            IF(CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER).LT.3.5E-07)
+     &         CONDENSED_DIM_CHAR(LL, I, IP_CLCMP_ST_WATER)=3.5E-07
+          ENDDO
+        ENDDO
+!
+*/
+*/ Contents of file= SUL_dens_fix.mf77
+*/
+*ID WOSULFIX
+*/ This mod corrects the calculation of RHO_AIR in SULPH1A
+*DECLARE SULPH1A
+*D AWO1F404.21
+      RHO_AIR = P(K)/(R*T(K))
+*/
+*/
+*/ Contents of file= rnout3d_4.5
+*/
+*ID AWO2F406
+*/ Mod to use 3_D lsppn in RAINOUT to prevent scavenging above levels 
+*/ where ppn is zero.
+*/ To run with vn4.5
+*/
+*DECLARE ATMPHY1
+*D ADM0F405.310
+      IF (SF(222,4) .OR. SF(223,4) .OR. SF(224,4) .OR. SF(225,4)
+     &                             .OR. L_SULPC_SO2 .OR. L_SOOT) THEN
+*/
+*DECLARE LSPP_CT1
+*I ADM0F405.41
+!                   or L_SULPC_SO2=T or L_SOOT=T,
+*I ADM0F405.43
+!                   or L_SULPC_SO2=T or L_SOOT=T,
+*D AWO1F403.6
+     &    LS_RAIN3D,LS_SNOW3D,
+*D AWO4F405.281,282
+     &    LS_RAIN3D,LS_SNOW3D,
+*/
+*DECLARE GLSPP_2D
+*I GLSPP_2D.129 
+     &,LSRAIN3D,LSSNOW3D,LSPICE_DIM1,LSPICE_DIM2
+*/
+*DECLARE LSPPN2D
+*I AWO4F401.137
+     &LSRAIN3D,LSSNOW3D,LSPICE_DIM1,LSPICE_DIM2,
+*I AWO4F401.152
+!
+      INTEGER LSPICE_DIM1,LSPICE_DIM2      !IN for array dimensions
+!
+      REAL LSRAIN3D(LSPICE_DIM1,LSPICE_DIM2)  !OUT, 3D rain rate
+     &    ,LSSNOW3D(LSPICE_DIM1,LSPICE_DIM2)  !OUT, 3D snow rate
+*I LSPPN2D.191
+! Copy rain and snow to 3D fields is arrays are dimensionalised
+       IF (LSPICE_DIM1 .EQ. PFIELD
+     &      .AND. LSPICE_DIM2 .EQ. Q_LEVELS) THEN
+         DO I = K1STPT,K1STPT+POINTS-1
+           LSRAIN3D(I,K)=LSRAIN(I)
+           LSSNOW3D(I,K)=LSSNOW(I)
+         END DO         ! loop over I    
+       END IF
+!
+*DECLARE RAINOU1A
+*D AWO1F403.12,13
+     &      ,LS_RAIN3D             !IN
+     &      ,LS_SNOW3D             !IN
+*D AWO1F403.15,16
+     &     LS_RAIN3D(P_FIELD,Q_LEVELS),     !IN
+     &     LS_SNOW3D(P_FIELD,Q_LEVELS),     !IN
+*D AWO1F403.20
+      REAL TOT_PRECIP3D             ! total ppn in grid box
+*I AWO1F403.21
+!
+      LOGICAL L_DO_SCAV             ! for controlling scavenging
+*D AWO1F403.29
+*D RAINOU1A.104,105
+      DO I=FIRST_POINT,LAST_POINT  ! loop over horiz field 
+        L_DO_SCAV=.TRUE.
+!
+        DO LEVEL=1,Q_LEVELS        ! loop over wet levels from surf up
+        IF (L_DO_SCAV) THEN
+*D AWO1F403.30,31
+          TOT_PRECIP3D = LS_RAIN3D(I,LEVEL) + LS_SNOW3D(I,LEVEL)
+!
+          IF (TOT_PRECIP3D .GT. 0.0)  THEN
+!
+            IF (QPREVIOUS(I,LEVEL) .GT. 0.0)  THEN
+*I RAINOU1A.127
+!
+          ELSE                  ! level with zero ppn found
+            L_DO_SCAV=.FALSE.   ! stop scavenging in this column
+          ENDIF                 ! END TOT_PRECIP3D condition
+!
+        END IF                  ! END L_DO_SCAV condition
+*D RAINOU1A.129,130
+        END DO                  ! END LEVEL loop
+!
+      END DO                    ! END I loop
+*/
+
+*/
+*/ Contents of file= sulpc_re4_5to4_4
+*/
+*ID WOREPLEN
+*/ Mod to restore 4.4 version of H2O2 replenishment at vn4.5
+*/ Also remove DAMP_FACTOR from dry depn of SO2 for same purpose
+*/ Must be run with L_SULPC_OZONE=FALSE and L_SULPC_NH3=FALSE
+*/ M Woodage 17/05/99
+*/
+*DECLARE SULPH1A
+*D AWO6F405.193,221
+       ENDIF                                         !***DELTAS_WET****
+!
+!
+!!  DEPLETE H2O2 FIELD
+!
+       H2O2_MXR(K)=H2O2_MXR(K) - DELTAS_WET(K)/RELM_S_H2O2
+!
+      ENDIF                     !! END OF CLOUD PRESENT IF CONDITION
+!
+!   REPLENISH H2O2_MXR FIELD FROM HO2_CON FIELD IN DRY PART OF GRID BOX
+!   (WHETHER OR NOT OXIDATION HAS OCCURRED)
+!   FIRST CALCULATE REPLENISHMENT IN CONCN, THEN CONVERT TO MIX RATIO
+!
+      IF (COSZA2D(I).GT.1.0E-06) THEN   ! Replenish only if daylight
+!
+! REACTION RATE K_HO2_HO2 IS A FUNCTION OF T, P, AND Q
+!
+         AIR_CONC = (AVOGADRO*P(K)) / (R*T(K)*RMM_AIR*1.0E6)  ! MCLS/CC
+
+          W_CONC = Q(K) * AIR_CONC * RMM_AIR / RMM_W          ! MCL/CC
+!
+      H2O2_CON_TO_MXR = RMM_H2O2 / (RMM_AIR * AIR_CONC)       ! CC/MCL
+!
+      K_HO2_HO2 = ( K2*EXP(T2/T(K)) + AIR_CONC*K3*EXP(T3/T(K)) ) *
+     &                (1.0 + W_CONC*K4*EXP(T4/T(K)) )
+!
+! END K_HO2_HO2 CALCULATION
+!
+      H2O2_REP = HO2_CONC(K)*HO2_CONC(K)*K_HO2_HO2*TSTEP*CLEARF(K)
+!
+      H2O2_REP = H2O2_CON_TO_MXR * H2O2_REP
+!
+! INCREMENT H2O2_MXR UP TO LIMITING H2O2_LMT FIELD
+!
+       IF (H2O2_REP .LT. (H2O2_LMT(K)-H2O2_MXR(K))) THEN
+!
+            H2O2_MXR(K)=H2O2_MXR(K) + H2O2_REP
+       ELSE
+            H2O2_MXR(K)=H2O2_LMT(K)
+!
+       END IF
+!
+      END IF                            ! End if daylight
+!
+*D AWO6F405.242,280
+*/
+*DECLARE BL_CTL1
+*D AWO3F405.37
+         STR_RESIST_S(I)=RESS_SO2*RESIST_S(I)
+*/
+
+

@@ -1,0 +1,81 @@
+*ID AWO2F406
+*/ Mod to use 3_D lsppn in RAINOUT to prevent scavenging above levels 
+*/ where ppn is zero.
+*/ To run with vn4.5
+*/
+*DECLARE ATMPHY1
+*D ADM0F405.310
+      IF (SF(222,4) .OR. SF(223,4) .OR. SF(224,4) .OR. SF(225,4)
+     &                             .OR. L_SULPC_SO2 .OR. L_SOOT) THEN
+*/
+*DECLARE LSPP_CT1
+*I ADM0F405.41
+!                   or L_SULPC_SO2=T or L_SOOT=T,
+*I ADM0F405.43
+!                   or L_SULPC_SO2=T or L_SOOT=T,
+*D AWO1F403.6
+     &    LS_RAIN3D,LS_SNOW3D,
+*D AWO4F405.281,282
+     &    LS_RAIN3D,LS_SNOW3D,
+*/
+*DECLARE GLSPP_2D
+*I GLSPP_2D.129 
+     &,LSRAIN3D,LSSNOW3D,LSPICE_DIM1,LSPICE_DIM2
+*/
+*DECLARE LSPPN2D
+*I AWO4F401.137
+     &LSRAIN3D,LSSNOW3D,LSPICE_DIM1,LSPICE_DIM2,
+*I AWO4F401.152
+!
+      INTEGER LSPICE_DIM1,LSPICE_DIM2      !IN for array dimensions
+!
+      REAL LSRAIN3D(LSPICE_DIM1,LSPICE_DIM2)  !OUT, 3D rain rate
+     &    ,LSSNOW3D(LSPICE_DIM1,LSPICE_DIM2)  !OUT, 3D snow rate
+*I LSPPN2D.191
+! Copy rain and snow to 3D fields is arrays are dimensionalised
+       IF (LSPICE_DIM1 .EQ. PFIELD
+     &      .AND. LSPICE_DIM2 .EQ. Q_LEVELS) THEN
+         DO I = K1STPT,K1STPT+POINTS-1
+           LSRAIN3D(I,K)=LSRAIN(I)
+           LSSNOW3D(I,K)=LSSNOW(I)
+         END DO         ! loop over I    
+       END IF
+!
+*DECLARE RAINOU1A
+*D AWO1F403.12,13
+     &      ,LS_RAIN3D             !IN
+     &      ,LS_SNOW3D             !IN
+*D AWO1F403.15,16
+     &     LS_RAIN3D(P_FIELD,Q_LEVELS),     !IN
+     &     LS_SNOW3D(P_FIELD,Q_LEVELS),     !IN
+*D AWO1F403.20
+      REAL TOT_PRECIP3D             ! total ppn in grid box
+*I AWO1F403.21
+!
+      LOGICAL L_DO_SCAV             ! for controlling scavenging
+*D AWO1F403.29
+*D RAINOU1A.104,105
+      DO I=FIRST_POINT,LAST_POINT  ! loop over horiz field 
+        L_DO_SCAV=.TRUE.
+!
+        DO LEVEL=1,Q_LEVELS        ! loop over wet levels from surf up
+        IF (L_DO_SCAV) THEN
+*D AWO1F403.30,31
+          TOT_PRECIP3D = LS_RAIN3D(I,LEVEL) + LS_SNOW3D(I,LEVEL)
+!
+          IF (TOT_PRECIP3D .GT. 0.0)  THEN
+!
+            IF (QPREVIOUS(I,LEVEL) .GT. 0.0)  THEN
+*I RAINOU1A.127
+!
+          ELSE                  ! level with zero ppn found
+            L_DO_SCAV=.FALSE.   ! stop scavenging in this column
+          ENDIF                 ! END TOT_PRECIP3D condition
+!
+        END IF                  ! END L_DO_SCAV condition
+*D RAINOU1A.129,130
+        END DO                  ! END LEVEL loop
+!
+      END DO                    ! END I loop
+*/
+
