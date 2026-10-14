@@ -37,10 +37,12 @@ gcom2.9b5 is available in the folder `UM_HOME/um/gcom2.9b5`. To build the librar
 1. `cd UM_HOME/um/gcom2.9b5/build/make_inc`
 2. You need to create a file called `user_inc.mk`. Examples of this file are in this folder and called:
    - `user_inc.mk_buff_intel` – an example using the latest intel compiler (ifx)
-   - `user_inc.mk_buff_fnu` – an example using the gnu fortran compiler (gfortran)
-   - `user_inc.nk_nobuff_pgi` – an OLD example using the Portland fortran compiler.
+   - `user_inc.mk_buff_gnu` – an example using the gnu fortran compiler (gfortran)
+   - `user_inc.mk_nobuff_pgi` – an OLD example using the Portland fortran compiler.
 
    Select the version that most closely matches your machine. If one of these does not work, we recommend creating a new version called e.g. `user_inc.mk_buff_xxx` where xxx is a short descriptor indicating the software used.
+
+   Tip: `user_inc.mk_buff_intel` and `user_inc.mk_buff_gnu` use `gcc -E` as the preprocessor, which needs gfortran to be installed, even if you compile with ifx.
 3. Now edit this file and change the following lines to what you need. Find the line:
 
    ```
@@ -50,16 +52,16 @@ gcom2.9b5 is available in the folder `UM_HOME/um/gcom2.9b5`. To build the librar
    And modify CPP, CPPFLAGS, FORT, FFLAGS, CC and CFLAGS to those for your machine.
 
    NOTE: the FFLAGS line allows for the possibility of using optimisation (e.g. in the file `user_inc.mk_buff_intel`, `FFLAGS=-i8 -r8 -O3`). Our experience is that this optimisation can have a big impact on performance. On some machines, -O3, simply fails. On other machines, it slows down the model!!!. Hence we would recommend compiling this with several different options and testing the model run-time performance.
-4. Now create a symlink: `ln -s user_inc.mk_buff_xxx user_inc.mk`
+4. Now create a symlink: `ln -sf user_inc.mk_buff_xxx user_inc.mk` (-f because the distribution already links `user_inc.mk` to `user_inc.mk_buff_intel`)
 5. Now cd to the folder above (`cd ..`) and then type `make`
 6. Finally, go into the library folder (`cd ../lib`) and type:
 
    ```
-   ln -s libgcom_mpi_buffered_O3.a libcom.a
+   ln -s libgcom_mpi_buffered_O3.a libgcom.a
    ```
-7. The build of gcom_2.95b5 is now complete
+7. The build of gcom2.9b5 is now complete
 
-## gcom3.8
+### gcom3.8
 
 This is a very similar procedure to the other gcom:
 
@@ -68,9 +70,9 @@ This is a very similar procedure to the other gcom:
    - `user_inc.mk_ifx` – an example using the latest intel compiler (ifx). Also included are permutations which have -O3 and debug options.
    - `user_inc.mk_gfortran` – an example using the gnu fortran compiler (gfortran)
    - `user_inc.mk_ftn` – an example using the cray ftn compiler.
-   - `user_inc.mk_hpcx` – an OLD example for a previous UK national HPC machine
+   - `user_inc.mk.hpcx` – an OLD example for a previous UK national HPC machine
 
-   Select the version that most closely matches your machine. If one of these does not work, we recommend creating a new version called e.g. `user_inc.mk_buff_xxx` where xxx is a short descriptor indicating the software used.
+   Select the version that most closely matches your machine. If one of these does not work, we recommend creating a new version called e.g. `user_inc.mk_xxx` where xxx is a short descriptor indicating the software used.
 3. Now edit this file and change the following lines to what you need. Find the line:
 
    ```
@@ -79,15 +81,17 @@ This is a very similar procedure to the other gcom:
 
    And modify CPP, CPPFLAGS, FORT, FFLAGS, CC and CFLAGS to those for your machine.
 
-   NOTE: the FFLAGS line allows for the possibility of using optimisation (e.g. in the file `user_inc.mk_buff_intel`, `FFLAGS=-i8 -r8 -O3`). Our experience is that this optimisation can have a big impact on performance. On some machines, -O3, simply fails. On other machines, it slows down the model!!!. Hence we would recommend compiling this with several different options and testing the model run-time performance.
-4. Now create a symlink: `ln -s user_inc.mk_buff_xxx user_inc.mk`
+   NOTE: the FFLAGS line allows for the possibility of using optimisation (e.g. in the file `user_inc.mk_ifx_O3`, `FFLAGS=-fc=ifx -fp-model source -O3`). Our experience is that this optimisation can have a big impact on performance. On some machines, -O3, simply fails. On other machines, it slows down the model!!!. Hence we would recommend compiling this with several different options and testing the model run-time performance.
+4. Now create a symlink: `ln -s user_inc.mk_xxx user_inc.mk`
 5. Now cd to the folder above (`cd ..`) and then type `make`
-6. Finally, go into the library folder (`cd ../lib`) and type:
+6. Finally, go into the library folder (`cd lib`) and type:
 
    ```
-   ln -s libgcom_buffered_mpi.a libcom.a
+   ln -sf libgcom_buffered_mpi.a libgcom.a
    ```
-7. The build of gcom_3.8 is now complete
+
+   (use the name of the library you built, e.g. `libgcom_buffered_mpi_O3.a` with `user_inc.mk_ifx_O3`)
+7. The build of gcom3.8 is now complete
 
 ### Korn Shell (pdksh-5.2.14)
 
@@ -96,7 +100,7 @@ If your machine does not have the korn shell, you will need to build a version. 
 Go into this folder and type:
 
 ```
-configure
+./configure
 make
 ```
 
@@ -128,10 +132,10 @@ If any of these version work for your machine, you can simply create a symlink:
 
 ```
 cd UM_HOME/um/bin
-ln -s qsub-examples/qsub-um.bp1 qsub-um
+ln -s qsub_examples/qsub-um.bp1 qsub-um
 ```
 
-If you need to create a new version, we recommend creating a new version in `qsub-examples`, and then sym linking to `qsub-um`.
+If you need to create a new version, we recommend creating a new version in `qsub_examples`, and then sym linking to `qsub-um`.
 
 ## UM_HOME/um/bristol_mods/local_mods
 
@@ -146,7 +150,7 @@ There are three sets of these changes:
    cd UM_HOME/um/bristol_mods/local_mods/overrides
    ln -s ../../local_examples/overrides/overrides_compiler_xxx compiler
    ```
-3. `UM_HOME/um/bristol_mods/local_mods/scr`: These are changes to the scripts. The installation process (see later) automatically produces one file (`merged_sco02`). However, there is a second file which controls the initialisation of the executable (on parallel systems). Examples exist in `UM_HOME/um/bristol_mods/local _examples/scr`.
+3. `UM_HOME/um/bristol_mods/local_mods/scr`: These are changes to the scripts. The installation process (see later) automatically produces one file (`merged_scr02`). However, there is a second file which controls the initialisation of the executable (on parallel systems). Examples exist in `UM_HOME/um/bristol_mods/local_examples/scr`.
    - `mpirun-bp1`: for use on bluepebble
    - `mpirun-bc5`: for use on bluecrystal5
    - `mpirun-is3`: for use on Isambard
@@ -169,7 +173,7 @@ Now that these basics have been completed, we can compile the main model code an
 
    `./create_version` : this creates the install script etc, with the appropriate paths
 
-   `./unpackmodel` : this creates the scripts needs to build the model
+   `./unpackmodel` : this creates the scripts needs to build the model (`unpackmodel` needs the current directory in your `PATH`; if it is not, type `export PATH=$PATH:.` first)
 3. Now make sure that you do:
 
    ```
@@ -179,9 +183,9 @@ Now that these basics have been completed, we can compile the main model code an
    This is very important to remember to do this!
 4. Now type:
 
-   `./configure_execs` : this will build the scripts that control the running of the UM. Output of the build process will
+   `./configure_execs` : this will build the scripts that control the running of the UM. Output of the build process will be in `UM_HOME/um/vn4.5/build_execs_DDMMYY_HHMM`.
 
-   `./configure_all_sects`: this wills the source code.
+   `./configure_all_sects`: this builds the source code (output in `UM_HOME/um/vn4.5/build_sects_DDMMYY_HHMM`).
 
 ## clustersubmit
 
