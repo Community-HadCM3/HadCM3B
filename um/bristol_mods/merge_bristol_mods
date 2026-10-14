@@ -113,10 +113,13 @@ $BRISTOL_MODS/abx3f406
 $BRISTOL_MODS/abx4f406
 $BRISTOL_MODS/abx5f406
 $BRISTOL_MODS/abx6f406
+$BRISTOL_MODS/acn1f406
+$BRISTOL_MODS/are4f406.mf77
 $BRISTOL_MODS/BL_IC7A_TRANS.mod
 $BRISTOL_MODS/change_dark_respiration_ver02
-$BRISTOL_MODS/disturb_grid_fix.mf77
+$BRISTOL_MODS/co2_coupling_pjv.mf77
 $BRISTOL_MODS/fix_rad.txt
+$BRISTOL_MODS/gath_fld_co2.mf77
 $BRISTOL_MODS/leaf_co2
 $BRISTOL_MODS/mod0209
 $BRISTOL_MODS/mod1702_cdj_2024_namelist.mf77
