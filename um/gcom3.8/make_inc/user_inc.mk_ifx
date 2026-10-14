@@ -137,12 +137,17 @@
 #                             |  [Default MPIABORT_ERRNO=9]
 # +===========================+======================================================+
 
-
 # MPP GCOM
 GC_CPPFLAGS=-DMPI_SRC -DPREC_64B -DMPILIB_32B -DMPI_BSEND_BUFFER_SIZE=192000
 GC_TYPE=buffered_mpi
 GC_DESCRIP=MPP
 LIB_INC=-I../mpl -I../gc
+
+# Serial non-MPP GCOM (64-bit)
+#GC_CPPFLAGS=-DSERIAL_SRC -DFLP_64B -DI_64B
+#GC_TYPE=serial
+#GC_DESCRIP=Non MPP Single Processor
+#LIB_INC=
 
 # MPI (buffered, suitable for Cray MPI)
 #GC_CPPFLAGS=-DMPI_SRC
@@ -227,27 +232,6 @@ GC_USER_ID=
 #MKLIB=ar -X64
 #LIBFLAGS=rc 
 
-#Intel/mpich2
-# C Preprocessor and flags
-CPP=cpp
-# GNU cpp requires the -traditional flag:
-CPPFLAGS=-P -traditional
-
-# Fortran compiler, flags and include files
-#Both a f77 and f90 compiler are required
-FORT=mpif77 -fc=ifx -fp-model source -g -traceback
-F90=mpif90  -fc=ifx -fp-model source -g -traceback
-#F90=${FORT}
-FLAGS=
-
-# C compiler and flags
-CC=gcc
-CFLAGS=
-
-# Library creator and flags
-MKLIB=ar
-LIBFLAGS=rc 
-
 # Platform specific Overrides, comment and uncomment as appropriate
 
 # Cray T3E
@@ -299,17 +283,21 @@ LIBFLAGS=rc
 
 # Add your platform here...
 
-# UKMO Linux Intel f90 compiler (64 bits):  Added by Paul Dando (frqz) 25-07-03
+#Intel/mpich2
+# C Preprocessor and flags
+# GNU cpp requires the -traditional flag:
+CPP=cpp
+CPPFLAGS=-P -traditional
 
-#CPP=/usr/bin/cpp
-#CPPFLAGS=-U CRAY -P -traditional
+# Fortran compiler, flags and include files
+# Both a f77 and f90 compiler are required
+FORT=mpif77
+F90=mpif90
+FFLAGS=-fc=ifx -fp-model source -O0
 
-#FORT=ifc
-#FFLAGS= -i8 -r8 
-
-
-
-
+# C compiler and flags
+CC=gcc
+CFLAGS=
 
 #**********************************************************************
 # 5) UNIX commands used in the make files                             *
@@ -323,3 +311,7 @@ ECHO=/bin/echo
 BASENAME=/bin/basename
 TOUCH=touch
 MKDIR=mkdir
+
+# Library creator and flags
+MKLIB=ar
+LIBFLAGS=rc 
