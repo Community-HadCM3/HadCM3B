@@ -116,7 +116,8 @@ fi
 *D GWRAU405.55
     if [ "$RUNNING_SCRIPT" != "yes" ]
     then
-       rm -r $HOME/umui_runs/$RUNID*
+       echo "Deleting $JOBDIR"
+       rm -r $JOBDIR
     fi
 *ID pdksh
 */
