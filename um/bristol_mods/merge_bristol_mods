@@ -183,6 +183,28 @@ for file in $files ; do
 done
 #
 files="
+$BRISTOL_MODS/UTOPIA_4p5_FHL-divUT.mod
+$BRISTOL_MODS/cons_salinity_ver10d_alk
+$BRISTOL_MODS/dic_alk.mod.v6
+$BRISTOL_MODS/export_extra
+$BRISTOL_MODS/oco2_cap_pco2_5000.mod
+$BRISTOL_MODS/optimise_occ_HadCM3_02
+$BRISTOL_MODS/oxygen.mod-GMD-3-HadCM3L.txt
+$BRISTOL_MODS/remin_temp_depend_HadCM3_02
+"
+#
+merge_file="$BRISTOL_MODS/merge_HadCM3_OCC_02"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+files="
 $BRISTOL_MODS/bottom_friction_quadc_standard01
 $BRISTOL_MODS/gwave_varlim_001_N048.mod
 $BRISTOL_MODS/pstar_smooth08_N048
