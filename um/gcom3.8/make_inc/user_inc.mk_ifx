@@ -2,7 +2,6 @@
 
 #                        Edit this file as necessary
 
-
 #**********************************************************************
 # This file is split into a number of sections. You may wish to make
 # changes in each section:
@@ -138,14 +137,52 @@
 #                             |  [Default MPIABORT_ERRNO=9]
 # +===========================+======================================================+
 
-
 # MPP GCOM
 GC_CPPFLAGS=-DMPI_SRC -DPREC_64B -DMPILIB_32B -DMPI_BSEND_BUFFER_SIZE=192000
-#GC_CPPFLAGS=-DMPI_SRC -DPREC_64B -DMPILIB_32B -DMPI_BSEND_BUFFER_SIZE=192000
 GC_TYPE=buffered_mpi
 GC_DESCRIP=MPP
-LIB_INC=-I../mpl -I../gc 
+LIB_INC=-I../mpl -I../gc
 
+# Serial non-MPP GCOM (64-bit)
+#GC_CPPFLAGS=-DSERIAL_SRC -DFLP_64B -DI_64B
+#GC_TYPE=serial
+#GC_DESCRIP=Non MPP Single Processor
+#LIB_INC=
+
+# MPI (buffered, suitable for Cray MPI)
+#GC_CPPFLAGS=-DMPI_SRC
+#GC_TYPE=mpi_nobuff
+#GC_DESCRIP=Non buffered MPI
+#LIB_INC=-I/opt/ctl/mpt/mpt/include
+
+# Buffered MPI (required on many non-Cray MPI implementations)
+#GC_TYPE=mpi_buffered
+#GC_DESCRIP=Buffered MPI
+
+# Buffered MPI : Generic options
+#GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI
+#LIB_INC=-I/usr/include
+
+# Buffered MPI : SGI (64bit)
+# NOTE: Requires 64bit MPI "Extras" (see below), lowercase, trailing underscore
+#GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI -DFLP_64B -DI_64B -DMPILIB_32B -DFC_INT_UNDERSCORE
+#LIB_INC=
+
+# Buffered MPI : SX-6 options (Compiling on IA64 front-end)
+#GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI -DFLP_64B -DI_64B
+#LIB_INC=-I/opt/NECmpi/include
+
+# Buffered MPI : SCALI IA32 Linux (32bit, Layhey/Fujitsu compiler)
+#GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI -DGC__FORTERRUNIT=0 -DGC__FLUSHUNIT6
+#LIB_INC=-I/opt/scali/include
+
+# Buffered MPI : SCALI IA32 Linux (64bit, Layhey/Fujitsu compiler)
+#GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI -DFLP_64B -DI_64B -DMPI_INT8_FIX -DMPILIB_32B -DGC__FORTERRUNIT=0 -DGC__FLUSHUNIT6
+#LIB_INC=-I/opt/scali/include
+
+# Buffered MPI : IBM p690 (64bit)
+# NOTE: Requires 64bit MPI "Extras" (see below), lowercase, no underscore
+#GC_CPPFLAGS=-DMPI_SRC -DBUFFERED_MPI -DFLP_64B -DI_64B -DMPILIB_32B
 
 # Serial non-MPP GCOM (64-bit)
 #GC_CPPFLAGS=-DSERIAL_SRC -DFLP_64B -DI_64B
@@ -194,29 +231,6 @@ GC_USER_ID=
 ## Library creator and flags
 #MKLIB=ar -X64
 #LIBFLAGS=rc 
-
-#Intel/mpich2
-# C Preprocessor and flags
-CPP=cpp
-# GNU cpp requires the -traditional flag:
-CPPFLAGS=-P -traditional
-
-MPIF90_UM=mpif90
-# Fortran compiler, flags and include files
-#Both a f77 and f90 compiler are required
-FORT=mpif77 -fp-model source -g
-#F90=$(MPIF90_UM)  -fp-model source -g -traceback
-F90=$(MPIF90_UM) -g -fallow-argument-mismatch
-#F90=${FORT}
-FLAGS=
-
-# C compiler and flags
-CC=gcc
-CFLAGS=
-
-# Library creator and flags
-MKLIB=ar
-LIBFLAGS=rc 
 
 # Platform specific Overrides, comment and uncomment as appropriate
 
@@ -269,17 +283,21 @@ LIBFLAGS=rc
 
 # Add your platform here...
 
-# UKMO Linux Intel f90 compiler (64 bits):  Added by Paul Dando (frqz) 25-07-03
+#Intel/mpich2
+# C Preprocessor and flags
+# GNU cpp requires the -traditional flag:
+CPP=cpp
+CPPFLAGS=-P -traditional
 
-#CPP=/usr/bin/cpp
-#CPPFLAGS=-U CRAY -P -traditional
+# Fortran compiler, flags and include files
+# Both a f77 and f90 compiler are required
+FORT=mpif77
+F90=mpif90
+FFLAGS=-fc=ifx -fp-model source -O0
 
-#FORT=ifc
-#FFLAGS= -i8 -r8 
-
-
-
-
+# C compiler and flags
+CC=gcc
+CFLAGS=
 
 #**********************************************************************
 # 5) UNIX commands used in the make files                             *
@@ -290,6 +308,10 @@ COPY=/bin/cp
 MOVE=/bin/mv
 DELETE=/bin/rm -f
 ECHO=/bin/echo
-BASENAME=basename
+BASENAME=/bin/basename
 TOUCH=touch
 MKDIR=mkdir
+
+# Library creator and flags
+MKLIB=ar
+LIBFLAGS=rc 

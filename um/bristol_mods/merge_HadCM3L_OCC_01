@@ -2580,7 +2580,7 @@ C     DEFINE VARIABLES FOR O2 FLUX CALCULATION
      &  ,tts                ! temperature intermediate for saturation
      &  ,wind_speed_o2(IMT) ! updated wind_speed (not zonally symmetric)
 */
-*I FLUX_CO2.197
+*I FLUX_CO2.198
 C
       DO I=IFROM_CYC,ITO_CYC
         sal = MAX( 0.0, 35.0 + 1000.0 * TA(I,1,2) )

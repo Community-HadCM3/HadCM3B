@@ -113,10 +113,13 @@ $BRISTOL_MODS/abx3f406
 $BRISTOL_MODS/abx4f406
 $BRISTOL_MODS/abx5f406
 $BRISTOL_MODS/abx6f406
+$BRISTOL_MODS/acn1f406
+$BRISTOL_MODS/are4f406.mf77
 $BRISTOL_MODS/BL_IC7A_TRANS.mod
 $BRISTOL_MODS/change_dark_respiration_ver02
-$BRISTOL_MODS/disturb_grid_fix.mf77
+$BRISTOL_MODS/co2_coupling_pjv.mf77
 $BRISTOL_MODS/fix_rad.txt
+$BRISTOL_MODS/gath_fld_co2.mf77
 $BRISTOL_MODS/leaf_co2
 $BRISTOL_MODS/mod0209
 $BRISTOL_MODS/mod1702_cdj_2024_namelist.mf77
@@ -180,6 +183,28 @@ for file in $files ; do
 done
 #
 files="
+$BRISTOL_MODS/UTOPIA_4p5_FHL-divUT.mod
+$BRISTOL_MODS/cons_salinity_ver10d_alk
+$BRISTOL_MODS/dic_alk.mod.v6
+$BRISTOL_MODS/export_extra
+$BRISTOL_MODS/oco2_cap_pco2_5000.mod
+$BRISTOL_MODS/optimise_occ_HadCM3_02
+$BRISTOL_MODS/oxygen.mod-GMD-3-HadCM3L.txt
+$BRISTOL_MODS/remin_temp_depend_HadCM3_02
+"
+#
+merge_file="$BRISTOL_MODS/merge_HadCM3_OCC_02"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+files="
 $BRISTOL_MODS/bottom_friction_quadc_standard01
 $BRISTOL_MODS/gwave_varlim_001_N048.mod
 $BRISTOL_MODS/pstar_smooth08_N048
@@ -188,6 +213,25 @@ $BRISTOL_MODS/solar_orbit_real1950_ver04.mod
 "
 #
 merge_file="$BRISTOL_MODS/merge_BriSciModN048_01"
+\rm -rf $merge_file
+for file in $files ; do
+    echo $file
+    base=`basename $file`
+    echo "*/"                         >> $merge_file
+    echo "*/ Contents of file= $base" >> $merge_file
+    echo "*/"                         >> $merge_file
+    cat $file >> $merge_file
+done
+#
+files="
+$BRISTOL_MODS/CMIP7/SUL/Oxford_indir_tune_ver02
+$BRISTOL_MODS/CMIP7/SUL/SO4_indirect
+$BRISTOL_MODS/CMIP7/SUL/SUL_dens_fix.mf77
+$BRISTOL_MODS/CMIP7/SUL/rnout3d_4.5
+$BRISTOL_MODS/CMIP7/SUL/sulpc_re4_5to4_4
+"
+#
+merge_file="$BRISTOL_MODS/merge_SUL_forcing_01"
 \rm -rf $merge_file
 for file in $files ; do
     echo $file

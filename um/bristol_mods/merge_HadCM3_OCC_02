@@ -2440,7 +2440,7 @@ C
         PCO2(I)=5000.
       endif
 */
-*/ Contents of file= optimise_occ_11a
+*/ Contents of file= optimise_occ_HadCM3_02
 */
 */
 */  This update, representing the tuning of HadOCC, must be
@@ -2449,35 +2449,36 @@ C
 *ID OCEAN_CC
 *DECLARE OBIOCONST
 *D OBIOCONST.34,36
-      PARAMETER (c2n_p = 6.56)
-      PARAMETER (c2n_z = 6.68)
-      PARAMETER (c2n_d = 7.13)
+      PARAMETER (c2n_p = 6.625)
+      PARAMETER (c2n_z = 6.0)
+      PARAMETER (c2n_d = 7.1)
 *D OBIOCONST.41,43
-      PARAMETER (psmax = 0.84)      ! Max rate of photosynthesis
-      PARAMETER (resp_rate = 0.028) ! Rate of phyto respiration
+      PARAMETER (psmax = 0.603)      ! Max rate of photosynthesis
+      PARAMETER (resp_rate = 0.022) ! Rate of phyto respiration
 *D OBIOCONST.49,52
-      PARAMETER (pmort_max = 0.070) ! Max. phyto mortality (expressed
-      PARAMETER (z_mort_1 = 0.026)  ! Linear zooplankton mortality
-      PARAMETER (z_mort_2 = 0.39)   ! Quadratic zooplan. mortality
+      PARAMETER (pmort_max = 0.07014) ! Max. phyto mortality (expressed
+      PARAMETER (z_mort_1 = 0.02594)  ! Linear zooplankton mortality
+      PARAMETER (z_mort_2 = 0.3891)   ! Quadratic zooplan. mortality
 *D OBIOCONST.59
-      PARAMETER (graze_sat = 0.62)    ! Half-sat. const. for grazing
+      PARAMETER (graze_sat = 0.56)    ! Half-sat. const. for grazing
 *D OBIOCONST.60
-      PARAMETER (graze_threshold = 0.13) ! Threshold grazing func.
+      PARAMETER (graze_threshold = 0.1297) ! Threshold grazing func.
 *D OBIOCONST.66
-      PARAMETER (graze_max = 1.3)  ! Max specific rate of zoo grazing
+      PARAMETER (graze_max = 1.297)  ! Max specific rate of zoo grazing
 *D OBIOCONST.78,82
-      PARAMETER (beta_p = 0.87)     ! Assimilation efficiency of Zoo
-      PARAMETER (beta_dt = 0.65)    ! Assimilation efficiency of Zoo
-      PARAMETER (sink_rate_dt= 6.49)! Sinking rate detritus (m/day)
+      PARAMETER (beta_p = 0.351)     ! Assimilation efficiency of Zoo
+      PARAMETER (beta_dt = 0.6486)    ! Assimilation efficiency of Zoo
+      PARAMETER (sink_rate_dt= 14.5)! Sinking rate detritus (m/day)
 *D OBIOCONST.29
-      PARAMETER (Q10H = 1.23)       ! Increase in growth rate for
+      PARAMETER (Q10H = 1.08)       ! Increase in growth rate for
 *D OBIOCONST.39
-      PARAMETER (alpha= 0.028)       ! Initial slope of p-s/light curve
+      PARAMETER (alpha= 0.01683)       ! Initial slope of p-s/light curve
 *D OBIOCONST.27
-      PARAMETER (mort_sat = 0.14)   ! Half-saturation const for
+      PARAMETER (mort_sat = 0.1403)   ! Half-saturation const for
 *D OBIOCONST.57,58
       PARAMETER (remin_rate_shallow = 0.0649) ! remin levels 1 to 8
       PARAMETER (remin_rate_deep = 0.0130)   ! remin levels 9 to 20
+*ID ALK
 */
 */  set rain_ratio to 0.0070 from 0.01 on advice from Ian Tots.
 */  this will result in spun-up alkalinity nearer to GEOSECS
@@ -2488,7 +2489,7 @@ C
 */
 *DECLARE OBIOCONST
 *D OBIOCONST.87
-      PARAMETER (rain_ratio = 0.0097) ! carbon export as calcite.
+      PARAMETER (rain_ratio = 0.10507) ! carbon export as calcite.
 */
 */ Contents of file= oxygen.mod-GMD-3-HadCM3L.txt
 */
@@ -2580,7 +2581,7 @@ C     DEFINE VARIABLES FOR O2 FLUX CALCULATION
      &  ,tts                ! temperature intermediate for saturation
      &  ,wind_speed_o2(IMT) ! updated wind_speed (not zonally symmetric)
 */
-*I FLUX_CO2.197
+*I FLUX_CO2.198
 C
       DO I=IFROM_CYC,ITO_CYC
         sal = MAX( 0.0, 35.0 + 1000.0 * TA(I,1,2) )
@@ -2626,18 +2627,18 @@ C
 C
 
 */
-*/ Contents of file= remin_temp_depend_11
+*/ Contents of file= remin_temp_depend_HadCM3_02
 */
 *ID temp_remin
 *DECLARE BIOLOGY
 *I BIOLOGY.129
       real ea,r,const_1,const_2,const_3
 *I BIOLOGY.202
-      ea=41500.0
+      ea=42500.0
       r=8.3145
       const_1=ea/r
-      const_2=480000.0
-      const_3=0.02
+      const_2=3.27e6
+      const_3=0.04
 *D OJP0F404.139,143
 *I ORH1F305.4264
         remin_rate=const_3 + const_2*exp(-const_1/(tb(I,K,1)+273.15))

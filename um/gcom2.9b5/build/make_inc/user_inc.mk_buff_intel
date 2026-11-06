@@ -156,16 +156,16 @@ GC_EXTRA_BITS_CLEAN=sgi_64_mpi_fix_clean
 # Add or uncomment specific definitions to override this for your platform
 
 # C Preprocessor and flags
-CPP=/lib/cpp
-CPPFLAGS=-P
+#CPP=/lib/cpp
+#CPPFLAGS=-P
 
 # Fortran compiler, flags and include files
-FORT=ifx
-FFLAGS=
+#FORT=ifx
+#FFLAGS=
 
 # C compiler and flags
-CC=icc
-CFLAGS=
+#CC=icc
+#CFLAGS=
 
 # Library creator and flags
 MKLIB=ar
@@ -211,7 +211,6 @@ CPP=gcc -E
 CPPFLAGS=-DFLP_64B -DI_64B
 FORT=mpiifx
 FFLAGS=-i8 -r8 -O3
-#FFLAGS=-i8 -r8 -g -traceback
 CC=mpicc
 CFLAGS=
 

@@ -643,6 +643,296 @@
      &       STASHWORK(SI(12,19,im_index)),D1(JDISTURB),
 */
 */
+*/ Contents of file= acn1f406
+*/
+*IDENT ACN1F406
+*/
+*/  correction to convert units of flux from TRIFFID to
+*/  Kg of CO2 rather than Kg of Carbon. Introduces new
+*/  variable, M_CARBON, into CCARBON comdeck. Set to 12.0
+*/  for now.  CDJ, 17/02/99.
+*/
+*/----------------------------------------------------------------
+*/
+*DECLARE CCARBON
+*I CCARBON.6
+     &,M_CARBON                   ! molecular weight of carbon
+*D CCARBON.20
+     &           M_CARBON = 12.0, EPSILON = 0.62198, EPO2 = 1.106)
+*/
+*/----------------------------------------------------------------
+*/
+*DECLARE BL_CTL1
+*I AJS1F401.232
+*CALL CCARBON
+*D ACN1F405.30,ACN1F405.31
+            LAND_CO2_L(I) = ( RESP_S(I)  ! soil respiration
+     &                      - WORK8(I) ) ! NPP
+     &                    * M_CO2 / M_CARBON
+*/
+*/----------------------------------------------------------------
+*/
+*/
+*/ Contents of file= are4f406.mf77
+*/
+*//
+*//-------------
+*DECLARE BL_CTL1
+*//-------------
+*I ARE1F404.78
+     &       GS_TILE(TILE_FIELDDA,NTYPE),
+*I ARE1F404.83
+
+      INTEGER
+     &       TILE_PTS_S(NTYPE),
+     &       TILE_INDEX_S(TILE_FIELDDA,NTYPE)
+*D ARE1F404.103
+     & ECAN_TILE,ESOIL_TILE,FTL_TILE,GS_TILE,
+*D ABX1F405.220
+     & TILE_INDEX,TILE_PTS,TILE_INDEX_S,TILE_PTS_S,TILE_FRAC,
+
+*I AJS1F401.403
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.TRUE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO2,RESS_SO2,RES_FACTOR)
+#endif
+*I AWO3F405.66
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.TRUE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_NH3,RESS_NH3,RES_FACTOR)
+#endif
+*I AJS1F401.469
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO4_AIT,RESS_SO4_AIT,RES_FACTOR)
+#endif
+*I AJS1F401.519
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO4_ACC,RESS_SO4_ACC,RES_FACTOR)
+#endif
+*I AJS1F401.569
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SO4_DIS,RESS_SO4_DIS,RES_FACTOR)
+#endif
+*I AWO3F405.175
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_FreshSoot,RESS_Soot,RES_FACTOR)
+#endif
+*I AWO3F405.235
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_AgedSoot,RESS_Soot,RES_FACTOR)
+#endif
+*I AWO3F405.282
+#if defined(A03_7A)
+!
+      CALL RES_TILE(
+     &        P_FIELD,LAND_FIELD,LAND_LIST,NTYPE,TILE_INDEX_S
+     &       ,TILE_PTS_S,.FALSE.,ARESIST,ARESIST_TILE,D1(JCAN_WATER_NIT)
+     &       ,D1(JCATCH_NIT),GS_TILE,RESIST_B_TILE,TILE_FRAC
+     &       ,RESB_SootInCloud,RESS_Soot,RES_FACTOR)
+#endif
+*//
+*//-------------
+*DECLARE BL_IC7A
+*//-------------
+*D BL_IC7A.114
+     & ECAN_TILE,ESOIL_TILE,FTL_TILE,GS_TILE,
+*D ABX1F405.756
+     & TILE_INDEX,TILE_PTS,TILE_INDEX_S,TILE_PTS_S,TILE_FRAC,
+*I BL_IC7A.368
+     &,GS_TILE(LAND_FIELD,NTYPE)! OUT Surface conductance for
+!                               !     land tiles.
+*D BL_IC7A.480,BL_IC7A.482
+     & WT_EXT(LAND_FIELD,SM_LEVELS)
+*//
+*//-------------
+*DECLARE SFEXCH7A
+*//-------------
+*I SFEXCH7A.657
+          IF (RESIST_B_TILE(L,N) .LT. 0.) RESIST_B_TILE(L,N) = 0.
+          RHO_ARESIST(I) = RHO_ARESIST(I) +
+     &                     TILE_FRAC(L,N)*RHO_ARESIST_TILE(L,N)
+*I SFEXCH7A.659
+
+      DO L=LAND1,LAND1+LAND_PTS-1
+        I = LAND_INDEX(L)
+        ARESIST(I) = RHOSTAR(I) / RHO_ARESIST(I)
+      ENDDO
+*//
+*//
+*DECK RESTILE7A
+#include "updefs.h"
+#if defined(A03_7A)
+C *****************************COPYRIGHT******************************
+C (c) CROWN COPYRIGHT 1999, METEOROLOGICAL OFFICE, All Rights Reserved.
+C
+C Use, duplication or disclosure of this code is subject to the
+C restrictions as set forth in the contract.
+C
+C                Meteorological Office
+C                London Road
+C                BRACKNELL
+C                Berkshire UK
+C                RG12 2SZ
+C
+C If no contract has been raised with this copy of the code, the use,
+C duplication or disclosure of it is strictly prohibited.  Permission
+C to do so must first be obtained in writing from the Head of Numerical
+C Modelling at the above address.
+C ******************************COPYRIGHT******************************
+C
+C*LL  SUBROUTINE RES_TILE ----------------------------------------------
+CLL
+CLL  Purpose: Calculate gridbox-mean resistance factor used by TR_MIX
+CLL           for 7A tiled land surface.
+CLL
+CLL  Model           Modification history:
+CLL version  Date
+CLL   4.6    11/99   New deck. R. Essery
+CLL
+C*----------------------------------------------------------------------
+      SUBROUTINE RES_TILE (P_FIELD,LAND_FIELD,LAND_INDEX,
+     &                     NTYPE,TILE_INDEX,TILE_PTS,DAMP,
+     &                     ARESIST,ARESIST_TILE,CANOPY,CATCH,
+     &                     GS_TILE,RESIST_B_TILE,TILE_FRAC,RESB,RESS,
+     &                     RES_FACTOR)
+
+      IMPLICIT NONE
+
+      INTEGER
+     & P_FIELD               ! IN Total number of P-grid points.
+     &,LAND_FIELD            ! IN Total number of land points.
+     &,LAND_INDEX(P_FIELD)   ! IN Index of land points.
+     &,NTYPE                 ! IN Number of land tiles.
+     &,TILE_INDEX(LAND_FIELD,NTYPE)
+!                            ! IN Index of tile points.
+     &,TILE_PTS(NTYPE)       ! IN Number of tile points.
+
+      LOGICAL
+     & DAMP                  ! IN .TRUE. for soluble aerosols.
+
+      REAL
+     & ARESIST(P_FIELD)      ! IN GBM aerodynamic resistance (s/m).
+     &,ARESIST_TILE(LAND_FIELD,NTYPE)
+!                            ! IN 1/(CD_STD*VSHR) on land tiles.
+     &,CANOPY(LAND_FIELD,NTYPE-1)
+!                            ! IN Surface water on land tiles (kg/m2).
+     &,CATCH(LAND_FIELD,NTYPE-1)
+!                            ! IN Surface capacity (max. surface water)
+!                            !    of snow-free land tiles (kg/m2).
+     &,GS_TILE(LAND_FIELD,NTYPE)
+!                            ! IN Surface conductance for land tiles.
+     &,RESIST_B_TILE(LAND_FIELD,NTYPE)
+!                            ! IN (1/CH-1/CD_STD)/VSHR on land tiles.
+     &,TILE_FRAC(LAND_FIELD,NTYPE)
+                             ! IN Tile fractions.
+     &,RESB                  ! IN Rb(aerosol) / Rb(H2O).
+     &,RESS                  ! IN Rs(aerosol) / Rs(H2O).
+     &,RES_FACTOR(P_FIELD)   ! OUT Ra/(Ra+Rb+Rs) for dry deposition.
+
+      REAL
+     & DAMP_FACTOR(LAND_FIELD,NTYPE)
+!                            ! Canopy moistening factor
+     &,RS_TILE(LAND_FIELD,NTYPE)
+!                            ! Surface reistance for land tiles.
+     &,STR_RESIST_B          ! Rb for aerosol.
+     &,STR_RESIST_S          ! Rs for aerosol.
+     &,COND_LIM              ! Low limit for canopy conductance.
+     &,R_SNOW                ! Resistance to dry deposition over snow.
+      PARAMETER (COND_LIM=1.0E-3, R_SNOW=1.0E3)
+
+      INTEGER
+     & I           ! Loop counter (horizontal field index).
+     &,J           ! Loop counter (tile field index).
+     &,L           ! Loop counter (land point field index).
+     &,N           ! Loop counter (tile index).
+
+
+      DO N=1,NTYPE-1
+        DO J=1,TILE_PTS(N)
+          L = TILE_INDEX(J,N)
+          DAMP_FACTOR(L,N) = 1.0
+          IF (GS_TILE(L,N) .GT. COND_LIM) THEN
+            RS_TILE(L,N) = 1. / GS_TILE(L,N)
+          ELSE
+            RS_TILE(L,N) = 1. / COND_LIM
+          ENDIF
+        ENDDO
+      ENDDO
+      DO J=1,TILE_PTS(NTYPE)
+        L = TILE_INDEX(J,NTYPE)
+        DAMP_FACTOR(L,NTYPE) = 1.0
+        RS_TILE(L,NTYPE) = R_SNOW
+      ENDDO
+
+      IF (DAMP) THEN
+        DO N=1,NTYPE-1
+          DO J=1,TILE_PTS(N)
+            L = TILE_INDEX(J,N)
+            IF( (CATCH(L,N) .GT. 0.01) .AND.
+     &          (CANOPY(L,N) .GT. 0.0) ) THEN
+              IF( CANOPY(L,N) .LE. CATCH(L,N) ) THEN
+                DAMP_FACTOR(L,N) = 1. - 0.66667*CANOPY(L,N)/CATCH(L,N)
+              ELSE
+                DAMP_FACTOR(L,N) = 0.33333
+              ENDIF
+            ENDIF
+          ENDDO
+        ENDDO
+      ENDIF
+
+      DO L=1,LAND_FIELD
+        I = LAND_INDEX(L)
+        RES_FACTOR(I) = 0.
+      ENDDO
+
+      DO N=1,NTYPE
+        DO J=1,TILE_PTS(N)
+          L = TILE_INDEX(J,N)
+          I = LAND_INDEX(L)
+          STR_RESIST_B = RESB*RESIST_B_TILE(L,N)
+          STR_RESIST_S = RESS*RS_TILE(L,N)*DAMP_FACTOR(L,N)
+          RES_FACTOR(I) = RES_FACTOR(I) + ARESIST(I)*TILE_FRAC(L,N) /
+     &                   (ARESIST_TILE(L,N)+STR_RESIST_B+STR_RESIST_S)
+        ENDDO
+      ENDDO
+
+      RETURN
+      END
+#endif
+*/
 */ Contents of file= BL_IC7A_TRANS.mod
 */
 *DECLARE BL_IC7A
@@ -676,46 +966,114 @@
 *D LEAF7A.481
       RD(L) = FDC4 * VCM(L)
 */
-*/ Contents of file= disturb_grid_fix.mf77
+*/ Contents of file= co2_coupling_pjv.mf77
 */
-*IDENT dist_upd
-*//
-*//
-*// Chris Jones. 5 Mar 2025. Fix to stop double from/to land compression
-*//              of DISTURB. Eventually would want to do this for all
-*//              land-fields being updated
-*//
-*//
-*//-------------
-*DECLARE GENSCT1A
-*//-------------
-*I GENSCT1A.53
-     &, I ! add loop counter
-*I GENSCT1A.139
-! test for DISTURB, and skip the FROM land points call
-      IF ((ADDR_INFO(d1_imodl) .EQ. 1) .AND.
-     &    (ADDR_INFO(d1_section) .EQ. 0) .AND.
-     &    (ADDR_INFO(d1_item) .EQ. 219)) THEN  ! this is DISTURB
-         WRITE(6,*)'***CDJ*** dont expand DISTURB, just copy'
-         DO I=1,glsize(1)*glsize(2)
-            buf_expand(I) = GLOBAL_FIELD(I)
-         ENDDO
-      ELSE ! call from-land as before
-*I GENSCT1A.142
-      ENDIF ! DISTURB fix
+*IDENT CO2COUP
+*/
+*/  mod to extend coupling code for non-congruent grids
+*/  HadCM3LC only had CO2 passed between identical atmos/ocean grids
+*/  copy format of coupling code for other variables under TRANGRID switch
+*/  see notes in: CO2_coupling_notes_for_hi_res_HadCM3_ocn
+*/
+*/  CDJ, 16/10/2025
+*/
+*/----------------------------------------------------------------
+*DECLARE INITA2O1
+*I CCN1F405.25
+C    16/10/2025  Remove check on grids for CO2 passing. C Jones
+*D CCN1F405.77,CCN1F405.80
+*/
 
-*I GENSCT1A.159
-! also skip compression back to land poitns for DISTURB
-      IF ((ADDR_INFO(d1_imodl) .EQ. 1) .AND.
-     &    (ADDR_INFO(d1_section) .EQ. 0) .AND.
-     &    (ADDR_INFO(d1_item) .EQ. 219)) THEN  ! this is DISTURB
-         WRITE(6,*)'***CDJ*** dont compress DISTURB, just copy'
-         DO I=1,lasize(1)*lasize(2)
-            LOCAL_FIELD(I) = buf_expand_local(I)
-         ENDDO
-      ELSE ! call from-land as before
-*I GENSCT1A.167
-      ENDIF ! DISTURB fix
+*DECLARE TRANA2O1
+*D CCN1F405.187
+*D CCN1F405.191,CCN1F405.193
+C  now able to pass on non-cpngruent grids
+*D CCN1F405.199,CCN1F405.202
+*IF DEF,TRANGRID
+*IF -DEF,AVER_TAO
+      CALL H_INT_BL(JROWS,ICOLS,SEAPOINTS,INDEXBL,INDEXBR,ATMCO2
+     &,             WEIGHTBL,WEIGHTBR,WEIGHTTL,WEIGHTTR,WORK)
+      CALL POST_H_INT(NCOASTAL,INDEXA,INDEXO,ATPOINTS,ATMCO2,AMINT
+     &,SEAPOINTS,WORK,OCPOINT,RMDI,OCPOINTS,ATMCO2_OUT)
+*IF DEF,CSRV_TAO
+      call do_areaver(irt,jmt,imt,invert,atmco2_out,icols,jrows
+     &,count_a,base_a,icols,.false.,amasktp,index_arav,weight,2
+     &,atmco2,icode,cmessage)
+*ENDIF
+*ELSE
+      call do_areaver(icols,jrows,icols,.false.,atmco2,irt,jmt
+     &,count_o,base_o,imt,.false.,omaskd,index_arav,weight,0
+     &,work,icode,cmessage)
+      call copya2o(imt,jmt,work,invert,imt,.false.,omask,atmco2_out)
+*ENDIF
+*ELSE
+      CALL COPYA2O(ICOLS,JROWS,ATMCO2,INVERT,IMT,.FALSE.,OMASK
+     &              ,ATMCO2_OUT)
+*ENDIF
+      IF (CYCLIC) CALL CYCLICBC(ATMCO2_OUT,IMT,JMT)
+
+*D CCN1F405.212
+
+*DECLARE TRANO2A1
+*I CCN1F405.316
+C    16/10/2025  Extend coupling code for CO2-flux to allow for
+C                   non-congruent grids. C Jones
+*I CCN1F405.325
+      REAL EPS  ! tolerance for RMDI test to avoid
+                !    floating-point failed equality test
+*D CCN1F405.326
+*D CCN1F405.331,CCN1F405.343
+      IF (L_CO2_INTERACTIVE) THEN
+
+*IF DEF,TRANGRID
+*IF -DEF,AVER_T
+      CALL COPYO2A(IMT,JMT,CO2FLUXIN,.FALSE.,OMASK
+     &,.TRUE.,INVERT,IRT,WORK_O)
+      CALL H_INT_BL(JMT,IRT,SEAPOINTS,INDEXBL,INDEXBR,WORK_O
+     &,             WEIGHTBL,WEIGHTBR,WEIGHTTL,WEIGHTTR,WORK_I)
+      CALL POST_H_INT(NCOASTAL,INDEXO,INDEXI,IJMT,WORK_O,OMINT
+     &,SEAPOINTS,WORK_I,ATPOINT,RMDI,ATPOINTS,CO2FLUXOUT)
+*ELSE
+      CALL COPYO2A(IMT,JMT,CO2FLUXIN,.FALSE.,OMASK
+     &,.TRUE.,INVERT,IMT,WORK_O)
+      CALL DO_AREAVER(IRT,JMT,IMT,.false.
+     &,WORK_O,ICOLS,JROWS,COUNT_A,BASE_A
+     &,ICOLS,.FALSE.,AMASKTP,POINT_O,WEIGHT
+     &,0,CO2FLUXOUT,ICODE,CMESSAGE)
+*ENDIF
+*ELSE
+      CALL COPYO2A(IMT,JMT,CO2FLUXIN,.FALSE.,OMASK
+     &                 ,.TRUE.,INVERT,IRT,CO2FLUXOUT)
+*ENDIF
+
+        EPS = 1e-6
+        DO J=1,JROWS
+          DO I=1,ICOLS
+            IF (ABS(CO2FLUXOUT(i,j) - RMDI) .GT. EPS) THEN
+              CO2FLUXOUT(i,j) = CO2FLUXOUT(i,j) * CO2CONV_O2A
+            ENDIF
+          ENDDO
+        ENDDO
+
+      ENDIF
+*/----------------------------------------------------------------
+*DECLARE BL_CTL1
+*I AYY1F404.46
+      REAL EPS  ! tolerance for RMDI test to avoid
+                !    floating-point failed equality test
+*I ACN1F405.37
+! potential issues here with testing for equality to RMDI
+! so replace all EQUALS tests with a tolerance
+!
+! Chris Jones. November 2025
+!
+        EPS = 1e-3
+*D ACN1F405.42
+            IF (ABS(D1(J_CO2_EMITS+I-1) - RMDI) .GT. EPS) THEN
+*D ACN1F405.48
+          IF (ABS(D1(J_CO2FLUX+I-1) - RMDI) .GT. EPS) THEN
+*D ACN1F405.53
+          IF (ABS(LAND_CO2(I) - RMDI) .GT. EPS) THEN
 */
 */ Contents of file= fix_rad.txt
 */
@@ -729,6 +1087,280 @@
           RAD_SNOW(I) = RAD_SNOW(I)
 *DECLARE RADMOSES
 *D RADMOSES.193,RADMOSES.203
+*/
+*/ Contents of file= gath_fld_co2.mf77
+*/
+*ID GTFLCO2
+*/ mods to introduce CO2 version of GATHER_FIELD...
+*/
+*/ adapted for UM at Bristol/BC4.
+*/
+*////////////////////////
+*/
+*DECLARE SWAPO2A2
+*I SWAPO2A2.174
+      write(6,*) "***cdj*** in SWAP_O2A"
+*/*I CCN1F405.247
+*/      write(6,*) "***cdj*** calling GATHER_FIELD(CO2) from SWAP_O2A"
+*/      write(6,*) "lasize(1,2), glsize(1,2), gather_pe, GC_... = ",
+*/     &            lasize(1), lasize(2), glsize(1), glsize(2),
+*/     &            gather_pe, GC_ALL_PROC_GROUP
+*D CCN1F405.251,CCN1F405.253
+*/      write(6,*) "***cdj*** calling GATHER_FIELD(CO2) from SWAP_O2A"
+        CALL GT_FL_CO2(D1(JO_co2flux),CO2FLUX,
+     &  lasize(1)-2,lasize(2),glsize(1)-2,glsize(2),
+     &  gather_pe,GC_ALL_PROC_GROUP,info)
+
+*/      write(6,*) "***cdj*** after GATHER_FIELD(CO2)"
+*/      write(6,*) "info = ",info
+*/
+*////////////////////////
+*/
+*DECK GT_FL_CO2
+*IF DEF,C96_1A,OR,DEF,C96_1B
+*IF DEF,MPP
+*/  #include "updefs.h"
+*/  #if defined(C96_1A) || defined(C96_1B)
+*/  #if defined(MPP)
+C *****************************COPYRIGHT******************************
+C (c) CROWN COPYRIGHT 1996, METEOROLOGICAL OFFICE, All Rights Reserved.
+C
+C Use, duplication or disclosure of this code is subject to the
+C restrictions as set forth in the contract.
+C
+C                Meteorological Office
+C                London Road
+C                BRACKNELL
+C                Berkshire UK
+C                RG12 2SZ
+C
+C If no contract has been raised with this copy of the code, the use,
+C duplication or disclosure of it is strictly prohibited.  Permission
+C to do so must first be obtained in writing from the Head of Numerical
+C Modelling at the above address.
+C ******************************COPYRIGHT******************************
+!+ Gathers a field from many processors to one processor
+!
+! Subroutine Interface:
+
+      SUBROUTINE GT_FL_CO2(LOCAL_FIELD,GLOBAL_FIELD,
+     &                        LOCAL_ROW_LEN,LOCAL_ROWS,
+     &                        GLOBAL_ROW_LEN,GLOBAL_ROWS,
+     &                        GATHER_PE,PROC_GROUP,
+     &                        INFO)
+
+      IMPLICIT NONE
+
+!
+! Description:
+!  Takes a model field that has been decomposed over a group of
+!  processors, and gathers the data together so that one processor
+!  contains the entire global field.
+!
+! Method:
+!  A send and receive map is constructed which instructs the GCOM
+!  permute operation to do a gather from all processors in the
+!  group to the GATHER_PE
+!
+! Current Code Owner: Paul Burton
+!
+! History:
+!  Model    Date      Modification history from model version 4.1
+!  version
+!    4.1    22/1/96   New DECK created for the Parallel Unified
+!                     Model. P.Burton
+!    4.2    17/10/96  Modify send/receive maps and change args to
+!                     alltoall for GCOM/GCG v1.1     P.Burton
+!    4.4    06/08/97  Recalculate maps if decomposition has changed
+!                                                       Paul Burton
+!
+! Subroutine Arguments:
+
+      INTEGER
+     &  LOCAL_ROW_LEN    ! IN length of rows in local part of field
+     &, LOCAL_ROWS       ! IN number of rows in local part of field
+     &, GLOBAL_ROW_LEN   ! IN length of rows in global field
+     &, GLOBAL_ROWS      ! IN number of rows in global field
+     &, GATHER_PE        ! IN processor to gather global field to
+     &, PROC_GROUP       ! IN group ID of processors involved here
+     &, INFO             ! OUT return code from comms
+
+      REAL
+     &  LOCAL_FIELD(LOCAL_ROW_LEN*LOCAL_ROWS)
+!                        ! IN local part of field
+     &, GLOBAL_FIELD(GLOBAL_ROW_LEN*GLOBAL_ROWS)
+!                        ! OUT (on PE GATHER_PE) global field
+
+! Parameters and Common blocks
+
+*/  #include <parvars/parvars.h>
+*/  #include <gccom/gccom.h>
+*CALL PARVARS
+*CALL GCCOM
+! Local variables
+
+      INTEGER
+     &   send_map(7,1)
+     &,  receive_map(7,MAXPROC)
+     &,  n_mess_to_rec
+
+      INTEGER
+     &  old_GLOBAL_ROW_LEN    ! value on last call
+     &, old_GLOBAL_ROWS       ! value on last call
+     &, old_PROC_GROUP        ! value on last call
+     &, old_GATHER_PE         ! value on last call
+     &, old_DECOMP            ! value on last call
+
+      SAVE send_map,receive_map,n_mess_to_rec,
+     &     old_GLOBAL_ROW_LEN,old_GLOBAL_ROWS,old_PROC_GROUP,
+     &     old_GATHER_PE,old_DECOMP
+      DATA old_GLOBAL_ROW_LEN,old_GLOBAL_ROWS,old_PROC_GROUP,
+     &     old_GATHER_PE,old_DECOMP
+     &   / -1234, -1234, -1234, -1234, -1234/
+
+      INTEGER
+     &  fld_type
+     &, iproc, iloop
+     &, flag
+
+!-------------------------------------------------------
+
+! 0.0 Can we use the same send/receive map that we calculated
+!     last time round?
+
+*/      write(6,*) "***cdj*** in GT_FL_CO2"
+
+      IF ((GLOBAL_ROW_LEN .NE. old_GLOBAL_ROW_LEN) .OR.
+     &    (GLOBAL_ROWS    .NE. old_GLOBAL_ROWS   ) .OR.
+     &    (PROC_GROUP     .NE. old_PROC_GROUP    ) .OR.
+     &    (GATHER_PE     .NE. old_GATHER_PE    ) .OR.
+     &    (current_decomp_type .NE. old_DECOMP  )) THEN
+!       Different arguments from the last call so we need
+!       to calculate a new send/receive map
+
+! 1.0 Find the type of field (P or U) being done
+
+        IF (GLOBAL_ROWS .EQ. glsize(2)) THEN
+          fld_type=fld_type_p
+        ELSEIF (GLOBAL_ROWS .EQ. glsize(2)-1) THEN
+          fld_type=fld_type_u
+        ELSE
+          WRITE(6,*) 'Bad field type in GATHER_FIELD'
+          info=-1
+          GOTO 9999
+        ENDIF
+
+
+! 2.0 Set up send map
+
+        send_map(S_DESTINATION_PE,1) = GATHER_PE
+!       processor to send to
+
+        send_map(S_BASE_ADDRESS_IN_SEND_ARRAY,1) =
+     &    Offy*LOCAL_ROW_LEN+1+Offx
+!       first data to send
+
+        IF (atbase) THEN
+          IF (fld_type .EQ. fld_type_p) THEN
+            send_map(S_NUMBER_OF_ELEMENTS_IN_ITEM,1)=LOCAL_ROWS-2*Offy
+!           number of rows
+
+          ELSE
+            send_map(S_NUMBER_OF_ELEMENTS_IN_ITEM,1)=LOCAL_ROWS-2*Offy-1
+
+!           One less row at the bottom of a U field
+          ENDIF
+        ELSE
+          send_map(S_NUMBER_OF_ELEMENTS_IN_ITEM,1) = LOCAL_ROWS-2*Offy
+!         number of rows
+
+        ENDIF
+        send_map(S_STRIDE_IN_SEND_ARRAY,1) = LOCAL_ROW_LEN
+!       stride between row starts
+
+        send_map(S_ELEMENT_LENGTH,1) = LOCAL_ROW_LEN-2*Offx
+!       length of local row minus halos
+
+        send_map(S_BASE_ADDRESS_IN_RECV_ARRAY,1) =
+     &    datastart(1)+(datastart(2)-1)*GLOBAL_ROW_LEN
+!       start position in global data of this local data
+
+        send_map(S_STRIDE_IN_RECV_ARRAY,1) = GLOBAL_ROW_LEN
+!       stride between rows in global data
+
+*/      write(6,*) "***cdj*** created send_map: ", send_map
+
+! 3.0 Set up the receive map (for PE GATHER_PE only)
+
+! Assume here that this group consists of all processors
+! We'll get some new GCG functionality soon to improve this
+
+        n_mess_to_rec=0
+
+        IF (mype .EQ. GATHER_PE) THEN
+          DO iproc=0,nproc-1
+            receive_map(R_SOURCE_PE,iproc+1) = iproc
+
+            receive_map(R_BASE_ADDRESS_IN_RECV_ARRAY,iproc+1) =
+     &        g_datastart(1,iproc)+(g_datastart(2,iproc)-1)*
+     &                                             (glsize(1)-2)
+
+            IF (fld_type .EQ. fld_type_p) THEN
+              receive_map(R_NUMBER_OF_ELEMENTS_IN_ITEM,iproc+1) =
+     &          g_blsizep(2,iproc)
+
+            ELSE
+              receive_map(R_NUMBER_OF_ELEMENTS_IN_ITEM,iproc+1) =
+     &          g_blsizeu(2,iproc)
+            ENDIF
+            receive_map(R_STRIDE_IN_RECV_ARRAY,iproc+1) =
+     &        GLOBAL_ROW_LEN
+
+            receive_map(R_ELEMENT_LENGTH,iproc+1) = g_blsizep(1,iproc)-2
+
+            receive_map(R_BASE_ADDRESS_IN_SEND_ARRAY,iproc+1) =
+     &        Offy*g_lasize(1,iproc)+Offx-1
+
+            receive_map(R_STRIDE_IN_SEND_ARRAY,iproc+1) =
+     &        g_lasize(1,iproc)-2
+          ENDDO
+          n_mess_to_rec=nproc
+        ENDIF
+*/      write(6,*) "***cdj*** created receive_map: ", receive_map
+
+        old_GLOBAL_ROW_LEN=GLOBAL_ROW_LEN
+        old_GLOBAL_ROWS=GLOBAL_ROWS
+        old_PROC_GROUP=PROC_GROUP
+        old_GATHER_PE=GATHER_PE
+        old_DECOMP=current_decomp_type
+
+      ENDIF  ! we need to recalculate send/receive maps.
+
+! 4.0 Do the exchange of data
+
+      flag=0  ! This is currently ignored at GCG v1.1
+
+      CALL GC_SETOPT(GC_SHM_DIR,GC_SHM_PUT,info)  ! gather operation
+      info=GC_NONE
+*/      write(6,*) "***cdj*** after GC_SETOPT"
+
+      CALL GCG_RALLTOALLE(LOCAL_FIELD,send_map,1,
+     &                    LOCAL_ROW_LEN*LOCAL_ROWS,
+     &                    GLOBAL_FIELD,receive_map,n_mess_to_rec,
+     &                    GLOBAL_ROW_LEN*GLOBAL_ROWS,
+     &                    PROC_GROUP,flag,info)
+
+*/     write(6,*) "***cdj*** after GCG_RALLTOALLE"
+
+
+ 9999 CONTINUE
+
+      RETURN
+      END
+*/  #endif
+*/  #endif
+*ENDIF
+*ENDIF
 */
 */ Contents of file= leaf_co2
 */
